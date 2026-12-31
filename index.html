@@ -73,20 +73,18 @@
     .card-slot {
       width: 100%;
       aspect-ratio: 5 / 7;
-      border: 1px solid #090805;
-      border-radius: clamp(5px, 1.4vw, 9px);
+      border: 2px solid #0b0a07;
+      border-radius: clamp(5px, 1.4vw, 8px);
       background:
-        radial-gradient(circle at 50% 43%, transparent 0 18%, rgb(0 0 0 / 18%) 19%, transparent 20%),
-        radial-gradient(ellipse at 50% 3%, rgb(116 91 49 / 22%) 0 4%, transparent 19%),
-        repeating-linear-gradient(174deg, transparent 0 5px, rgb(0 0 0 / 20%) 6px 7px, transparent 8px 13px),
-        linear-gradient(138deg, #172018 0 18%, #293228 31%, #111710 48%, #20271d 70%, #0a0d09 100%);
+        radial-gradient(circle at 50% 38%, rgb(134 116 68 / 18%), transparent 24%),
+        repeating-linear-gradient(168deg, transparent 0 6px, rgb(0 0 0 / 22%) 7px 8px, transparent 9px 15px),
+        linear-gradient(145deg, #263229 0 22%, #121812 48%, #31372b 78%, #0a0d09 100%);
       box-shadow:
-        inset 0 0 0 2px #242116,
-        inset 0 0 0 4px rgb(119 93 52 / 42%),
-        inset 0 0 0 5px #090a07,
-        inset 0 0 17px rgb(0 0 0 / 92%),
+        inset 0 0 0 3px #1a1a12,
+        inset 0 0 0 5px rgb(137 107 61 / 48%),
+        inset 0 0 13px rgb(0 0 0 / 88%),
         0 5px 10px rgb(0 0 0 / 78%),
-        0 1px 0 rgb(176 139 82 / 28%);
+        0 1px 0 rgb(176 139 82 / 32%);
       position: relative;
       overflow: hidden;
     }
@@ -100,27 +98,16 @@
 
     .card-slot::before {
       inset: 10%;
-      border: 1px solid rgb(119 91 50 / 58%);
+      border: 1px solid rgb(137 107 61 / 46%);
       border-radius: 42% 38% 46% 40%;
-      transform: rotate(-1deg);
-      box-shadow:
-        inset 0 0 12px rgb(0 0 0 / 78%),
-        0 0 5px rgb(88 68 40 / 30%);
+      box-shadow: inset 0 0 10px rgb(0 0 0 / 70%);
     }
 
     .card-slot::after {
-      width: 11%;
-      aspect-ratio: 1;
-      left: 8%;
-      top: 8%;
-      border-radius: 48% 52% 45% 55%;
-      background:
-        radial-gradient(circle at 35% 30%, #8c7c53 0 7%, #463c27 23%, #15140e 53%, #050604 72%);
-      box-shadow:
-        calc(740% + 1px) 0 0 -1px #15140e,
-        0 calc(670% + 1px) 0 -1px #15140e,
-        calc(740% + 1px) calc(670% + 1px) 0 -1px #15140e,
-        0 0 4px rgb(0 0 0 / 90%);
+      inset: 25%;
+      border: 1px solid rgb(137 107 61 / 30%);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgb(0 0 0 / 70%);
     }
 
     .hand {
