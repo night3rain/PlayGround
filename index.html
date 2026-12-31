@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Grid de Cartas</title>
+  <style>
+    :root {
+      --slot-gap: clamp(6px, 1.8vw, 12px);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right)
+        env(safe-area-inset-bottom) env(safe-area-inset-left);
+      background: #f4f1e8;
+    }
+
+    .card-grid {
+      width: min(92vw, 360px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--slot-gap);
+    }
+
+    .card-slot {
+      width: 100%;
+      aspect-ratio: 5 / 7;
+      border: 1px solid #4b4b46;
+      border-radius: clamp(4px, 1.2vw, 8px);
+      background: #fff;
+      box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
+    }
+  </style>
+</head>
+<body>
+  <main class="card-grid" aria-label="Grade de cartas 3 por 4">
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+  </main>
+</body>
+</html>
