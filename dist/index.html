@@ -206,6 +206,55 @@
       pointer-events: none;
     }
 
+    .dagger {
+      position: fixed;
+      left: calc(max(12px, env(safe-area-inset-left)) + clamp(46px, 14vw, 66px));
+      bottom: clamp(78px, 18vh, 148px);
+      width: clamp(126px, 34vw, 180px);
+      height: clamp(16px, 4vw, 24px);
+      z-index: 11;
+      transform: rotate(-8deg);
+      transform-origin: 12% 50%;
+      pointer-events: none;
+      filter: drop-shadow(0 8px 5px rgb(0 0 0 / 86%));
+    }
+
+    .dagger::before {
+      content: "";
+      position: absolute;
+      left: 28%;
+      top: 18%;
+      width: 72%;
+      height: 64%;
+      clip-path: polygon(0 18%, 72% 18%, 100% 50%, 72% 82%, 0 82%);
+      background:
+        linear-gradient(170deg, rgb(220 224 214 / 95%) 0 12%, transparent 13%),
+        linear-gradient(90deg, #3b3d38 0 8%, #9c9d91 26%, #e1dfd1 48%, #777969 68%, #252822 100%);
+      border-radius: 70% 100% 100% 70%;
+      box-shadow:
+        inset 0 2px 2px rgb(255 255 255 / 30%),
+        inset 0 -2px 2px rgb(18 20 17 / 78%),
+        0 0 0 1px #090a08;
+    }
+
+    .dagger::after {
+      content: "";
+      position: absolute;
+      left: 8%;
+      top: -8%;
+      width: 24%;
+      height: 116%;
+      border-radius: 50% 20% 20% 50%;
+      background:
+        linear-gradient(90deg, #17130d 0 15%, #76572e 30%, #c09a58 48%, #3b2a15 72%, #0d0c09 100%);
+      box-shadow:
+        -7px 50% 0 -4px #1a160f,
+        8px 50% 0 -5px #1a160f,
+        0 0 0 1px #080706,
+        0 4px 5px rgb(0 0 0 / 88%);
+      clip-path: polygon(0 28%, 72% 28%, 72% 0, 100% 0, 100% 100%, 72% 100%, 72% 72%, 0 72%, 12% 50%);
+    }
+
   </style>
 </head>
 <body>
@@ -234,5 +283,6 @@
 
   <div class="deck" aria-label="Baralho virado para baixo"></div>
   <span class="bottom-cross" aria-label="Cruz">✝</span>
+  <div class="dagger" aria-label="Adaga"></div>
 </body>
 </html>
