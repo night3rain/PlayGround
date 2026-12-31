@@ -171,16 +171,89 @@
       border-radius: clamp(5px, 1.4vw, 8px);
       transform-origin: 50% 130%;
       transform: translateX(-50%) rotate(var(--rotation));
-      background:
-        radial-gradient(circle at 50% 38%, rgb(134 116 68 / 18%), transparent 24%),
-        repeating-linear-gradient(168deg, transparent 0 6px, rgb(0 0 0 / 22%) 7px 8px, transparent 9px 15px),
-        linear-gradient(145deg, #263229 0 22%, #121812 48%, #31372b 78%, #0a0d09 100%);
+      background: linear-gradient(145deg, #9a7947, #342719 50%, #17130d);
       box-shadow:
-        inset 0 0 0 3px #1a1a12,
-        inset 0 0 0 5px rgb(137 107 61 / 48%),
-        inset 0 0 13px rgb(0 0 0 / 88%),
+        inset 0 0 0 2px #17120c,
+        inset 0 0 0 4px rgb(137 107 61 / 72%),
         0 7px 14px rgb(0 0 0 / 82%),
         0 1px 0 rgb(176 139 82 / 32%);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .hand-card::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      inset: 4px;
+      border: 1px solid rgb(69 49 25 / 88%);
+      border-radius: 3px;
+      background:
+        repeating-linear-gradient(165deg, transparent 0 7px, rgb(93 69 39 / 9%) 8px 9px, transparent 10px 15px),
+        radial-gradient(ellipse at 50% 47%, #eee1b9 0, #d4c192 66%, #b39a69 100%);
+      box-shadow: inset 0 0 7px rgb(54 37 18 / 48%);
+      pointer-events: none;
+    }
+
+    .card-stat {
+      position: absolute;
+      z-index: 1;
+      top: 6px;
+      display: flex;
+      width: 17px;
+      min-height: 23px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #49361f;
+      border-radius: 6px;
+      background: #f1e6c8;
+      color: #15120d;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 65%), inset 0 0 0 1px rgb(255 255 255 / 55%);
+      text-shadow: none;
+    }
+
+    .attack-stat { left: 5px; }
+    .life-stat { right: 5px; }
+
+    .card-stat-symbol {
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 0.95;
+    }
+
+    .card-stat-value {
+      margin-top: 1px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .bird-icon {
+      position: absolute;
+      z-index: 1;
+      top: 29px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: clamp(20px, 6vw, 25px);
+      line-height: 1;
+      filter: drop-shadow(0 1px 1px rgb(0 0 0 / 48%));
+    }
+
+    .attack-direction {
+      position: absolute;
+      z-index: 1;
+      top: 54px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #21190f;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 1px 0 rgb(255 255 255 / 50%);
     }
 
     .hand-card:nth-child(1) { --rotation: -18deg; --lift: 6px; left: 31%; z-index: 5; }
@@ -337,11 +410,36 @@
   </main>
 
   <aside class="hand" aria-label="Mão com 5 cartas">
-    <div class="hand-card"></div>
-    <div class="hand-card"></div>
-    <div class="hand-card"></div>
-    <div class="hand-card"></div>
-    <div class="hand-card"></div>
+    <div class="hand-card" aria-label="Carta de coruja: ataque 1 para frente, vida 1">
+      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
+      <span class="bird-icon" aria-hidden="true">🦉</span>
+      <span class="attack-direction" aria-hidden="true">↑</span>
+      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
+    </div>
+    <div class="hand-card" aria-label="Carta de águia: ataque 1 para a direita, vida 1">
+      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
+      <span class="bird-icon" aria-hidden="true">🦅</span>
+      <span class="attack-direction" aria-hidden="true">→</span>
+      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
+    </div>
+    <div class="hand-card" aria-label="Carta de pássaro: ataque 1 para a esquerda, vida 1">
+      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
+      <span class="bird-icon" aria-hidden="true">🐦</span>
+      <span class="attack-direction" aria-hidden="true">←</span>
+      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
+    </div>
+    <div class="hand-card" aria-label="Carta de pato: ataque 1 para trás, vida 1">
+      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
+      <span class="bird-icon" aria-hidden="true">🦆</span>
+      <span class="attack-direction" aria-hidden="true">↓</span>
+      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
+    </div>
+    <div class="hand-card" aria-label="Carta de papagaio: ataque 1 na diagonal para a frente e direita, vida 1">
+      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
+      <span class="bird-icon" aria-hidden="true">🦜</span>
+      <span class="attack-direction" aria-hidden="true">↗</span>
+      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
+    </div>
   </aside>
 
   <div class="deck" aria-label="Baralho virado para baixo"></div>
