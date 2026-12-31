@@ -192,49 +192,55 @@
     .cross-charm {
       position: fixed;
       right: max(8px, env(safe-area-inset-right));
-      bottom: max(4px, env(safe-area-inset-bottom));
-      width: clamp(76px, 22vw, 105px);
-      height: clamp(94px, 27vw, 128px);
+      bottom: max(2px, env(safe-area-inset-bottom));
+      width: clamp(92px, 25vw, 118px);
+      height: clamp(126px, 34vw, 158px);
       z-index: 9;
-      transform: rotate(18deg);
+      transform: rotate(17deg);
       pointer-events: none;
-      filter: drop-shadow(0 8px 5px rgb(0 0 0 / 82%));
+      filter: drop-shadow(0 8px 5px rgb(0 0 0 / 88%));
     }
 
-    .cross-charm::before,
+    .cross-charm::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 7px;
+      height: 73%;
+      transform: translateX(-50%) rotate(-8deg);
+      border-radius: 999px;
+      background:
+        radial-gradient(circle at 50% 3px, #0d0d0a 0 3px, transparent 3.5px),
+        radial-gradient(circle at 50% 18px, #151511 0 4px, transparent 4.5px),
+        radial-gradient(circle at 50% 34px, #0d0d0a 0 4px, transparent 4.5px),
+        radial-gradient(circle at 50% 50px, #171713 0 4px, transparent 4.5px),
+        radial-gradient(circle at 50% 66px, #0d0d0a 0 4px, transparent 4.5px),
+        linear-gradient(90deg, #2a1d0e, #c0a458 48%, #473416);
+      box-shadow:
+        -8px 14px 0 -3px #1a1a14,
+        8px 29px 0 -3px #10100d,
+        -7px 45px 0 -3px #171713,
+        7px 61px 0 -3px #0d0d0a,
+        -6px 77px 0 -3px #141410,
+        0 0 0 1px #080704;
+    }
+
     .cross-charm::after {
       content: "";
       position: absolute;
       left: 50%;
-      border-radius: 999px;
-    }
-
-    .cross-charm::before {
-      width: 8px;
-      height: 70%;
-      top: 22%;
-      transform: translateX(-50%) rotate(-8deg);
-      background:
-        repeating-linear-gradient(45deg, #6d5427 0 3px, #b29a56 4px 7px, #322611 8px 10px);
-      box-shadow:
-        0 0 0 1px #181107,
-        0 0 7px rgb(194 155 70 / 38%);
-    }
-
-    .cross-charm::after {
+      bottom: 0;
       width: 31%;
-      height: 54%;
-      top: 40%;
+      height: 38%;
       transform: translateX(-50%) rotate(-12deg);
       background:
-        linear-gradient(90deg, #5e451b 0 12%, #d1b866 34%, #f0d789 48%, #8b6b30 72%, #3b2b12 100%),
-        radial-gradient(circle at 50% 20%, #f1d786 0 8%, transparent 9%);
-      clip-path: polygon(38% 0, 62% 0, 62% 26%, 100% 26%, 100% 50%, 62% 50%, 62% 100%, 38% 100%, 38% 50%, 0 50%, 0 26%, 38% 26%);
-      border-radius: 1px;
+        linear-gradient(90deg, #4e3715 0 14%, #b49a4d 35%, #ead18a 49%, #765921 68%, #30220f 100%);
+      clip-path: polygon(38% 0, 62% 0, 62% 27%, 100% 27%, 100% 51%, 62% 51%, 62% 100%, 38% 100%, 38% 51%, 0 51%, 0 27%, 38% 27%);
       box-shadow:
         inset 2px 0 3px rgb(255 236 161 / 48%),
         inset -2px 0 3px rgb(29 20 7 / 78%),
-        0 0 0 1px #2b200c;
+        0 0 0 1px #241a0a;
     }
   </style>
 </head>
