@@ -26,7 +26,12 @@
       place-items: center;
       padding: env(safe-area-inset-top) env(safe-area-inset-right)
         env(safe-area-inset-bottom) env(safe-area-inset-left);
-      background: #f4f1e8;
+      background-color: #4a3421;
+      background-image:
+        linear-gradient(90deg, rgb(20 10 4 / 18%), transparent 12%, rgb(235 198 135 / 8%) 25%, transparent 42%, rgb(18 9 4 / 20%) 68%, transparent 82%),
+        repeating-linear-gradient(2deg, transparent 0 14px, rgb(35 20 10 / 24%) 15px, rgb(170 125 70 / 8%) 17px, transparent 19px),
+        repeating-linear-gradient(92deg, #57402a 0 38px, #4a3522 39px 83px, #634932 84px 122px, #46301f 123px 168px);
+      background-blend-mode: multiply, multiply, normal;
     }
 
     .card-grid {
