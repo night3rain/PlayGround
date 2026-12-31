@@ -195,6 +195,8 @@
       bottom: calc(max(8px, env(safe-area-inset-bottom)) + 20px);
       z-index: 9;
       color: #c7a34b;
+      -webkit-text-stroke: 1px rgb(255 255 255 / 58%);
+      paint-order: stroke fill;
       font-family: Georgia, "Times New Roman", serif;
       font-size: clamp(71.76px, 20.28vw, 112.32px);
       line-height: 1;
@@ -210,13 +212,15 @@
       position: fixed;
       left: calc(max(12px, env(safe-area-inset-left)) + clamp(46px, 14vw, 66px) - 50px);
       bottom: calc(clamp(78px, 18vh, 148px) + 30px);
-      width: clamp(50.4px, 13.6vw, 72px);
-      height: clamp(6.4px, 1.6vw, 9.6px);
+      width: clamp(100.8px, 27.2vw, 144px);
+      height: clamp(12.8px, 3.2vw, 19.2px);
       z-index: 11;
       transform: rotate(-8deg);
       transform-origin: 12% 50%;
       pointer-events: none;
-      filter: drop-shadow(0 8px 5px rgb(0 0 0 / 86%));
+      filter:
+        drop-shadow(0 0 1px rgb(255 255 255 / 62%))
+        drop-shadow(0 8px 5px rgb(0 0 0 / 86%));
     }
 
     .dagger::before {

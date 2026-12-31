@@ -195,6 +195,8 @@
       bottom: calc(max(8px, env(safe-area-inset-bottom)) + 20px);
       z-index: 9;
       color: #c7a34b;
+      -webkit-text-stroke: 1px rgb(255 255 255 / 58%);
+      paint-order: stroke fill;
       font-family: Georgia, "Times New Roman", serif;
       font-size: clamp(71.76px, 20.28vw, 112.32px);
       line-height: 1;
@@ -216,7 +218,9 @@
       transform: rotate(-8deg);
       transform-origin: 12% 50%;
       pointer-events: none;
-      filter: drop-shadow(0 8px 5px rgb(0 0 0 / 86%));
+      filter:
+        drop-shadow(0 0 1px rgb(255 255 255 / 62%))
+        drop-shadow(0 8px 5px rgb(0 0 0 / 86%));
     }
 
     .dagger::before {
