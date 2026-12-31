@@ -191,56 +191,47 @@
 
     .cross-charm {
       position: fixed;
-      right: max(8px, env(safe-area-inset-right));
-      bottom: max(2px, env(safe-area-inset-bottom));
-      width: clamp(92px, 25vw, 118px);
-      height: clamp(126px, 34vw, 158px);
+      right: max(12px, env(safe-area-inset-right));
+      bottom: max(8px, env(safe-area-inset-bottom));
+      width: clamp(78px, 22vw, 104px);
+      height: clamp(108px, 30vw, 142px);
       z-index: 9;
-      transform: rotate(17deg);
+      transform: rotate(15deg);
       pointer-events: none;
-      filter: drop-shadow(0 8px 5px rgb(0 0 0 / 88%));
+      filter:
+        drop-shadow(0 10px 7px rgb(0 0 0 / 90%))
+        drop-shadow(0 0 7px rgb(206 157 62 / 22%));
     }
 
     .cross-charm::before {
       content: "";
       position: absolute;
       left: 50%;
-      top: 0;
-      width: 7px;
-      height: 73%;
-      transform: translateX(-50%) rotate(-8deg);
-      border-radius: 999px;
+      top: 50%;
+      width: 28%;
+      height: 88%;
+      transform: translate(-50%, -50%);
+      border-radius: 8% 8% 18% 18%;
       background:
-        radial-gradient(circle at 50% 3px, #0d0d0a 0 3px, transparent 3.5px),
-        radial-gradient(circle at 50% 18px, #151511 0 4px, transparent 4.5px),
-        radial-gradient(circle at 50% 34px, #0d0d0a 0 4px, transparent 4.5px),
-        radial-gradient(circle at 50% 50px, #171713 0 4px, transparent 4.5px),
-        radial-gradient(circle at 50% 66px, #0d0d0a 0 4px, transparent 4.5px),
-        linear-gradient(90deg, #2a1d0e, #c0a458 48%, #473416);
+        linear-gradient(90deg, #4b3412 0 12%, #9a742c 27%, #efcf76 46%, #b88b35 63%, #644714 84%, #2b1d09 100%);
+      clip-path: polygon(29% 0, 71% 0, 71% 25%, 100% 25%, 100% 47%, 71% 47%, 71% 100%, 29% 100%, 29% 47%, 0 47%, 0 25%, 29% 25%);
       box-shadow:
-        -8px 14px 0 -3px #1a1a14,
-        8px 29px 0 -3px #10100d,
-        -7px 45px 0 -3px #171713,
-        7px 61px 0 -3px #0d0d0a,
-        -6px 77px 0 -3px #141410,
-        0 0 0 1px #080704;
+        inset 3px 0 4px rgb(255 231 151 / 60%),
+        inset -4px 0 5px rgb(45 29 8 / 82%),
+        0 0 0 2px #38250c;
     }
 
     .cross-charm::after {
       content: "";
       position: absolute;
-      left: 50%;
-      bottom: 0;
-      width: 31%;
-      height: 38%;
-      transform: translateX(-50%) rotate(-12deg);
+      inset: 13% 36% 58%;
+      border: 2px solid rgb(255 225 137 / 62%);
+      border-radius: 50%;
       background:
-        linear-gradient(90deg, #4e3715 0 14%, #b49a4d 35%, #ead18a 49%, #765921 68%, #30220f 100%);
-      clip-path: polygon(38% 0, 62% 0, 62% 27%, 100% 27%, 100% 51%, 62% 51%, 62% 100%, 38% 100%, 38% 51%, 0 51%, 0 27%, 38% 27%);
+        radial-gradient(circle at 35% 30%, #fff1ac 0 4%, #b88a32 24%, #5a3d12 58%, #281806 100%);
       box-shadow:
-        inset 2px 0 3px rgb(255 236 161 / 48%),
-        inset -2px 0 3px rgb(29 20 7 / 78%),
-        0 0 0 1px #241a0a;
+        inset 1px 1px 3px rgb(255 240 177 / 70%),
+        0 3px 5px rgb(0 0 0 / 82%);
     }
   </style>
 </head>
@@ -269,6 +260,5 @@
   </aside>
 
   <div class="deck" aria-label="Baralho virado para baixo"></div>
-  <div class="cross-charm" aria-label="Cordão com cruz dourada"></div>
 </body>
 </html>
