@@ -72,10 +72,54 @@
     .card-slot {
       width: 100%;
       aspect-ratio: 5 / 7;
-      border: 1px solid #15120d;
-      border-radius: clamp(4px, 1.2vw, 8px);
-      background: #fff;
-      box-shadow: 0 2px 6px rgb(0 0 0 / 8%);
+      border: 1px solid #090805;
+      border-radius: clamp(5px, 1.4vw, 9px);
+      background:
+        radial-gradient(circle at 50% 43%, transparent 0 18%, rgb(0 0 0 / 18%) 19%, transparent 20%),
+        radial-gradient(ellipse at 50% 3%, rgb(116 91 49 / 22%) 0 4%, transparent 19%),
+        repeating-linear-gradient(174deg, transparent 0 5px, rgb(0 0 0 / 20%) 6px 7px, transparent 8px 13px),
+        linear-gradient(138deg, #172018 0 18%, #293228 31%, #111710 48%, #20271d 70%, #0a0d09 100%);
+      box-shadow:
+        inset 0 0 0 2px #242116,
+        inset 0 0 0 4px rgb(119 93 52 / 42%),
+        inset 0 0 0 5px #090a07,
+        inset 0 0 17px rgb(0 0 0 / 92%),
+        0 5px 10px rgb(0 0 0 / 78%),
+        0 1px 0 rgb(176 139 82 / 28%);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card-slot::before,
+    .card-slot::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .card-slot::before {
+      inset: 10%;
+      border: 1px solid rgb(119 91 50 / 58%);
+      border-radius: 42% 38% 46% 40%;
+      transform: rotate(-1deg);
+      box-shadow:
+        inset 0 0 12px rgb(0 0 0 / 78%),
+        0 0 5px rgb(88 68 40 / 30%);
+    }
+
+    .card-slot::after {
+      width: 11%;
+      aspect-ratio: 1;
+      left: 8%;
+      top: 8%;
+      border-radius: 48% 52% 45% 55%;
+      background:
+        radial-gradient(circle at 35% 30%, #8c7c53 0 7%, #463c27 23%, #15140e 53%, #050604 72%);
+      box-shadow:
+        calc(740% + 1px) 0 0 -1px #15140e,
+        0 calc(670% + 1px) 0 -1px #15140e,
+        calc(740% + 1px) calc(670% + 1px) 0 -1px #15140e,
+        0 0 4px rgb(0 0 0 / 90%);
     }
   </style>
 </head>
