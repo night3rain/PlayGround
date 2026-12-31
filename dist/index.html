@@ -162,6 +162,7 @@
     .hand-card {
       --rotation: 0deg;
       --lift: 0px;
+      --scale: 1;
       position: absolute;
       left: 50%;
       bottom: var(--lift);
@@ -170,8 +171,17 @@
       border: 2px solid #0b0a07;
       border-radius: clamp(5px, 1.4vw, 8px);
       transform-origin: 50% 130%;
-      transform: translateX(-50%) rotate(var(--rotation));
+      transform: translateX(-50%) rotate(var(--rotation)) scale(var(--scale));
       background: linear-gradient(145deg, #9a7947, #342719 50%, #17130d);
+      cursor: pointer;
+      pointer-events: auto;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        bottom 220ms cubic-bezier(.2,.75,.25,1),
+        transform 220ms cubic-bezier(.2,.75,.25,1),
+        filter 220ms ease,
+        box-shadow 220ms ease;
       box-shadow:
         inset 0 0 0 2px #17120c,
         inset 0 0 0 4px rgb(137 107 61 / 72%),
@@ -261,6 +271,19 @@
     .hand-card:nth-child(3) { --rotation: 0deg; --lift: 17px; left: 49.5%; z-index: 3; }
     .hand-card:nth-child(4) { --rotation: 9deg; --lift: 13px; left: 58.75%; z-index: 2; }
     .hand-card:nth-child(5) { --rotation: 18deg; --lift: 6px; left: 68%; z-index: 1; }
+
+    .hand-card.is-selected {
+      --lift: 82px;
+      --scale: 1.55;
+      --rotation: 0deg;
+      z-index: 30;
+      filter: brightness(1.08);
+      box-shadow:
+        inset 0 0 0 2px #17120c,
+        inset 0 0 0 4px rgb(137 107 61 / 72%),
+        0 18px 28px rgb(0 0 0 / 92%),
+        0 0 0 2px rgb(206 157 62 / 38%);
+    }
 
     .deck {
       position: fixed;
@@ -446,5 +469,17 @@
   <span class="bottom-cross" aria-label="Cruz">✝</span>
   <span class="gold-counter" aria-label="Contador: 0">0</span>
   <div class="dagger" aria-label="Adaga"></div>
+
+  <script>
+    document.querySelectorAll('.hand-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const alreadySelected = card.classList.contains('is-selected');
+        document.querySelectorAll('.hand-card.is-selected').forEach((selected) => {
+          selected.classList.remove('is-selected');
+        });
+        if (!alreadySelected) card.classList.add('is-selected');
+      });
+    });
+  </script>
 </body>
 </html>
