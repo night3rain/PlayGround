@@ -191,8 +191,10 @@
 
     .cross-charm {
       position: fixed;
-      right: max(18px, env(safe-area-inset-right));
-      bottom: max(10px, env(safe-area-inset-bottom));
+      right: 0;
+      bottom: 0;
+      margin-right: max(10px, env(safe-area-inset-right));
+      margin-bottom: max(8px, env(safe-area-inset-bottom));
       width: clamp(60px, 17vw, 88px);
       height: clamp(88px, 24vw, 126px);
       z-index: 9;
@@ -260,5 +262,6 @@
   </aside>
 
   <div class="deck" aria-label="Baralho virado para baixo"></div>
+  <div class="cross-charm" aria-label="Cruz dourada"></div>
 </body>
 </html>
