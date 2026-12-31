@@ -191,12 +191,12 @@
 
     .bottom-cross {
       position: fixed;
-      right: max(12px, env(safe-area-inset-right));
-      bottom: max(8px, env(safe-area-inset-bottom));
+      right: calc(max(12px, env(safe-area-inset-right)) + 20px);
+      bottom: calc(max(8px, env(safe-area-inset-bottom)) + 20px);
       z-index: 9;
       color: #c7a34b;
       font-family: Georgia, "Times New Roman", serif;
-      font-size: clamp(46px, 13vw, 72px);
+      font-size: clamp(59.8px, 16.9vw, 93.6px);
       line-height: 1;
       text-shadow:
         0 2px 0 #4e3715,
