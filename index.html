@@ -208,6 +208,23 @@
       pointer-events: none;
     }
 
+    .gold-counter {
+      position: fixed;
+      right: calc(max(12px, env(safe-area-inset-right)) + 20px);
+      bottom: calc(clamp(78px, 18vh, 148px) + 30px);
+      width: clamp(56px, 17vw, 80px);
+      z-index: 10;
+      color: #c7a34b;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(24px, 7vw, 36px);
+      font-weight: 700;
+      line-height: 1;
+      text-align: center;
+      -webkit-text-stroke: 0.4px rgb(255 255 255 / 45%);
+      text-shadow: 0 2px 0 #4e3715, 0 4px 7px rgb(0 0 0 / 88%);
+      pointer-events: none;
+    }
+
     .dagger {
       position: fixed;
       left: calc(max(12px, env(safe-area-inset-left)) + clamp(46px, 14vw, 66px) - 50px);
@@ -287,6 +304,7 @@
 
   <div class="deck" aria-label="Baralho virado para baixo"></div>
   <span class="bottom-cross" aria-label="Cruz">✝</span>
+  <span class="gold-counter" aria-label="Contador: 0">0</span>
   <div class="dagger" aria-label="Adaga"></div>
 </body>
 </html>
