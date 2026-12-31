@@ -256,11 +256,7 @@
       text-shadow: 0 1px 0 rgb(255 255 255 / 50%);
     }
 
-    .hand-card:nth-child(1) { --rotation: -18deg; --lift: 6px; left: 31%; z-index: 5; }
-    .hand-card:nth-child(2) { --rotation: -9deg; --lift: 13px; left: 40.25%; z-index: 4; }
-    .hand-card:nth-child(3) { --rotation: 0deg; --lift: 17px; left: 49.5%; z-index: 3; }
-    .hand-card:nth-child(4) { --rotation: 9deg; --lift: 13px; left: 58.75%; z-index: 2; }
-    .hand-card:nth-child(5) { --rotation: 18deg; --lift: 6px; left: 68%; z-index: 1; }
+    .hand-card:nth-child(1) { --rotation: 0deg; --lift: 17px; left: 50%; z-index: 5; }
 
     .deck {
       position: fixed;
@@ -409,35 +405,11 @@
     <div class="card-slot"></div>
   </main>
 
-  <aside class="hand" aria-label="Mão com 5 cartas">
-    <div class="hand-card" aria-label="Carta de coruja: ataque 1 para frente, vida 1">
-      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
-      <span class="bird-icon" aria-hidden="true">🦉</span>
-      <span class="attack-direction" aria-hidden="true">↑</span>
-      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
-    </div>
-    <div class="hand-card" aria-label="Carta de águia: ataque 1 para a direita, vida 1">
-      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
-      <span class="bird-icon" aria-hidden="true">🦅</span>
-      <span class="attack-direction" aria-hidden="true">→</span>
-      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
-    </div>
-    <div class="hand-card" aria-label="Carta de pássaro: ataque 1 para a esquerda, vida 1">
+  <aside class="hand" aria-label="Mão com 1 carta">
+    <div class="hand-card" aria-label="Carta de pássaro: ataque 1 para frente, vida 1">
       <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
       <span class="bird-icon" aria-hidden="true">🐦</span>
-      <span class="attack-direction" aria-hidden="true">←</span>
-      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
-    </div>
-    <div class="hand-card" aria-label="Carta de pato: ataque 1 para trás, vida 1">
-      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
-      <span class="bird-icon" aria-hidden="true">🦆</span>
-      <span class="attack-direction" aria-hidden="true">↓</span>
-      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
-    </div>
-    <div class="hand-card" aria-label="Carta de papagaio: ataque 1 na diagonal para a frente e direita, vida 1">
-      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
-      <span class="bird-icon" aria-hidden="true">🦜</span>
-      <span class="attack-direction" aria-hidden="true">↗</span>
+      <span class="attack-direction" aria-hidden="true">↑</span>
       <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
     </div>
   </aside>
