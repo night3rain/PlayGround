@@ -189,52 +189,7 @@
       box-shadow: 0 0 10px rgb(0 0 0 / 70%);
     }
 
-    .cross-charm {
-      position: fixed;
-      right: 0;
-      bottom: 0;
-      margin-right: max(10px, env(safe-area-inset-right));
-      margin-bottom: max(8px, env(safe-area-inset-bottom));
-      width: clamp(60px, 17vw, 88px);
-      height: clamp(88px, 24vw, 126px);
-      z-index: 9;
-      transform: rotate(9deg);
-      pointer-events: none;
-      filter:
-        drop-shadow(0 10px 7px rgb(0 0 0 / 88%))
-        drop-shadow(0 0 6px rgb(206 157 62 / 20%));
-    }
 
-    .cross-charm::before {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      width: 28%;
-      height: 88%;
-      transform: translate(-50%, -50%);
-      border-radius: 8% 8% 18% 18%;
-      background:
-        linear-gradient(90deg, #4b3412 0 12%, #9a742c 27%, #efcf76 46%, #b88b35 63%, #644714 84%, #2b1d09 100%);
-      clip-path: polygon(29% 0, 71% 0, 71% 25%, 100% 25%, 100% 47%, 71% 47%, 71% 100%, 29% 100%, 29% 47%, 0 47%, 0 25%, 29% 25%);
-      box-shadow:
-        inset 3px 0 4px rgb(255 231 151 / 60%),
-        inset -4px 0 5px rgb(45 29 8 / 82%),
-        0 0 0 2px #38250c;
-    }
-
-    .cross-charm::after {
-      content: "";
-      position: absolute;
-      inset: 13% 36% 58%;
-      border: 2px solid rgb(255 225 137 / 62%);
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at 35% 30%, #fff1ac 0 4%, #b88a32 24%, #5a3d12 58%, #281806 100%);
-      box-shadow:
-        inset 1px 1px 3px rgb(255 240 177 / 70%),
-        0 3px 5px rgb(0 0 0 / 82%);
-    }
   </style>
 </head>
 <body>
@@ -262,6 +217,5 @@
   </aside>
 
   <div class="deck" aria-label="Baralho virado para baixo"></div>
-  <div class="cross-charm" aria-label="Cruz dourada"></div>
 </body>
 </html>
