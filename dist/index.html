@@ -26,19 +26,25 @@
       place-items: center;
       padding: env(safe-area-inset-top) env(safe-area-inset-right)
         env(safe-area-inset-bottom) env(safe-area-inset-left);
-      background-color: #3a2818;
+      background-color: #24170d;
       background-image:
-        radial-gradient(ellipse at 14% 22%, transparent 0 5%, rgb(24 12 6 / 62%) 5.5%, transparent 7.5%),
-        radial-gradient(ellipse at 88% 68%, transparent 0 7%, rgb(24 12 6 / 58%) 7.5%, transparent 9.5%),
-        repeating-linear-gradient(179deg, transparent 0 13px, rgb(21 10 5 / 38%) 14px 17px, rgb(178 128 70 / 9%) 18px 20px, transparent 21px 31px),
-        repeating-linear-gradient(4deg, transparent 0 28px, rgb(18 9 4 / 18%) 29px 31px, transparent 32px 52px),
-        linear-gradient(92deg, #25170f 0 2%, #60412a 7%, #3b2818 19%, #6a4a2d 44%, #382417 68%, #5b3b24 87%, #24160e 100%),
-        radial-gradient(ellipse at 50% 45%, transparent 25%, rgb(8 4 2 / 82%) 100%);
+        radial-gradient(ellipse at 19% 21%, transparent 0 3%, rgb(31 18 8 / 82%) 3.5% 7%, transparent 8%),
+        radial-gradient(ellipse at 78% 58%, transparent 0 5%, rgb(20 10 5 / 88%) 5.5% 10%, transparent 11%),
+        radial-gradient(ellipse at 43% 84%, rgb(87 92 43 / 58%) 0 2%, transparent 7%),
+        radial-gradient(ellipse at 92% 14%, rgb(45 65 34 / 44%) 0 3%, transparent 9%),
+        repeating-linear-gradient(177deg, transparent 0 52px, rgb(12 7 4 / 92%) 53px 57px, rgb(93 56 31 / 72%) 58px 61px, transparent 62px 94px),
+        repeating-linear-gradient(2deg, transparent 0 11px, rgb(24 12 7 / 48%) 12px 13px, rgb(151 108 62 / 10%) 14px 15px, transparent 16px 29px),
+        repeating-linear-gradient(92deg, transparent 0 23px, rgb(20 10 5 / 22%) 24px 26px, transparent 27px 44px),
+        linear-gradient(100deg, #171008 0 3%, #503621 8%, #2b1d12 17%, #735039 29%, #382417 41%, #60422a 55%, #281910 68%, #67472d 82%, #1b1109 100%),
+        radial-gradient(ellipse at 50% 48%, transparent 13%, rgb(6 3 1 / 48%) 72%, rgb(2 2 1 / 94%) 100%);
       background-size:
-        250px 90px,
-        310px 120px,
-        100% 46px,
-        100% 82px,
+        270px 130px,
+        330px 150px,
+        230px 170px,
+        220px 180px,
+        100% 96px,
+        100% 31px,
+        90px 100%,
         100% 100%,
         100% 100%;
       background-repeat:
@@ -46,10 +52,17 @@
         repeat,
         repeat,
         repeat,
+        repeat,
+        repeat,
+        repeat,
         no-repeat,
         no-repeat;
-      background-blend-mode: multiply, multiply, multiply, multiply, normal, multiply;
-      box-shadow: inset 0 0 150px rgb(0 0 0 / 88%);
+      background-blend-mode:
+        multiply, multiply, screen, screen, multiply, multiply, multiply, normal, multiply;
+      box-shadow:
+        inset 0 0 90px rgb(0 0 0 / 68%),
+        inset 0 0 240px rgb(0 0 0 / 92%),
+        inset 0 -40px 100px rgb(10 5 2 / 82%);
     }
 
     .card-grid {
