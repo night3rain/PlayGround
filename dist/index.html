@@ -189,6 +189,22 @@
       box-shadow: 0 0 10px rgb(0 0 0 / 70%);
     }
 
+    .bottom-cross {
+      position: fixed;
+      right: max(12px, env(safe-area-inset-right));
+      bottom: max(8px, env(safe-area-inset-bottom));
+      z-index: 9;
+      color: #c7a34b;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(46px, 13vw, 72px);
+      line-height: 1;
+      text-shadow:
+        0 2px 0 #4e3715,
+        0 5px 8px rgb(0 0 0 / 90%),
+        0 0 8px rgb(206 157 62 / 35%);
+      transform: rotate(8deg);
+      pointer-events: none;
+    }
 
   </style>
 </head>
@@ -217,5 +233,6 @@
   </aside>
 
   <div class="deck" aria-label="Baralho virado para baixo"></div>
+  <span class="bottom-cross" aria-label="Cruz">✝</span>
 </body>
 </html>
