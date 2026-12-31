@@ -282,7 +282,48 @@
         inset 0 0 0 2px #17120c,
         inset 0 0 0 4px rgb(137 107 61 / 72%),
         0 18px 28px rgb(0 0 0 / 92%),
-        0 0 0 2px rgb(206 157 62 / 38%);
+        0 0 0 3px rgb(255 208 74 / 92%),
+        0 0 18px rgb(255 183 39 / 78%),
+        0 0 34px rgb(255 190 45 / 38%);
+    }
+
+    .faith-cost {
+      display: none;
+    }
+
+    .hand-card.is-selected .faith-cost {
+      position: absolute;
+      z-index: 20;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 4px;
+      background:
+        radial-gradient(circle, rgb(255 229 126 / 96%) 0 12%, rgb(226 174 52 / 92%) 38%, rgb(181 121 20 / 82%) 65%, rgb(94 58 13 / 62%) 100%),
+        rgba(196, 144, 36, .92);
+      color: #fff5b0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(52px, 16vw, 88px);
+      font-weight: 900;
+      line-height: 1;
+      text-align: center;
+      -webkit-text-stroke: 2px #8b5d12;
+      text-shadow:
+        0 3px 0 #6f460d,
+        0 0 8px #fff4a8,
+        0 0 18px #ffd32e,
+        0 0 30px rgb(255 183 28 / 90%);
+      box-shadow:
+        inset 0 0 10px rgb(255 248 187 / 95%),
+        inset 0 0 26px rgb(134 78 8 / 88%),
+        0 0 22px rgb(255 205 54 / 95%);
+      animation: faith-pulse 900ms ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes faith-pulse {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.18); }
     }
 
     .deck {
@@ -436,30 +477,35 @@
     <div class="hand-card" aria-label="Carta de pássaro: ataque 1 para frente, vida 1">
       <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
       <span class="bird-icon" aria-hidden="true">🐦</span>
+      <span class="faith-cost" aria-label="Custo em fé: 0">0</span>
       <span class="attack-direction" aria-hidden="true">↑</span>
       <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
     </div>
     <div class="hand-card" aria-label="Carta de pássaro: ataque 1 para frente, vida 1">
       <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
       <span class="bird-icon" aria-hidden="true">🐦</span>
+      <span class="faith-cost" aria-label="Custo em fé: 0">0</span>
       <span class="attack-direction" aria-hidden="true">↑</span>
       <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
     </div>
     <div class="hand-card" aria-label="Carta de pássaro: ataque 1 para frente, vida 1">
       <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
       <span class="bird-icon" aria-hidden="true">🐦</span>
+      <span class="faith-cost" aria-label="Custo em fé: 0">0</span>
       <span class="attack-direction" aria-hidden="true">↑</span>
       <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
     </div>
     <div class="hand-card" aria-label="Carta de pássaro: ataque 1 para frente, vida 1">
       <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
       <span class="bird-icon" aria-hidden="true">🐦</span>
+      <span class="faith-cost" aria-label="Custo em fé: 0">0</span>
       <span class="attack-direction" aria-hidden="true">↑</span>
       <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
     </div>
     <div class="hand-card" aria-label="Carta de pássaro: ataque 1 para frente, vida 1">
       <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
       <span class="bird-icon" aria-hidden="true">🐦</span>
+      <span class="faith-cost" aria-label="Custo em fé: 0">0</span>
       <span class="attack-direction" aria-hidden="true">↑</span>
       <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
     </div>
