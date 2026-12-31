@@ -163,6 +163,44 @@
     .hand-card:nth-child(3) { --rotation: 0deg; --lift: 17px; left: 49.5%; z-index: 3; }
     .hand-card:nth-child(4) { --rotation: 9deg; --lift: 13px; left: 58.75%; z-index: 2; }
     .hand-card:nth-child(5) { --rotation: 18deg; --lift: 6px; left: 68%; z-index: 1; }
+
+    .deck {
+      position: fixed;
+      left: max(12px, env(safe-area-inset-left));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      width: clamp(52px, 16vw, 68px);
+      aspect-ratio: 5 / 7;
+      border: 2px solid #080705;
+      border-radius: clamp(5px, 1.4vw, 9px);
+      transform: rotate(-4deg);
+      z-index: 9;
+      background:
+        repeating-linear-gradient(45deg, transparent 0 7px, rgb(0 0 0 / 38%) 8px 9px),
+        radial-gradient(circle at 50% 44%, rgb(134 116 68 / 15%) 0 13%, transparent 14%),
+        linear-gradient(145deg, #263229 0 22%, #121812 48%, #31372b 78%, #0a0d09 100%);
+      box-shadow:
+        -4px 3px 0 #11130f,
+        -7px 6px 0 #090a07,
+        inset 0 0 0 3px #1a1a12,
+        inset 0 0 0 5px rgb(137 107 61 / 48%),
+        inset 0 0 14px rgb(0 0 0 / 88%),
+        0 8px 16px rgb(0 0 0 / 86%);
+    }
+
+    .deck::before,
+    .deck::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgb(137 107 61 / 46%);
+      inset: 12%;
+      border-radius: 42% 38% 46% 40%;
+    }
+
+    .deck::after {
+      inset: 25%;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgb(0 0 0 / 70%);
+    }
   </style>
 </head>
 <body>
@@ -188,5 +226,7 @@
     <div class="hand-card"></div>
     <div class="hand-card"></div>
   </aside>
+
+  <div class="deck" aria-label="Baralho virado para baixo"></div>
 </body>
 </html>
