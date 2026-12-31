@@ -472,12 +472,19 @@
 
   <script>
     document.querySelectorAll('.hand-card').forEach((card) => {
-      card.addEventListener('click', () => {
+      card.addEventListener('click', (event) => {
+        event.stopPropagation();
         const alreadySelected = card.classList.contains('is-selected');
         document.querySelectorAll('.hand-card.is-selected').forEach((selected) => {
           selected.classList.remove('is-selected');
         });
         if (!alreadySelected) card.classList.add('is-selected');
+      });
+    });
+
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.hand-card.is-selected').forEach((selected) => {
+        selected.classList.remove('is-selected');
       });
     });
   </script>
