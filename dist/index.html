@@ -1809,6 +1809,8 @@
     }
 
     .shop-title {
+      position: relative;
+      z-index: 1;
       margin: 0 0 2px;
       color: #ffdb7f;
       font: 700 clamp(24px, 7vw, 32px)/1.1 Georgia, "Times New Roman", serif;
@@ -1816,12 +1818,16 @@
     }
 
     .shop-subtitle {
+      position: relative;
+      z-index: 1;
       margin: 0 0 6px;
       color: #c9b38a;
       font: 600 clamp(12px, 3.4vw, 14px)/1.35 Georgia, "Times New Roman", serif;
     }
 
     .shop-silver {
+      position: relative;
+      z-index: 1;
       display: inline-flex;
       align-items: center;
       gap: 6px;
@@ -1847,11 +1853,11 @@
 
     .shop-stage {
       position: relative;
+      z-index: 1;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      min-height: 226px;
-      padding: 42px 0 6px;
+      padding: 10px 0 6px;
     }
 
     .shop-briarn {
@@ -1965,6 +1971,8 @@
     }
 
     .shop-message {
+      position: relative;
+      z-index: 1;
       min-height: 18px;
       margin: 10px 0 0;
       color: #c9b38a;
@@ -2043,6 +2051,25 @@
     <div class="shop-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title" aria-hidden="true">
       <div class="shop-panel">
         <button class="shop-close" type="button" aria-label="Fechar loja">×</button>
+        <svg class="shop-briarn" viewBox="0 0 420 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+          <g fill="#090604" opacity=".96">
+            <path d="M12 320 C22 256 82 214 152 194 C162 184 166 168 164 150 L256 150 C254 168 258 184 268 194 C338 214 398 256 408 320 Z"/>
+            <rect x="186" y="128" width="48" height="42" rx="12"/>
+            <ellipse cx="210" cy="102" rx="46" ry="56"/>
+            <path d="M136 78 C170 90 250 90 284 78 C294 75 296 66 286 63 C252 58 168 58 134 63 C124 66 126 75 136 78 Z"/>
+            <path d="M172 66 L182 26 C186 14 234 14 238 26 L248 66 C228 74 192 74 172 66 Z"/>
+          </g>
+          <g fill="none" stroke="#090604" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
+            <path d="M82 0 V8"/>
+            <path d="M64 34 C64 22 72 16 82 16 C92 16 100 22 100 34"/>
+            <rect x="64" y="34" width="36" height="38" rx="3"/>
+            <path d="M73 34 V72 M82 34 V72 M91 34 V72 M64 53 H100"/>
+            <path d="M338 0 V8"/>
+            <path d="M320 34 C320 22 328 16 338 16 C348 16 356 22 356 34"/>
+            <rect x="320" y="34" width="36" height="38" rx="3"/>
+            <path d="M329 34 V72 M338 34 V72 M347 34 V72 M320 53 H356"/>
+          </g>
+        </svg>
         <h2 class="shop-title" id="shop-title">Loja do Briarn</h2>
         <p class="shop-subtitle">Criaturas do bioma atual</p>
         <div class="shop-silver" aria-label="Moedas de prata: 0" aria-live="polite">
@@ -2050,28 +2077,6 @@
           <span class="shop-silver-count">0</span>
         </div>
         <div class="shop-stage">
-          <svg class="shop-briarn" viewBox="0 0 420 280" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
-            <g fill="#0b0805" opacity=".9">
-              <path d="M188 52 L210 18 L232 52 Z"/>
-              <rect x="173" y="49" width="74" height="9" rx="4"/>
-              <circle cx="210" cy="68" r="14"/>
-              <path d="M210 80 C184 82 168 104 160 138 L144 252 C168 264 252 264 276 252 L260 138 C252 104 236 82 210 80 Z"/>
-              <path d="M182 100 C158 120 146 156 144 190 L154 196 C160 164 172 136 192 118 Z"/>
-              <path d="M238 100 C262 120 274 156 276 190 L266 196 C260 164 248 136 228 118 Z"/>
-              <rect x="292" y="42" width="6" height="230" rx="3"/>
-              <path d="M295 30 L284 52 H306 Z"/>
-            </g>
-            <g fill="none" stroke="#0b0805" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
-              <path d="M26 0 V40"/>
-              <path d="M2 68 C2 50 12 42 26 42 C40 42 50 50 50 68"/>
-              <rect x="2" y="68" width="48" height="62" rx="3"/>
-              <path d="M14 68 V130 M26 68 V130 M38 68 V130 M2 100 H50"/>
-              <path d="M394 0 V40"/>
-              <path d="M370 68 C370 50 380 42 394 42 C408 42 418 50 418 68"/>
-              <rect x="370" y="68" width="48" height="62" rx="3"/>
-              <path d="M382 68 V130 M394 68 V130 M406 68 V130 M370 100 H418"/>
-            </g>
-          </svg>
           <div class="shop-cards"></div>
         </div>
         <p class="shop-message" role="status" aria-live="polite"></p>
@@ -3366,8 +3371,8 @@
       resultTitle.textContent = victory ? 'Vitória!' : 'Derrota';
       resultDetail.textContent = victory
         ? (isLastPhase
-          ? `Você fez ${WIN_SCORE} pontos e concluiu todas as ${MAP_ROWS} fases da campanha!`
-          : `Você fez ${WIN_SCORE} pontos e concluiu a fase ${currentNode.row + 1}.`)
+          ? `Você fez ${WIN_SCORE} pontos, recebeu 15 moedas de prata e concluiu todas as ${MAP_ROWS} fases da campanha!`
+          : `Você fez ${WIN_SCORE} pontos, recebeu 15 moedas de prata e concluiu a fase ${currentNode.row + 1}.`)
         : `O inimigo chegou a ${WIN_SCORE} pontos primeiro. Reorganize suas cartas e tente novamente.`;
       resultPrimary.textContent = victory ? 'Continuar' : 'Tentar novamente';
       resultSecondary.textContent = victory ? '' : 'Voltar para a floresta';
@@ -3385,7 +3390,11 @@
       sacrificeMode = false;
       sacrificeBusy = false;
       hand.querySelectorAll('.hand-card.is-selected').forEach((selected) => selected.classList.remove('is-selected'));
-      if (winner === 'player' && currentNode) completedNodes.add(currentNode.id);
+      if (winner === 'player') {
+        if (currentNode) completedNodes.add(currentNode.id);
+        silverCoins += 15;
+        updateCombatDisplay();
+      }
       updateTurnControls();
       showResultScreen(winner);
     };
