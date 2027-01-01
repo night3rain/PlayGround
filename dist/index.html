@@ -1016,11 +1016,22 @@
     };
 
     const enemyTypes = [
-      { animal: '🐗', name: 'Javali', plural: 'javalis', cost: 0 },
-      { animal: '🦊', name: 'Raposa', plural: 'raposas', cost: 0 },
-      { animal: '🐍', name: 'Serpente', plural: 'serpentes', cost: 0 }
+      { animal: '🐺', name: 'Lobo', plural: 'lobos', cost: 0 },
+      { animal: '🐗', name: 'Javali', plural: 'javalis', cost: 1 },
+      { animal: '🦊', name: 'Raposa', plural: 'raposas', cost: 1 }
     ];
     let nextEnemyCardId = 1;
+    const makeEnemyCard = (type) => ({ ...type, id: `enemy-${nextEnemyCardId++}` });
+    const enemyInventory = [
+      makeEnemyCard(enemyTypes[0]), makeEnemyCard(enemyTypes[0]),
+      makeEnemyCard(enemyTypes[1]), makeEnemyCard(enemyTypes[1]),
+      makeEnemyCard(enemyTypes[2]), makeEnemyCard(enemyTypes[2])
+    ];
+    const enemyCardsById = new Map(enemyInventory.map((card) => [String(card.id), card]));
+    const enemyHand = [];
+    let enemyFaith = 0;
+    let enemyBoughtThisTurn = false;
+    let enemyUsedCrossThisTurn = false;
     const MAX_HAND_SIZE = 5;
     let faith = 0;
     let boughtThisTurn = false;
@@ -1050,11 +1061,6 @@
       <span class="faith-cost" aria-label="Custo em fé: ${card.cost}">${card.cost}</span>
       <span class="attack-direction" aria-hidden="true">↑</span>
       <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>`;
-
-    const createEnemyCard = () => {
-      const type = enemyTypes[Math.floor(Math.random() * enemyTypes.length)];
-      return { ...type, id: `enemy-${nextEnemyCardId++}` };
-    };
 
     const updateCombatDisplay = () => {
       enemyScoreEl.textContent = String(enemyScore);
@@ -1132,6 +1138,19 @@
       renderInventory();
     };
 
+    const drawEnemyCard = () => {
+      if (enemyInventory.length === 0 || enemyHand.length >= MAX_HAND_SIZE) return false;
+      shuffle(enemyInventory);
+      enemyHand.push(enemyInventory.pop());
+      return true;
+    };
+
+    const returnEnemyToInventory = (card) => {
+      if (!card) return;
+      enemyInventory.push(card);
+      shuffle(enemyInventory);
+    };
+
     const updateTurnControls = () => {
       document.body.dataset.turnPhase = turnPhase;
       turnBell.setAttribute('aria-label', turnPhase === 'player' ? 'Passar turno do jogador' : 'Passar round inimigo');
@@ -1179,6 +1198,12 @@
     shuffle(inventory);
     for (let i = 0; i < 2 && inventory.length; i++) addToHand(inventory.pop());
     renderInventory();
+
+    // The enemy follows the same hand and inventory rules.
+    const guaranteedEnemyIndex = enemyInventory.findIndex((card) => card.cost === 0);
+    if (guaranteedEnemyIndex !== -1) enemyHand.push(enemyInventory.splice(guaranteedEnemyIndex, 1)[0]);
+    shuffle(enemyInventory);
+    for (let i = 0; i < 2 && enemyInventory.length; i++) enemyHand.push(enemyInventory.pop());
 
     const toggleBackpack = (event) => {
       event.stopPropagation();
@@ -1260,7 +1285,9 @@
         if (!attacker) continue;
         const target = slots[4 + col].querySelector('.board-card[data-side="enemy"]');
         if (target) {
+          const enemyCard = enemyCardsById.get(String(target.dataset.cardId));
           target.remove();
+          if (enemyCard) returnEnemyToInventory(enemyCard);
           silverCoins += 1;
         } else {
           playerScore += 1;
@@ -1269,11 +1296,32 @@
       updateCombatDisplay();
     };
 
-    const placeEnemyCard = () => {
-      const emptyRow1Slots = slots.slice(0, 4).filter((slot) => !slot.querySelector('.board-card'));
-      if (!emptyRow1Slots.length) return;
-      const slot = emptyRow1Slots[Math.floor(Math.random() * emptyRow1Slots.length)];
-      slot.appendChild(createBoardCard(createEnemyCard(), 'enemy'));
+    const placeEnemyCards = () => {
+      while (true) {
+        const slot = slots.slice(0, 4).find((candidate) => !candidate.querySelector('.board-card'));
+        if (!slot) return;
+        const cardIndex = enemyHand.findIndex((card) => card.cost <= enemyFaith);
+        if (cardIndex === -1) return;
+        const [card] = enemyHand.splice(cardIndex, 1);
+        enemyFaith -= card.cost;
+        slot.appendChild(createBoardCard(card, 'enemy'));
+      }
+    };
+
+    const runEnemyTurn = () => {
+      enemyFaith = 0;
+      enemyBoughtThisTurn = false;
+      enemyUsedCrossThisTurn = false;
+      const hasFreeCard = enemyHand.some((card) => card.cost === 0);
+      const canBuy = enemyInventory.length > 0 && enemyHand.length < MAX_HAND_SIZE;
+      const shouldBuy = (enemyHand.length === 0 || hasFreeCard) && canBuy;
+      if (shouldBuy) {
+        enemyBoughtThisTurn = drawEnemyCard();
+      } else {
+        enemyFaith += 1;
+        enemyUsedCrossThisTurn = true;
+      }
+      placeEnemyCards();
     };
 
     const resolveEnemyRound = () => {
@@ -1298,7 +1346,7 @@
     const passPlayerTurn = () => {
       if (turnPhase !== 'player') return;
       resolvePlayerAttack();
-      placeEnemyCard();
+      runEnemyTurn();
       faith = 0;
       boughtThisTurn = false;
       usedCrossThisTurn = false;
