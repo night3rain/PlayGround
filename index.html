@@ -1043,14 +1043,163 @@
     }
 
     .board-card.is-sacrificed {
-      animation: card-sacrificed 1000ms ease forwards;
+      z-index: 40;
+      overflow: visible;
+      pointer-events: none;
+      animation: card-sacrificed 1000ms cubic-bezier(.22,.7,.28,1) forwards;
+    }
+
+    .board-card.is-sacrificed::before {
+      animation: card-sacrificed-face 1000ms ease forwards;
+    }
+
+    .board-card.is-sacrificed.is-enemy {
+      animation-duration: var(--enemy-action-ms);
+    }
+
+    .board-card.is-sacrificed.is-enemy::before,
+    .board-card.is-sacrificed.is-enemy::after {
+      animation-duration: var(--enemy-action-ms);
+    }
+
+    .board-card.is-sacrificed.is-enemy .sacrifice-sparks i {
+      animation-duration: 380ms;
+    }
+
+    .board-card.is-sacrificed::after {
+      content: "";
+      position: absolute;
+      z-index: 7;
+      top: 50%;
+      left: -35%;
+      width: 170%;
+      height: 13%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent 0%, #fff8db 18%, #ffe38a 40%, #ffc64a 50%, #fff8db 62%, transparent 100%);
+      box-shadow:
+        0 0 10px #fff4c4,
+        0 0 22px rgb(255 201 80 / 95%),
+        0 0 38px rgb(255 157 28 / 70%);
+      opacity: 0;
+      transform: translateY(-50%) rotate(-36deg) scaleX(0);
+      transform-origin: center;
+      pointer-events: none;
+      animation: sacrifice-slash 1000ms ease-out forwards;
+    }
+
+    .sacrifice-sparks {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .sacrifice-sparks i {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      background: radial-gradient(circle, #fffbe6 0 20%, #ffd667 46%, #ff9f1c 100%);
+      clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+      filter: drop-shadow(0 0 5px #ffd15a) drop-shadow(0 0 10px rgb(255 166 35 / 80%));
+      opacity: 0;
+      animation: sacrifice-spark 560ms ease-out forwards;
+      animation-delay: var(--delay, 260ms);
     }
 
     @keyframes card-sacrificed {
-      to {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+        filter: brightness(1);
+      }
+      12% {
+        opacity: 1;
+        transform: translate(0, -5px) rotate(-2deg) scale(1.05);
+        filter: brightness(1.25) drop-shadow(0 0 8px rgb(255 208 96 / 55%));
+      }
+      22% {
+        transform: translate(-3px, -6px) rotate(-2.6deg) scale(1.05);
+      }
+      30% {
+        transform: translate(3px, -7px) rotate(2.6deg) scale(1.06);
+        filter: brightness(1.45) drop-shadow(0 0 12px rgb(255 208 96 / 75%));
+      }
+      38% {
+        transform: translate(-2px, -8px) rotate(-1.6deg) scale(1.07);
+      }
+      46% {
+        transform: translate(0, -10px) rotate(0deg) scale(1.1);
+        filter: brightness(1.9) sepia(.25) drop-shadow(0 0 18px rgb(255 216 105 / 95%));
+      }
+      62% {
+        opacity: 1;
+        transform: translate(0, -7px) rotate(5deg) scale(.96);
+        filter: brightness(2.1) sepia(.5) drop-shadow(0 0 20px rgb(255 209 90 / 100%));
+      }
+      82% {
+        opacity: .75;
+        transform: translate(0, 22px) rotate(-8deg) scale(.6);
+        filter: brightness(2.1) sepia(.85) blur(.3px) drop-shadow(0 0 16px rgb(255 193 64 / 80%));
+      }
+      100% {
         opacity: 0;
-        transform: translateY(-18px) scale(0.72) rotate(-8deg);
-        filter: brightness(1.6) sepia(1);
+        transform: translate(0, 54px) rotate(-18deg) scale(.22);
+        filter: brightness(2.3) sepia(1) drop-shadow(0 0 10px rgb(255 193 64 / 40%));
+      }
+    }
+
+    @keyframes card-sacrificed-face {
+      0% {
+        filter: brightness(1) sepia(0);
+      }
+      42% {
+        filter: brightness(1.35) sepia(.25);
+      }
+      60% {
+        filter: brightness(2) sepia(.85);
+      }
+      100% {
+        opacity: .3;
+        filter: brightness(2.2) sepia(1);
+      }
+    }
+
+    @keyframes sacrifice-slash {
+      0%, 28% {
+        opacity: 0;
+        transform: translate(-18%, -50%) rotate(-36deg) scaleX(.1);
+      }
+      38% {
+        opacity: 1;
+        transform: translate(0, -50%) rotate(-36deg) scaleX(1.15);
+      }
+      50% {
+        opacity: 1;
+        transform: translate(0, -50%) rotate(-36deg) scaleX(1.15);
+      }
+      64% {
+        opacity: 0;
+        transform: translate(18%, -50%) rotate(-36deg) scaleX(.55);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(24%, -50%) rotate(-36deg) scaleX(0);
+      }
+    }
+
+    @keyframes sacrifice-spark {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translate(0, 0) scale(.4) rotate(0deg);
+      }
+      18% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(0) rotate(160deg);
       }
     }
 
@@ -1519,6 +1668,35 @@
       flashElement(element, direction === 'up' ? 'is-attacking-up' : 'is-attacking-down', duration);
     };
 
+    const spawnSacrificeSparks = (element) => {
+      const sparks = document.createElement('span');
+      sparks.className = 'sacrifice-sparks';
+      sparks.setAttribute('aria-hidden', 'true');
+      const particles = [
+        { x: '-34px', y: '-30px', delay: '200ms' },
+        { x: '30px', y: '-34px', delay: '220ms' },
+        { x: '-42px', y: '10px', delay: '240ms' },
+        { x: '38px', y: '18px', delay: '260ms' },
+        { x: '-18px', y: '40px', delay: '280ms' },
+        { x: '24px', y: '42px', delay: '300ms' },
+        { x: '0px', y: '-46px', delay: '240ms' },
+        { x: '4px', y: '46px', delay: '320ms' }
+      ];
+      particles.forEach(({ x, y, delay }) => {
+        const spark = document.createElement('i');
+        spark.style.setProperty('--x', x);
+        spark.style.setProperty('--y', y);
+        spark.style.setProperty('--delay', delay);
+        sparks.appendChild(spark);
+      });
+      element.appendChild(sparks);
+    };
+
+    const playSacrificeEffect = (element) => {
+      element.classList.add('is-sacrificed');
+      spawnSacrificeSparks(element);
+    };
+
     // The enemy plans around every legal response available to the player next turn.
     const AI_SCORE_WEIGHT = 110;
     const AI_ROUNDS = 4;
@@ -1541,6 +1719,20 @@
       animalTypes.reduce((total, type) => total + (counts[type.name] || 0) * values[type.name], 0);
 
     const cloneUnit = (unit) => (unit ? { card: unit.card, hp: unit.hp } : null);
+
+    const UNIT_STATES = [null];
+    const UNIT_STATE_IDS = new Map();
+    animalTypes.forEach((type) => {
+      for (let hp = 1; hp <= type.hp; hp++) {
+        UNIT_STATE_IDS.set(`${type.name}:${hp}`, UNIT_STATES.length);
+        UNIT_STATES.push({ card: type, hp });
+      }
+    });
+    const COLUMN_STATE_COUNT = UNIT_STATES.length;
+    const unitStateId = (unit) => {
+      if (!unit) return 0;
+      return UNIT_STATE_IDS.get(`${unit.card.name}:${unit.hp}`) || 0;
+    };
 
     const readBoardForAI = () => {
       const readRow = (startIndex, side) => [0, 1, 2, 3].map((col) => {
@@ -1639,94 +1831,152 @@
       return { crossOutcomes, drawGroups };
     };
 
-    const evaluateBoardAfterPlayerResponse = (candidateBoard, outcome) => {
-      const row1 = candidateBoard.row1.map(cloneUnit);
-      const row2 = candidateBoard.row2.map(cloneUnit);
-      const row3 = outcome.row3.map(cloneUnit);
-      let simulatedPlayerScore = playerScore;
-      let simulatedEnemyScore = enemyScore;
-      let value = (simulatedEnemyScore - simulatedPlayerScore) * AI_SCORE_WEIGHT;
+    const simulateColumn = (row1Unit, row2Unit, row3Unit) => {
+      let unit1 = cloneUnit(row1Unit);
+      let unit2 = cloneUnit(row2Unit);
+      let unit3 = cloneUnit(row3Unit);
+      const playerGains = new Array(AI_ROUNDS).fill(0);
+      const enemyGains = new Array(AI_ROUNDS).fill(0);
 
       for (let round = 0; round < AI_ROUNDS; round++) {
-        let playerGained = 0;
-        let enemyGained = 0;
-
-        for (let col = 0; col < 4; col++) {
-          const attacker = row3[col];
-          if (!attacker) continue;
-          const defender = row2[col];
-          if (!defender) {
-            playerGained += 1;
-            continue;
+        if (unit3) {
+          if (!unit2) {
+            playerGains[round] += 1;
+          } else {
+            unit2.hp -= 1;
+            if (unit2.hp <= 0) unit2 = null;
           }
-          defender.hp -= 1;
-          if (defender.hp <= 0) row2[col] = null;
         }
-        simulatedPlayerScore += playerGained;
-        if (round < 2 && simulatedPlayerScore >= WIN_SCORE) return -AI_WIN_VALUE + round * 120;
-
-        for (let col = 0; col < 4; col++) {
-          if (row1[col] && !row2[col]) {
-            row2[col] = row1[col];
-            row1[col] = null;
-          }
-          const attacker = row2[col];
-          if (!attacker) continue;
-          const defender = row3[col];
-          if (!defender) {
-            enemyGained += 1;
-            continue;
-          }
-          defender.hp -= 1;
-          if (defender.hp <= 0) row3[col] = null;
+        if (unit1 && !unit2) {
+          unit2 = unit1;
+          unit1 = null;
         }
-        simulatedEnemyScore += enemyGained;
-        if (round < 2 && simulatedEnemyScore >= WIN_SCORE) return AI_WIN_VALUE - round * 120;
-
-        const roundWeight = AI_ROUND_DECAY ** round;
-        value += (enemyGained - playerGained) * AI_SCORE_WEIGHT * roundWeight;
+        if (unit2) {
+          if (!unit3) {
+            enemyGains[round] += 1;
+          } else {
+            unit3.hp -= 1;
+            if (unit3.hp <= 0) unit3 = null;
+          }
+        }
       }
 
-      row2.forEach((unit) => {
-        if (unit) value += AI_UNIT_VALUES[unit.card.name] + unit.hp * 4;
-      });
-      row1.forEach((unit) => {
-        if (unit) value += (AI_UNIT_VALUES[unit.card.name] + unit.hp * 4) * 0.55;
-      });
-      row3.forEach((unit) => {
-        if (unit) value -= AI_UNIT_VALUES[unit.card.name] + unit.hp * 4;
-      });
-      value -= sumCardValue(outcome.remainingHand, AI_HAND_VALUES) * 0.9;
-      return value;
+      let finalValue = 0;
+      if (unit2) finalValue += AI_UNIT_VALUES[unit2.card.name] + unit2.hp * 4;
+      if (unit1) finalValue += (AI_UNIT_VALUES[unit1.card.name] + unit1.hp * 4) * 0.55;
+      if (unit3) finalValue -= AI_UNIT_VALUES[unit3.card.name] + unit3.hp * 4;
+      return { playerGains, enemyGains, finalValue };
     };
 
-    const evaluateEnemyCandidate = (board, additions, enemyHandCounts, enemyInventoryCounts, playerModel) => {
-      const candidateBoard = {
-        row1: board.row1.map(cloneUnit),
-        row2: board.row2.map(cloneUnit),
-        row3: board.row3.map(cloneUnit)
-      };
+    const COLUMN_TRACE_TABLE = new Array(COLUMN_STATE_COUNT ** 3);
+    for (let state1 = 0; state1 < COLUMN_STATE_COUNT; state1++) {
+      for (let state2 = 0; state2 < COLUMN_STATE_COUNT; state2++) {
+        for (let state3 = 0; state3 < COLUMN_STATE_COUNT; state3++) {
+          const index = (state1 * COLUMN_STATE_COUNT + state2) * COLUMN_STATE_COUNT + state3;
+          COLUMN_TRACE_TABLE[index] = simulateColumn(
+            UNIT_STATES[state1],
+            UNIT_STATES[state2],
+            UNIT_STATES[state3]
+          );
+        }
+      }
+    }
+
+    const UNIT_STATE_STRIDE = COLUMN_STATE_COUNT * COLUMN_STATE_COUNT;
+    const evaluateBoardAfterPlayerResponse = (pairBases, outcome) => {
+      const row3Ids = outcome.row3Ids;
+      let p0 = 0, p1 = 0, p2 = 0, p3 = 0;
+      let e0 = 0, e1 = 0, e2 = 0, e3 = 0;
+      let finalUnitsValue = 0;
+
+      for (let col = 0; col < 4; col++) {
+        const trace = COLUMN_TRACE_TABLE[pairBases[col] + row3Ids[col]];
+        const pg = trace.playerGains;
+        const eg = trace.enemyGains;
+        p0 += pg[0]; p1 += pg[1]; p2 += pg[2]; p3 += pg[3];
+        e0 += eg[0]; e1 += eg[1]; e2 += eg[2]; e3 += eg[3];
+        finalUnitsValue += trace.finalValue;
+      }
+
+      let simPlayer = playerScore + p0;
+      if (simPlayer >= WIN_SCORE) return -AI_WIN_VALUE;
+      let simEnemy = enemyScore + e0;
+      if (simEnemy >= WIN_SCORE) return AI_WIN_VALUE;
+      let value = (enemyScore - playerScore) * AI_SCORE_WEIGHT + (e0 - p0) * AI_SCORE_WEIGHT;
+
+      simPlayer += p1;
+      if (simPlayer >= WIN_SCORE) return -AI_WIN_VALUE + 120;
+      simEnemy += e1;
+      if (simEnemy >= WIN_SCORE) return AI_WIN_VALUE - 120;
+      value += (e1 - p1) * AI_SCORE_WEIGHT * AI_ROUND_DECAY;
+      value += (e2 - p2) * AI_SCORE_WEIGHT * (AI_ROUND_DECAY ** 2);
+      value += (e3 - p3) * AI_SCORE_WEIGHT * (AI_ROUND_DECAY ** 3);
+
+      return value + finalUnitsValue - outcome.handValue * 0.9;
+    };
+
+    const unitSignature = (unit) => (unit ? `${unit.card.name}:${unit.hp}` : '-');
+    const enemyBoardSignature = (board) =>
+      `${board.row1.map(unitSignature).join('|')}#${board.row2.map(unitSignature).join('|')}`;
+
+    const preparePlayerOutcomes = (outcomes) => {
+      const compact = new Map();
+      outcomes.forEach((outcome) => {
+        const row3Ids = outcome.row3.map(unitStateId);
+        const signature = row3Ids.join(',');
+        const handValue = sumCardValue(outcome.remainingHand, AI_HAND_VALUES);
+        const previous = compact.get(signature);
+        if (!previous || handValue > previous.handValue) {
+          compact.set(signature, { row3Ids, handValue });
+        }
+      });
+      return [...compact.values()];
+    };
+
+    const compactPlayerModel = (playerModel) => ({
+      crossOutcomes: preparePlayerOutcomes(playerModel.crossOutcomes),
+      drawGroups: playerModel.drawGroups.map((group) => ({
+        weight: group.weight,
+        outcomes: preparePlayerOutcomes(group.outcomes)
+      }))
+    });
+
+    const evaluateEnemyCandidate = (board, additions, enemyHandCounts, enemyInventoryCounts, playerModel, searchContext) => {
+      const row1 = board.row1.map(cloneUnit);
+      const row2 = board.row2.map(cloneUnit);
       additions.forEach(({ col, type }) => {
-        candidateBoard.row1[col] = { card: type, hp: type.hp };
+        row1[col] = { card: type, hp: type.hp };
       });
 
-      let playerBestValue = Infinity;
-      playerModel.crossOutcomes.forEach((outcome) => {
-        const value = evaluateBoardAfterPlayerResponse(candidateBoard, outcome);
-        if (value < playerBestValue) playerBestValue = value;
-      });
+      const cacheKey = `${row1.map(unitSignature).join('|')}#${row2.map(unitSignature).join('|')}`;
+      let playerBestValue = searchContext.boardCache.get(cacheKey);
+      if (playerBestValue === undefined) {
+        const pairBases = [
+          unitStateId(row1[0]) * UNIT_STATE_STRIDE + unitStateId(row2[0]) * COLUMN_STATE_COUNT,
+          unitStateId(row1[1]) * UNIT_STATE_STRIDE + unitStateId(row2[1]) * COLUMN_STATE_COUNT,
+          unitStateId(row1[2]) * UNIT_STATE_STRIDE + unitStateId(row2[2]) * COLUMN_STATE_COUNT,
+          unitStateId(row1[3]) * UNIT_STATE_STRIDE + unitStateId(row2[3]) * COLUMN_STATE_COUNT
+        ];
+        playerBestValue = Infinity;
+        const crossOutcomes = playerModel.crossOutcomes;
+        for (let i = 0; i < crossOutcomes.length; i++) {
+          const value = evaluateBoardAfterPlayerResponse(pairBases, crossOutcomes[i]);
+          if (value < playerBestValue) playerBestValue = value;
+        }
 
-      if (playerModel.drawGroups.length) {
-        let drawValue = 0;
-        playerModel.drawGroups.forEach((group) => {
-          let groupBestForPlayer = Infinity;
-          group.outcomes.forEach((outcome) => {
-            const value = evaluateBoardAfterPlayerResponse(candidateBoard, outcome);
-            if (value < groupBestForPlayer) groupBestForPlayer = value;
-          });
-          drawValue += group.weight * groupBestForPlayer;
-        });
-        if (drawValue < playerBestValue) playerBestValue = drawValue;
+        if (playerModel.drawGroups.length) {
+          let drawValue = 0;
+          for (const group of playerModel.drawGroups) {
+            let groupBestForPlayer = Infinity;
+            for (let i = 0; i < group.outcomes.length; i++) {
+              const value = evaluateBoardAfterPlayerResponse(pairBases, group.outcomes[i]);
+              if (value < groupBestForPlayer) groupBestForPlayer = value;
+            }
+            drawValue += group.weight * groupBestForPlayer;
+          }
+          if (drawValue < playerBestValue) playerBestValue = drawValue;
+        }
+        searchContext.boardCache.set(cacheKey, playerBestValue);
       }
 
       return playerBestValue
@@ -1764,43 +2014,112 @@
       return plans;
     };
 
-    const chooseBestEnemyPlacement = (board, hand, faith, enemyInventoryCounts, playerModel) => {
+    const chooseBestEnemyPlacement = (board, hand, faith, enemyInventoryCounts, playerModel, searchContext) => {
       const plans = generateEnemyPlacementPlans(board, hand, faith);
       let bestPlan = null;
       plans.forEach((plan) => {
-        plan.value = evaluateEnemyCandidate(board, plan.additions, plan.remainingHand, enemyInventoryCounts, playerModel);
+        plan.value = evaluateEnemyCandidate(board, plan.additions, plan.remainingHand, enemyInventoryCounts, playerModel, searchContext);
         if (!bestPlan || plan.value > bestPlan.value) bestPlan = plan;
       });
       return bestPlan;
     };
 
+    const generateEnemySacrificeOptions = (board) => {
+      const units = [];
+      board.row1.forEach((unit, col) => {
+        if (unit) units.push({ rowKey: 'row1', slotStart: 0, col, unit });
+      });
+      board.row2.forEach((unit, col) => {
+        if (unit) units.push({ rowKey: 'row2', slotStart: 4, col, unit });
+      });
+      const options = [];
+      const totalMasks = 1 << units.length;
+      for (let mask = 0; mask < totalMasks; mask++) {
+        const row1 = board.row1.map(cloneUnit);
+        const row2 = board.row2.map(cloneUnit);
+        const sacrificed = [];
+        const sacrificedCounts = {};
+        animalTypes.forEach((type) => { sacrificedCounts[type.name] = 0; });
+        for (let i = 0; i < units.length; i++) {
+          if (!(mask & (1 << i))) continue;
+          const item = units[i];
+          if (item.rowKey === 'row1') row1[item.col] = null;
+          else row2[item.col] = null;
+          sacrificed.push({
+            slotIndex: item.slotStart + item.col,
+            card: item.unit.card,
+            rowKey: item.rowKey,
+            col: item.col
+          });
+          sacrificedCounts[item.unit.card.name] += 1;
+        }
+        options.push({
+          board: { row1, row2, row3: board.row3.map(cloneUnit) },
+          sacrificed,
+          sacrificedCounts
+        });
+      }
+      return options;
+    };
+
     const planEnemyTurn = () => {
       const board = readBoardForAI();
-      const playerModel = buildPlayerTurnModel();
+      const playerModel = compactPlayerModel(buildPlayerTurnModel());
+      const searchContext = { boardCache: new Map() };
       const inventoryCounts = countCardTypes(enemyInventory);
-      const crossPlan = chooseBestEnemyPlacement(board, enemyHand, 1, inventoryCounts, playerModel);
-      const decision = { action: 'cross', value: crossPlan ? crossPlan.value : -Infinity, plan: crossPlan, drawPlans: new Map() };
-      const canDraw = enemyInventory.length > 0 && enemyHand.length < MAX_HAND_SIZE;
-      if (!canDraw) return decision;
+      const options = generateEnemySacrificeOptions(board);
+      let decision = { action: 'cross', value: -Infinity, plan: null, drawPlans: new Map(), sacrifices: [] };
 
-      let drawExpectation = 0;
-      const drawPlans = new Map();
-      const totalCards = enemyInventory.length;
-      animalTypes.forEach((type) => {
-        const copies = inventoryCounts[type.name];
-        if (!copies) return;
-        const handAfterDraw = [...enemyHand, type];
-        const inventoryAfterDraw = { ...inventoryCounts, [type.name]: copies - 1 };
-        const plan = chooseBestEnemyPlacement(board, handAfterDraw, 0, inventoryAfterDraw, playerModel);
-        drawPlans.set(type.name, plan);
-        drawExpectation += (copies / totalCards) * plan.value;
+      options.forEach((option) => {
+        const optionInventory = {};
+        animalTypes.forEach((type) => {
+          optionInventory[type.name] = inventoryCounts[type.name] + option.sacrificedCounts[type.name];
+        });
+        const basisFaith = 1 + option.sacrificed.length;
+        const crossPlan = chooseBestEnemyPlacement(option.board, enemyHand, basisFaith, optionInventory, playerModel, searchContext);
+        if (crossPlan && crossPlan.value > decision.value) {
+          decision = {
+            action: 'cross',
+            value: crossPlan.value,
+            plan: crossPlan,
+            drawPlans: new Map(),
+            sacrifices: option.sacrificed
+          };
+        }
+
+        const totalInventory = animalTypes.reduce((total, type) => total + optionInventory[type.name], 0);
+        if (enemyHand.length >= MAX_HAND_SIZE || totalInventory === 0) return;
+
+        let drawExpectation = 0;
+        const drawPlans = new Map();
+        animalTypes.forEach((type) => {
+          const copies = optionInventory[type.name];
+          if (!copies) return;
+          const handAfterDraw = [...enemyHand, type];
+          const inventoryAfterDraw = { ...optionInventory, [type.name]: copies - 1 };
+          const plan = chooseBestEnemyPlacement(
+            option.board,
+            handAfterDraw,
+            option.sacrificed.length,
+            inventoryAfterDraw,
+            playerModel,
+            searchContext
+          );
+          drawPlans.set(type.name, plan);
+          drawExpectation += (copies / totalInventory) * plan.value;
+        });
+
+        if (drawExpectation > decision.value) {
+          decision = {
+            action: 'draw',
+            value: drawExpectation,
+            plan: crossPlan,
+            drawPlans,
+            sacrifices: option.sacrificed
+          };
+        }
       });
 
-      if (drawExpectation > decision.value) {
-        decision.action = 'draw';
-        decision.value = drawExpectation;
-        decision.drawPlans = drawPlans;
-      }
       return decision;
     };
 
@@ -1997,7 +2316,7 @@
           boardEvent.stopPropagation();
           if (turnPhase !== 'player' || !sacrificeMode || element.dataset.leaving === 'true') return;
           element.dataset.leaving = 'true';
-          element.classList.add('is-sacrificed');
+          playSacrificeEffect(element);
           await wait();
           element.remove();
           returnToInventory(card);
@@ -2100,6 +2419,20 @@
       enemyBoughtThisTurn = false;
       enemyUsedCrossThisTurn = false;
       const decision = planEnemyTurn();
+
+      for (const sacrifice of decision.sacrifices) {
+        const slot = slots[sacrifice.slotIndex];
+        if (!slot) continue;
+        const element = [...slot.querySelectorAll('.board-card[data-side="enemy"]')]
+          .find((cardEl) => cardEl.dataset.cardId === String(sacrifice.card.id));
+        if (!element || element.dataset.leaving === 'true') continue;
+        element.dataset.leaving = 'true';
+        playSacrificeEffect(element);
+        await wait(ENEMY_ACTION_MS);
+        element.remove();
+        returnEnemyToInventory(sacrifice.card);
+        enemyFaith += 1;
+      }
 
       if (decision.action === 'draw') {
         if (drawEnemyCard()) {
