@@ -520,14 +520,17 @@
     document.querySelectorAll('.hand-card').forEach((card) => {
       card.addEventListener('click', (event) => {
         event.stopPropagation();
-        const isSelected = card.classList.contains('is-selected');
 
-        if (isSelected) {
+        if (card.classList.contains('is-selected')) {
           card.classList.remove('is-selected');
           return;
         }
 
-        if (document.querySelector('.hand-card.is-selected')) return;
+        const selectedCard = document.querySelector('.hand-card.is-selected');
+        if (selectedCard) {
+          selectedCard.classList.remove('is-selected');
+          return;
+        }
 
         card.classList.add('is-selected');
       });
