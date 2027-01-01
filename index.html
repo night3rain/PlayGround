@@ -1511,10 +1511,206 @@
       outline-offset: 3px;
     }
 
+    .main-menu,
+    .bestiary-screen,
+    .exit-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 140;
+      display: grid;
+      place-items: center;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        max(20px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+      background: rgb(12 10 7 / 92%);
+    }
+
+    .bestiary-screen,
+    .exit-screen {
+      z-index: 150;
+    }
+
+    .main-menu.is-hidden,
+    .bestiary-screen.is-hidden,
+    .exit-screen.is-hidden {
+      display: none;
+    }
+
+    .menu-panel,
+    .bestiary-panel,
+    .exit-panel {
+      width: min(88vw, 360px);
+      padding: clamp(24px, 7vw, 36px) clamp(20px, 6vw, 28px);
+      border: 3px solid #c59a49;
+      border-radius: 14px;
+      background: #2a1f13;
+      box-shadow: 0 10px 24px rgb(0 0 0 / 70%);
+      color: #e9d9b4;
+      text-align: center;
+    }
+
+    .menu-title {
+      margin: 0 0 24px;
+      color: #ffdb7f;
+      font: 700 clamp(34px, 11vw, 48px)/1.1 Georgia, "Times New Roman", serif;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 0 #4e3715;
+    }
+
+    .menu-actions {
+      display: grid;
+      gap: 12px;
+    }
+
+    .menu-button {
+      min-height: 48px;
+      padding: 10px 16px;
+      border: 2px solid #5c4529;
+      border-radius: 9px;
+      background: #261c13;
+      color: #d9c59d;
+      font: 700 clamp(16px, 4.5vw, 18px)/1.2 Georgia, "Times New Roman", serif;
+      cursor: pointer;
+      transition: transform 180ms ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .menu-button:active {
+      transform: scale(0.97);
+    }
+
+    .menu-button-primary {
+      border-color: #ffe09a;
+      background: #b98635;
+      color: #25170a;
+    }
+
+    .menu-button:focus-visible,
+    .bestiary-close:focus-visible,
+    .exit-back:focus-visible {
+      outline: 2px solid #ffe7a6;
+      outline-offset: 3px;
+    }
+
+    .bestiary-panel {
+      position: relative;
+      width: min(92vw, 420px);
+      max-height: 82dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .bestiary-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      border: 2px solid #4b351c;
+      border-radius: 50%;
+      background: #5e4428;
+      color: #f1e6c8;
+      font: 25px/28px Arial, sans-serif;
+      cursor: pointer;
+    }
+
+    .bestiary-title,
+    .exit-title {
+      margin: 0 0 18px;
+      color: #ffdb7f;
+      font: 700 clamp(26px, 8vw, 34px)/1.1 Georgia, "Times New Roman", serif;
+      text-shadow: 0 2px 0 #4e3715;
+    }
+
+    .bestiary-list {
+      display: grid;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .bestiary-entry {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 12px;
+      align-items: center;
+      padding: 10px 12px;
+      border: 2px solid #5c4529;
+      border-radius: 9px;
+      background: #261c13;
+    }
+
+    .bestiary-icon {
+      grid-row: span 2;
+      font-size: 34px;
+      line-height: 1;
+    }
+
+    .bestiary-name {
+      color: #e9d9b4;
+      font: 700 17px/1.2 Georgia, "Times New Roman", serif;
+    }
+
+    .bestiary-stats {
+      color: #c9b38a;
+      font: 600 13px/1.35 Georgia, "Times New Roman", serif;
+    }
+
+    .exit-panel p {
+      margin: 0 0 20px;
+      color: #d8c7a2;
+      font: 600 clamp(14px, 4vw, 16px)/1.45 Georgia, "Times New Roman", serif;
+    }
+
+    .exit-back {
+      min-height: 46px;
+      width: 100%;
+      padding: 10px 16px;
+      border: 2px solid #ffe09a;
+      border-radius: 9px;
+      background: #b98635;
+      color: #25170a;
+      font: 700 clamp(15px, 4.2vw, 17px)/1.2 Georgia, "Times New Roman", serif;
+      cursor: pointer;
+      transition: transform 180ms ease;
+    }
+
+    .exit-back:active {
+      transform: scale(0.97);
+    }
+
   </style>
 </head>
 <body>
-  <section class="map-screen" aria-label="Mapa">
+  <section class="main-menu" role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <div class="menu-panel">
+      <h1 class="menu-title" id="menu-title">Floresta Viva</h1>
+      <div class="menu-actions">
+        <button class="menu-button menu-button-primary" type="button">Jogar</button>
+        <button class="menu-button" type="button">Bestiário</button>
+        <button class="menu-button" type="button">Sair</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="bestiary-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="bestiary-title" aria-hidden="true">
+    <div class="bestiary-panel">
+      <button class="bestiary-close" type="button" aria-label="Fechar bestiário">×</button>
+      <h2 class="bestiary-title" id="bestiary-title">Bestiário</h2>
+      <div class="bestiary-list"></div>
+    </div>
+  </section>
+
+  <section class="exit-screen is-hidden" role="dialog" aria-modal="true" aria-labelledby="exit-title" aria-hidden="true">
+    <div class="exit-panel">
+      <h2 class="exit-title" id="exit-title">Até logo!</h2>
+      <p>Obrigado por jogar Floresta Viva. Você pode fechar esta aba para sair.</p>
+      <button class="exit-back" type="button">Voltar ao menu</button>
+    </div>
+  </section>
+
+  <section class="map-screen is-hidden" aria-label="Mapa" aria-hidden="true">
     <div class="map-silver" aria-label="Moedas de prata: 0" aria-live="polite">
       <span class="silver-coin" aria-hidden="true"></span>
       <span class="silver-count">0</span>
@@ -2746,7 +2942,7 @@
           : `Você fez ${WIN_SCORE} pontos e concluiu a fase ${currentPhase + 1}.`)
         : `O inimigo chegou a ${WIN_SCORE} pontos primeiro. Reorganize suas cartas e tente novamente.`;
       resultPrimary.textContent = victory ? 'Continuar' : 'Tentar novamente';
-      resultSecondary.textContent = victory ? '' : 'Voltar ao mapa';
+      resultSecondary.textContent = victory ? '' : 'Voltar para a floresta';
       resultPrimary.dataset.action = victory ? 'map' : 'retry';
       resultSecondary.dataset.action = 'map';
       resultSecondary.hidden = victory;
@@ -2857,6 +3053,68 @@
       });
     });
 
+    const mainMenu = document.querySelector('.main-menu');
+    const menuPlay = mainMenu.querySelector('.menu-button-primary');
+    const menuBestiary = mainMenu.querySelectorAll('.menu-button')[1];
+    const menuExit = mainMenu.querySelectorAll('.menu-button')[2];
+    const bestiaryScreen = document.querySelector('.bestiary-screen');
+    const bestiaryList = bestiaryScreen.querySelector('.bestiary-list');
+    const bestiaryClose = bestiaryScreen.querySelector('.bestiary-close');
+    const exitScreen = document.querySelector('.exit-screen');
+    const exitBack = exitScreen.querySelector('.exit-back');
+
+    const renderBestiary = () => {
+      bestiaryList.replaceChildren();
+      animalTypes.forEach((type) => {
+        const entry = document.createElement('article');
+        entry.className = 'bestiary-entry';
+        entry.innerHTML = `
+          <span class="bestiary-icon" aria-hidden="true">${type.animal}</span>
+          <span class="bestiary-name">${type.name}</span>
+          <span class="bestiary-stats">Ataque 1 · Vida ${type.hp} · Custo ${type.cost} de fé</span>
+        `;
+        bestiaryList.appendChild(entry);
+      });
+    };
+
+    const openBestiary = () => {
+      mainMenu.classList.add('is-hidden');
+      bestiaryScreen.classList.remove('is-hidden');
+      bestiaryScreen.setAttribute('aria-hidden', 'false');
+      bestiaryClose.focus({ preventScroll: true });
+    };
+
+    const closeBestiary = () => {
+      bestiaryScreen.classList.add('is-hidden');
+      bestiaryScreen.setAttribute('aria-hidden', 'true');
+      mainMenu.classList.remove('is-hidden');
+      menuBestiary.focus({ preventScroll: true });
+    };
+
+    const openExit = () => {
+      mainMenu.classList.add('is-hidden');
+      exitScreen.classList.remove('is-hidden');
+      exitScreen.setAttribute('aria-hidden', 'false');
+      exitBack.focus({ preventScroll: true });
+    };
+
+    const closeExit = () => {
+      exitScreen.classList.add('is-hidden');
+      exitScreen.setAttribute('aria-hidden', 'true');
+      mainMenu.classList.remove('is-hidden');
+      menuPlay.focus({ preventScroll: true });
+    };
+
+    menuPlay.addEventListener('click', () => {
+      mainMenu.classList.add('is-hidden');
+      goToMap();
+    });
+    menuBestiary.addEventListener('click', openBestiary);
+    bestiaryClose.addEventListener('click', closeBestiary);
+    menuExit.addEventListener('click', openExit);
+    exitBack.addEventListener('click', closeExit);
+
+    renderBestiary();
     renderMap();
     updateCombatDisplay();
     updateTurnControls();
