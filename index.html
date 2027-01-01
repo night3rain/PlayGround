@@ -7,6 +7,7 @@
   <style>
     :root {
       --slot-gap: clamp(6px, 1.8vw, 12px);
+      --enemy-action-ms: 700ms;
     }
 
     * {
@@ -930,6 +931,10 @@
       animation: board-card-act 1000ms ease;
     }
 
+    .board-card.is-enemy.is-acting {
+      animation-duration: var(--enemy-action-ms);
+    }
+
     @keyframes board-card-act {
       from {
         transform: scale(0.82);
@@ -951,7 +956,7 @@
     }
 
     .board-card.is-attacking-down {
-      animation: card-attack-down 1000ms cubic-bezier(.25,.75,.25,1);
+      animation: card-attack-down var(--enemy-action-ms) cubic-bezier(.25,.75,.25,1);
     }
 
     @keyframes card-attack-up {
@@ -1013,6 +1018,10 @@
 
     .board-card.is-defeated {
       animation: card-defeated 1000ms ease forwards;
+    }
+
+    .board-card.is-defeated.is-enemy-strike {
+      animation-duration: var(--enemy-action-ms);
     }
 
     @keyframes card-defeated {
@@ -1158,6 +1167,139 @@
       }
     }
 
+    .result-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: grid;
+      place-items: center;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        max(20px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+      background:
+        radial-gradient(circle at 50% 42%, rgb(64 46 24 / 42%), transparent 46%),
+        rgb(5 4 3 / 86%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 280ms ease, visibility 280ms ease;
+    }
+
+    .result-screen.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .result-panel {
+      width: min(86vw, 340px);
+      padding: clamp(22px, 6vw, 30px) clamp(18px, 5vw, 24px) clamp(18px, 5vw, 24px);
+      border: 3px solid #c59a49;
+      border-radius: 14px;
+      background:
+        repeating-linear-gradient(165deg, transparent 0 9px, rgb(255 255 255 / 2%) 10px 11px, transparent 12px 18px),
+        linear-gradient(160deg, #4a3520, #21180f 46%, #0d0b08);
+      box-shadow:
+        inset 0 0 0 2px #17120c,
+        inset 0 0 0 5px rgb(177 138 77 / 42%),
+        0 22px 48px rgb(0 0 0 / 88%),
+        0 0 34px rgb(198 150 62 / 22%);
+      color: #e9d9b4;
+      text-align: center;
+    }
+
+    .result-screen.is-open .result-panel {
+      animation: result-panel-in 420ms cubic-bezier(.2,.8,.25,1.08);
+    }
+
+    @keyframes result-panel-in {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .result-kicker {
+      margin: 0 0 8px;
+      color: #b99a62;
+      font: 700 12px/1.2 Georgia, "Times New Roman", serif;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .result-title {
+      margin: 0;
+      font: 700 clamp(32px, 10vw, 44px)/1 Georgia, "Times New Roman", serif;
+      letter-spacing: 0.02em;
+      text-shadow:
+        0 2px 0 #4e3715,
+        0 5px 10px rgb(0 0 0 / 88%);
+    }
+
+    .result-screen.is-victory .result-title {
+      color: #ffdb7f;
+      filter: drop-shadow(0 0 12px rgb(255 196 76 / 42%));
+    }
+
+    .result-screen.is-defeat .result-title {
+      color: #d9857c;
+    }
+
+    .result-detail {
+      margin: 14px auto 22px;
+      max-width: 27ch;
+      color: #d8c7a2;
+      font: 600 clamp(14px, 4vw, 16px)/1.45 Georgia, "Times New Roman", serif;
+    }
+
+    .result-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .result-button {
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font: 700 clamp(15px, 4.2vw, 17px)/1.2 Georgia, "Times New Roman", serif;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 180ms ease, filter 180ms ease;
+    }
+
+    .result-button:active {
+      transform: scale(0.97);
+    }
+
+    .result-primary {
+      border: 2px solid #ffe09a;
+      background: linear-gradient(180deg, #d8ad57, #9b6c25 55%, #603f12);
+      color: #25170a;
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 42%),
+        0 5px 12px rgb(0 0 0 / 68%),
+        0 0 16px rgb(244 178 58 / 26%);
+      text-shadow: 0 1px 0 rgb(255 236 184 / 38%);
+    }
+
+    .result-secondary {
+      border: 2px solid #5c4529;
+      background: linear-gradient(180deg, #33261a, #17110c);
+      color: #d9c59d;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 4px 9px rgb(0 0 0 / 56%);
+    }
+
+    .result-button:focus-visible {
+      outline: 2px solid #ffe7a6;
+      outline-offset: 3px;
+    }
+
   </style>
 </head>
 <body>
@@ -1225,6 +1367,18 @@
   <button class="bottom-cross" type="button" aria-label="Ganhar 1 de fé">✝</button>
   <span class="gold-counter" aria-label="Contador: 0">0</span>
   <button class="dagger" type="button" aria-label="Ativar modo de sacrifício" aria-pressed="false"><span class="dagger-status" aria-hidden="true">Sacrifício ativo</span></button>
+
+  <section class="result-screen" role="dialog" aria-modal="true" aria-labelledby="result-title" aria-describedby="result-detail" aria-hidden="true">
+    <div class="result-panel">
+      <p class="result-kicker">Fim da fase</p>
+      <h2 class="result-title" id="result-title">Vitória</h2>
+      <p class="result-detail" id="result-detail"></p>
+      <div class="result-actions">
+        <button class="result-button result-primary" type="button"></button>
+        <button class="result-button result-secondary" type="button"></button>
+      </div>
+    </div>
+  </section>
 
   <script>
     const animalTypes = [
@@ -1323,6 +1477,8 @@
     };
 
     const MIN_ANIMATION_MS = 1000;
+    const ENEMY_ACTION_MS = 700;
+    const WIN_SCORE = 15;
     const flashTimers = new WeakMap();
 
     function flashElement(element, className, duration = MIN_ANIMATION_MS) {
@@ -1341,9 +1497,9 @@
       const previousPlayerScore = playerScoreEl.textContent;
       const previousSilver = silverCount.textContent;
       enemyScoreEl.textContent = String(enemyScore);
-      enemyScoreEl.setAttribute('aria-label', `Pontos do inimigo: ${enemyScore}`);
+      enemyScoreEl.setAttribute('aria-label', `Pontos do inimigo: ${enemyScore} de ${WIN_SCORE}`);
       playerScoreEl.textContent = String(playerScore);
-      playerScoreEl.setAttribute('aria-label', `Pontos do jogador: ${playerScore}`);
+      playerScoreEl.setAttribute('aria-label', `Pontos do jogador: ${playerScore} de ${WIN_SCORE}`);
       silverCount.textContent = String(silverCoins);
       mapSilver.setAttribute('aria-label', `Moedas de prata: ${silverCoins}`);
       if (previousEnemyScore !== String(enemyScore)) flashElement(enemyScoreEl, 'is-flashing', 300);
@@ -1354,13 +1510,312 @@
     const wait = (ms = MIN_ANIMATION_MS) =>
       new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
 
-    const pulseCard = (element) => {
-      flashElement(element, 'is-acting');
+    const pulseCard = (element, duration = MIN_ANIMATION_MS) => {
+      flashElement(element, 'is-acting', duration);
     };
 
-    const attackCard = (element, direction) => {
+    const attackCard = (element, direction, duration = MIN_ANIMATION_MS) => {
       element.classList.remove('is-acting');
-      flashElement(element, direction === 'up' ? 'is-attacking-up' : 'is-attacking-down');
+      flashElement(element, direction === 'up' ? 'is-attacking-up' : 'is-attacking-down', duration);
+    };
+
+    // The enemy plans around every legal response available to the player next turn.
+    const AI_SCORE_WEIGHT = 110;
+    const AI_ROUNDS = 4;
+    const AI_ROUND_DECAY = 0.5;
+    const AI_WIN_VALUE = 1_000_000;
+    const AI_HAND_VALUES = { Pássaro: 12, Esquilo: 26, Coelho: 32 };
+    const AI_INVENTORY_VALUES = { Pássaro: 4, Esquilo: 7, Coelho: 9 };
+    const AI_UNIT_VALUES = { Pássaro: 16, Esquilo: 34, Coelho: 46 };
+
+    const countCardTypes = (cards) => {
+      const counts = {};
+      animalTypes.forEach((type) => { counts[type.name] = 0; });
+      cards.forEach((card) => {
+        if (card && Object.prototype.hasOwnProperty.call(counts, card.name)) counts[card.name] += 1;
+      });
+      return counts;
+    };
+
+    const sumCardValue = (counts, values) =>
+      animalTypes.reduce((total, type) => total + (counts[type.name] || 0) * values[type.name], 0);
+
+    const cloneUnit = (unit) => (unit ? { card: unit.card, hp: unit.hp } : null);
+
+    const readBoardForAI = () => {
+      const readRow = (startIndex, side) => [0, 1, 2, 3].map((col) => {
+        const slot = slots[startIndex + col];
+        const element = slot.querySelector(`.board-card[data-side="${side}"]`);
+        if (!element) return null;
+        const card = side === 'enemy'
+          ? enemyCardsById.get(String(element.dataset.cardId))
+          : cardsById.get(String(element.dataset.cardId));
+        if (!card) return null;
+        return { card, hp: Math.max(0, Number(element.dataset.hp) || 0) };
+      });
+      return {
+        row1: readRow(0, 'enemy'),
+        row2: readRow(4, 'enemy'),
+        row3: readRow(8, 'player')
+      };
+    };
+
+    const generatePlayerTurnOutcomes = (row3, handCounts, baseFaith) => {
+      const freeType = animalTypes.find((type) => type.cost === 0);
+      const occupiedColumns = [];
+      row3.forEach((unit, col) => { if (unit) occupiedColumns.push(col); });
+      const outcomes = [];
+      const seen = new Set();
+      const typeNames = animalTypes.map((type) => type.name);
+      const makeSignature = (units, counts) =>
+        `${units.map((unit) => (unit ? `${unit.card.name}:${unit.hp}` : '-')).join('|')}#${typeNames.map((name) => counts[name]).join(',')}`;
+
+      for (let mask = 0; mask < (1 << occupiedColumns.length); mask++) {
+        const workingRow = row3.map(cloneUnit);
+        let sacrificed = 0;
+        occupiedColumns.forEach((col, bit) => {
+          if (mask & (1 << bit)) {
+            workingRow[col] = null;
+            sacrificed += 1;
+          }
+        });
+        const emptyColumns = [0, 1, 2, 3].filter((col) => !workingRow[col]);
+        const maxBurnedBirds = emptyColumns.length ? handCounts[freeType.name] : 0;
+
+        for (let burnedBirds = 0; burnedBirds <= maxBurnedBirds; burnedBirds++) {
+          const remaining = { ...handCounts };
+          remaining[freeType.name] -= burnedBirds;
+          const faithBudget = baseFaith + sacrificed + burnedBirds;
+
+          const assignCard = (slotIndex, faithLeft) => {
+            if (slotIndex === emptyColumns.length) {
+              const signature = makeSignature(workingRow, remaining);
+              if (seen.has(signature)) return;
+              seen.add(signature);
+              outcomes.push({
+                row3: workingRow.map(cloneUnit),
+                remainingHand: { ...remaining }
+              });
+              return;
+            }
+            const col = emptyColumns[slotIndex];
+            assignCard(slotIndex + 1, faithLeft);
+            animalTypes.forEach((type) => {
+              if (remaining[type.name] <= 0 || type.cost > faithLeft) return;
+              remaining[type.name] -= 1;
+              workingRow[col] = { card: type, hp: type.hp };
+              assignCard(slotIndex + 1, faithLeft - type.cost);
+              workingRow[col] = null;
+              remaining[type.name] += 1;
+            });
+          };
+          assignCard(0, faithBudget);
+        }
+      }
+      return outcomes;
+    };
+
+    const buildPlayerTurnModel = () => {
+      const board = readBoardForAI();
+      const playerHandCards = [...hand.querySelectorAll('.hand-card')]
+        .map((element) => cardsById.get(String(element.dataset.cardId)))
+        .filter(Boolean);
+      const handCounts = countCardTypes(playerHandCards);
+      const crossOutcomes = generatePlayerTurnOutcomes(board.row3, handCounts, 1);
+      const drawGroups = [];
+
+      if (playerHandCards.length < MAX_HAND_SIZE && inventory.length > 0) {
+        const inventoryCounts = countCardTypes(inventory);
+        animalTypes.forEach((type) => {
+          const copies = inventoryCounts[type.name];
+          if (!copies) return;
+          const handAfterDraw = { ...handCounts, [type.name]: handCounts[type.name] + 1 };
+          drawGroups.push({
+            weight: copies / inventory.length,
+            outcomes: generatePlayerTurnOutcomes(board.row3, handAfterDraw, 0)
+          });
+        });
+      }
+      return { crossOutcomes, drawGroups };
+    };
+
+    const evaluateBoardAfterPlayerResponse = (candidateBoard, outcome) => {
+      const row1 = candidateBoard.row1.map(cloneUnit);
+      const row2 = candidateBoard.row2.map(cloneUnit);
+      const row3 = outcome.row3.map(cloneUnit);
+      let simulatedPlayerScore = playerScore;
+      let simulatedEnemyScore = enemyScore;
+      let value = (simulatedEnemyScore - simulatedPlayerScore) * AI_SCORE_WEIGHT;
+
+      for (let round = 0; round < AI_ROUNDS; round++) {
+        let playerGained = 0;
+        let enemyGained = 0;
+
+        for (let col = 0; col < 4; col++) {
+          const attacker = row3[col];
+          if (!attacker) continue;
+          const defender = row2[col];
+          if (!defender) {
+            playerGained += 1;
+            continue;
+          }
+          defender.hp -= 1;
+          if (defender.hp <= 0) row2[col] = null;
+        }
+        simulatedPlayerScore += playerGained;
+        if (round < 2 && simulatedPlayerScore >= WIN_SCORE) return -AI_WIN_VALUE + round * 120;
+
+        for (let col = 0; col < 4; col++) {
+          if (row1[col] && !row2[col]) {
+            row2[col] = row1[col];
+            row1[col] = null;
+          }
+          const attacker = row2[col];
+          if (!attacker) continue;
+          const defender = row3[col];
+          if (!defender) {
+            enemyGained += 1;
+            continue;
+          }
+          defender.hp -= 1;
+          if (defender.hp <= 0) row3[col] = null;
+        }
+        simulatedEnemyScore += enemyGained;
+        if (round < 2 && simulatedEnemyScore >= WIN_SCORE) return AI_WIN_VALUE - round * 120;
+
+        const roundWeight = AI_ROUND_DECAY ** round;
+        value += (enemyGained - playerGained) * AI_SCORE_WEIGHT * roundWeight;
+      }
+
+      row2.forEach((unit) => {
+        if (unit) value += AI_UNIT_VALUES[unit.card.name] + unit.hp * 4;
+      });
+      row1.forEach((unit) => {
+        if (unit) value += (AI_UNIT_VALUES[unit.card.name] + unit.hp * 4) * 0.55;
+      });
+      row3.forEach((unit) => {
+        if (unit) value -= AI_UNIT_VALUES[unit.card.name] + unit.hp * 4;
+      });
+      value -= sumCardValue(outcome.remainingHand, AI_HAND_VALUES) * 0.9;
+      return value;
+    };
+
+    const evaluateEnemyCandidate = (board, additions, enemyHandCounts, enemyInventoryCounts, playerModel) => {
+      const candidateBoard = {
+        row1: board.row1.map(cloneUnit),
+        row2: board.row2.map(cloneUnit),
+        row3: board.row3.map(cloneUnit)
+      };
+      additions.forEach(({ col, type }) => {
+        candidateBoard.row1[col] = { card: type, hp: type.hp };
+      });
+
+      let playerBestValue = Infinity;
+      playerModel.crossOutcomes.forEach((outcome) => {
+        const value = evaluateBoardAfterPlayerResponse(candidateBoard, outcome);
+        if (value < playerBestValue) playerBestValue = value;
+      });
+
+      if (playerModel.drawGroups.length) {
+        let drawValue = 0;
+        playerModel.drawGroups.forEach((group) => {
+          let groupBestForPlayer = Infinity;
+          group.outcomes.forEach((outcome) => {
+            const value = evaluateBoardAfterPlayerResponse(candidateBoard, outcome);
+            if (value < groupBestForPlayer) groupBestForPlayer = value;
+          });
+          drawValue += group.weight * groupBestForPlayer;
+        });
+        if (drawValue < playerBestValue) playerBestValue = drawValue;
+      }
+
+      return playerBestValue
+        + sumCardValue(enemyHandCounts, AI_HAND_VALUES)
+        + sumCardValue(enemyInventoryCounts, AI_INVENTORY_VALUES);
+    };
+
+    const generateEnemyPlacementPlans = (board, hand, faith) => {
+      const emptyColumns = [0, 1, 2, 3].filter((col) => !board.row1[col]);
+      const remaining = countCardTypes(hand);
+      const plans = [];
+      const additions = [];
+
+      const assignCard = (slotIndex, faithLeft) => {
+        if (slotIndex === emptyColumns.length) {
+          plans.push({
+            additions: additions.map((addition) => ({ ...addition })),
+            remainingHand: { ...remaining },
+            value: -Infinity
+          });
+          return;
+        }
+        assignCard(slotIndex + 1, faithLeft);
+        const col = emptyColumns[slotIndex];
+        animalTypes.forEach((type) => {
+          if (remaining[type.name] <= 0 || type.cost > faithLeft) return;
+          remaining[type.name] -= 1;
+          additions.push({ col, type });
+          assignCard(slotIndex + 1, faithLeft - type.cost);
+          additions.pop();
+          remaining[type.name] += 1;
+        });
+      };
+      assignCard(0, faith);
+      return plans;
+    };
+
+    const chooseBestEnemyPlacement = (board, hand, faith, enemyInventoryCounts, playerModel) => {
+      const plans = generateEnemyPlacementPlans(board, hand, faith);
+      let bestPlan = null;
+      plans.forEach((plan) => {
+        plan.value = evaluateEnemyCandidate(board, plan.additions, plan.remainingHand, enemyInventoryCounts, playerModel);
+        if (!bestPlan || plan.value > bestPlan.value) bestPlan = plan;
+      });
+      return bestPlan;
+    };
+
+    const planEnemyTurn = () => {
+      const board = readBoardForAI();
+      const playerModel = buildPlayerTurnModel();
+      const inventoryCounts = countCardTypes(enemyInventory);
+      const crossPlan = chooseBestEnemyPlacement(board, enemyHand, 1, inventoryCounts, playerModel);
+      const decision = { action: 'cross', value: crossPlan ? crossPlan.value : -Infinity, plan: crossPlan, drawPlans: new Map() };
+      const canDraw = enemyInventory.length > 0 && enemyHand.length < MAX_HAND_SIZE;
+      if (!canDraw) return decision;
+
+      let drawExpectation = 0;
+      const drawPlans = new Map();
+      const totalCards = enemyInventory.length;
+      animalTypes.forEach((type) => {
+        const copies = inventoryCounts[type.name];
+        if (!copies) return;
+        const handAfterDraw = [...enemyHand, type];
+        const inventoryAfterDraw = { ...inventoryCounts, [type.name]: copies - 1 };
+        const plan = chooseBestEnemyPlacement(board, handAfterDraw, 0, inventoryAfterDraw, playerModel);
+        drawPlans.set(type.name, plan);
+        drawExpectation += (copies / totalCards) * plan.value;
+      });
+
+      if (drawExpectation > decision.value) {
+        decision.action = 'draw';
+        decision.value = drawExpectation;
+        decision.drawPlans = drawPlans;
+      }
+      return decision;
+    };
+
+    const applyEnemyPlacementPlan = async (plan) => {
+      if (!plan) return;
+      for (const addition of plan.additions) {
+        const cardIndex = enemyHand.findIndex((card) => card.name === addition.type.name);
+        if (cardIndex === -1 || addition.type.cost > enemyFaith) continue;
+        const [card] = enemyHand.splice(cardIndex, 1);
+        enemyFaith -= card.cost;
+        const placed = createBoardCard(card, 'enemy');
+        slots[addition.col].appendChild(placed);
+        pulseCard(placed, ENEMY_ACTION_MS);
+        await wait(ENEMY_ACTION_MS);
+      }
     };
 
     const renderInventory = () => {
@@ -1415,7 +1870,7 @@
       const element = document.createElement('div');
       element.className = 'hand-card';
       element.dataset.cardId = card.id;
-      element.setAttribute('aria-label', `Carta de ${card.name}: ataque 1 para frente, vida 1`);
+      element.setAttribute('aria-label', `Carta de ${card.name}: ataque 1 para frente, vida ${card.hp}`);
       element.innerHTML = createCardFace(card);
       hand.appendChild(element);
       flashElement(element, 'is-entering', 350);
@@ -1487,14 +1942,31 @@
       }
     };
 
-    // Guarantee one bird, then draw two random cards from the remaining collection.
-    const guaranteedBirdIndex = inventory.findIndex((card) => card.name === 'Pássaro');
-    if (guaranteedBirdIndex !== -1) addToHand(inventory.splice(guaranteedBirdIndex, 1)[0]);
-    shuffle(inventory);
-    for (let i = 0; i < 2 && inventory.length; i++) addToHand(inventory.pop());
-    renderInventory();
+    const setupPlayerLevel = () => {
+      slots.forEach((slot) => slot.replaceChildren());
+      hand.replaceChildren();
+      hand.dataset.count = '0';
+      inventory.length = 0;
+      cardsById.clear();
+      nextCardId = 1;
+      animalTypes.forEach((type) => {
+        for (let i = 0; i < 2; i++) {
+          const card = makeCard(type);
+          inventory.push(card);
+          cardsById.set(String(card.id), card);
+        }
+      });
+
+      // Guarantee one bird, then draw two random cards from the remaining collection.
+      const guaranteedBirdIndex = inventory.findIndex((card) => card.name === 'Pássaro');
+      if (guaranteedBirdIndex !== -1) addToHand(inventory.splice(guaranteedBirdIndex, 1)[0]);
+      shuffle(inventory);
+      for (let i = 0; i < 2 && inventory.length; i++) addToHand(inventory.pop());
+      renderInventory();
+    };
 
     // The enemy follows the same hand and inventory rules.
+    setupPlayerLevel();
     setupEnemyLevel(0);
 
     const toggleBackpack = (event) => {
@@ -1620,39 +2092,35 @@
         }
       });
       updateCombatDisplay();
-    };
-
-    const placeEnemyCards = async () => {
-      while (true) {
-        const emptySlots = slots.slice(0, 4).filter((candidate) => !candidate.querySelector('.board-card'));
-        if (!emptySlots.length) return;
-        const cardIndex = enemyHand.findIndex((card) => card.cost <= enemyFaith);
-        if (cardIndex === -1) return;
-        const slot = emptySlots[Math.floor(Math.random() * emptySlots.length)];
-        const [card] = enemyHand.splice(cardIndex, 1);
-        enemyFaith -= card.cost;
-        const placed = createBoardCard(card, 'enemy');
-        slot.appendChild(placed);
-        pulseCard(placed);
-        await wait();
-      }
+      if (playerScore >= WIN_SCORE) finishLevel('player');
     };
 
     const runEnemyTurn = async () => {
       enemyFaith = 0;
       enemyBoughtThisTurn = false;
       enemyUsedCrossThisTurn = false;
-      const hasFreeCard = enemyHand.some((card) => card.cost === 0);
-      const canBuy = enemyInventory.length > 0 && enemyHand.length < MAX_HAND_SIZE;
-      const shouldBuy = (enemyHand.length === 0 || hasFreeCard) && canBuy;
-      if (shouldBuy) {
-        enemyBoughtThisTurn = drawEnemyCard();
-      } else {
+      const decision = planEnemyTurn();
+
+      if (decision.action === 'draw') {
+        if (drawEnemyCard()) {
+          enemyBoughtThisTurn = true;
+          const drawnCard = enemyHand[enemyHand.length - 1];
+          const plan = decision.drawPlans.get(drawnCard.name);
+          await wait(180);
+          await applyEnemyPlacementPlan(plan);
+          return;
+        }
         enemyFaith += 1;
         enemyUsedCrossThisTurn = true;
+        await wait(180);
+        await applyEnemyPlacementPlan(decision.plan);
+        return;
       }
-      await wait(250);
-      await placeEnemyCards();
+
+      enemyFaith += 1;
+      enemyUsedCrossThisTurn = true;
+      await wait(180);
+      await applyEnemyPlacementPlan(decision.plan);
     };
 
     const resolveEnemyRound = async () => {
@@ -1663,29 +2131,33 @@
         if (mover && !attacker) {
           destination.appendChild(mover);
           attacker = mover;
-          pulseCard(mover);
-          await wait();
+          pulseCard(mover, ENEMY_ACTION_MS);
+          await wait(ENEMY_ACTION_MS);
         }
         if (!attacker) continue;
-        attackCard(attacker, 'down');
+        attackCard(attacker, 'down', ENEMY_ACTION_MS);
         const defender = slots[8 + col].querySelector('.board-card[data-side="player"]');
         if (defender) {
           const remainingHp = Number(defender.dataset.hp) - 1;
           if (remainingHp <= 0) {
-            defender.classList.add('is-defeated');
-            await wait();
+            defender.classList.add('is-enemy-strike', 'is-defeated');
+            await wait(ENEMY_ACTION_MS);
             const defenderCard = cardsById.get(String(defender.dataset.cardId));
             defender.remove();
             if (defenderCard) returnToInventory(defenderCard);
           } else {
             updateBoardCardHealth(defender, remainingHp);
             flashElement(defender, 'is-hit', 360);
-            await wait();
+            await wait(ENEMY_ACTION_MS);
           }
         } else {
-          await wait();
+          await wait(ENEMY_ACTION_MS);
           enemyScore += 1;
           updateCombatDisplay();
+          if (enemyScore >= WIN_SCORE) {
+            finishLevel('enemy');
+            return;
+          }
         }
       }
     };
@@ -1695,10 +2167,13 @@
       turnPhase = 'enemy';
       updateTurnControls();
       await resolvePlayerAttack();
-      await wait(250);
+      if (turnPhase === 'ended') return;
+      await wait(180);
       await resolveEnemyRound();
+      if (turnPhase === 'ended') return;
       await runEnemyTurn();
-      await wait(250);
+      if (turnPhase === 'ended') return;
+      await wait(180);
       faith = 0;
       boughtThisTurn = false;
       usedCrossThisTurn = false;
@@ -1717,9 +2192,49 @@
 
     const mapScreen = document.querySelector('.map-screen');
     const mapDots = [...document.querySelectorAll('.map-dot')];
+    const resultScreen = document.querySelector('.result-screen');
+    const resultTitle = resultScreen.querySelector('.result-title');
+    const resultDetail = resultScreen.querySelector('.result-detail');
+    const resultPrimary = resultScreen.querySelector('.result-primary');
+    const resultSecondary = resultScreen.querySelector('.result-secondary');
     const completedPhases = new Set();
     let currentPhase = null;
     let mapStarting = false;
+
+    const hideResultScreen = () => {
+      resultScreen.classList.remove('is-open', 'is-victory', 'is-defeat');
+      resultScreen.setAttribute('aria-hidden', 'true');
+    };
+
+    const showResultScreen = (winner) => {
+      const victory = winner === 'player';
+      const isLastPhase = currentPhase === mapDots.length - 1;
+      resultScreen.classList.toggle('is-victory', victory);
+      resultScreen.classList.toggle('is-defeat', !victory);
+      resultTitle.textContent = victory ? 'Vitória!' : 'Derrota';
+      resultDetail.textContent = victory
+        ? (isLastPhase
+          ? `Você fez ${WIN_SCORE} pontos e concluiu todas as ${mapDots.length} fases da campanha!`
+          : `Você fez ${WIN_SCORE} pontos e concluiu a fase ${currentPhase + 1}.`)
+        : `O inimigo chegou a ${WIN_SCORE} pontos primeiro. Reorganize suas cartas e tente novamente.`;
+      resultPrimary.textContent = victory ? 'Voltar ao mapa' : 'Tentar novamente';
+      resultSecondary.textContent = victory ? 'Jogar novamente' : 'Voltar ao mapa';
+      resultPrimary.dataset.action = victory ? 'map' : 'retry';
+      resultSecondary.dataset.action = victory ? 'retry' : 'map';
+      resultScreen.classList.add('is-open');
+      resultScreen.setAttribute('aria-hidden', 'false');
+      resultPrimary.focus({ preventScroll: true });
+    };
+
+    const finishLevel = (winner) => {
+      if (turnPhase === 'ended') return;
+      turnPhase = 'ended';
+      sacrificeMode = false;
+      hand.querySelectorAll('.hand-card.is-selected').forEach((selected) => selected.classList.remove('is-selected'));
+      if (winner === 'player' && currentPhase !== null) completedPhases.add(currentPhase);
+      updateTurnControls();
+      showResultScreen(winner);
+    };
 
     const renderMap = () => {
       const availableIndex = mapDots.findIndex((_, index) =>
@@ -1742,9 +2257,24 @@
       slots.forEach((slot) => slot.replaceChildren());
     };
 
+    const goToMap = () => {
+      hideResultScreen();
+      clearBoard();
+      hand.querySelectorAll('.hand-card.is-selected').forEach((selected) => selected.classList.remove('is-selected'));
+      backpackPanel.classList.remove('is-open');
+      backpackPanel.setAttribute('aria-hidden', 'true');
+      turnPhase = 'map';
+      updateTurnControls();
+      renderMap();
+      mapScreen.classList.remove('is-hidden');
+      mapScreen.setAttribute('aria-hidden', 'false');
+    };
+
     const startLevel = (index) => {
       currentPhase = index;
+      hideResultScreen();
       clearBoard();
+      setupPlayerLevel();
       setupEnemyLevel(index);
       playerScore = 0;
       enemyScore = 0;
@@ -1753,13 +2283,23 @@
       usedCrossThisTurn = false;
       sacrificeMode = false;
       turnPhase = 'player';
-      shuffle(inventory);
-      renderInventory();
       updateCombatDisplay();
       updateTurnControls();
       mapScreen.classList.add('is-hidden');
       mapScreen.setAttribute('aria-hidden', 'true');
     };
+
+    const handleResultAction = (event) => {
+      const action = event.currentTarget.dataset.action;
+      if (action === 'retry' && currentPhase !== null) {
+        hideResultScreen();
+        startLevel(currentPhase);
+        return;
+      }
+      goToMap();
+    };
+    resultPrimary.addEventListener('click', handleResultAction);
+    resultSecondary.addEventListener('click', handleResultAction);
 
     mapDots.forEach((dot, index) => {
       dot.addEventListener('click', async (event) => {
