@@ -1285,7 +1285,9 @@
         destination.appendChild(mover);
         const defender = slots[8 + col].querySelector('.board-card[data-side="player"]');
         if (defender) {
+          const defenderCard = cardsById.get(String(defender.dataset.cardId));
           defender.remove();
+          if (defenderCard) returnToInventory(defenderCard);
         } else {
           enemyScore += 1;
         }
