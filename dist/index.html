@@ -2178,18 +2178,18 @@
   <script>
     const MAP_ROWS = 20;
     const animalTypes = [
-      { animal: '🐦', name: 'Pássaro', plural: 'pássaros', biome: 'Planície', cost: 0, blood: 0, silverCost: 8, attack: 1, hp: 1, effect: '' },
-      { animal: '🐿️', name: 'Esquilo', plural: 'esquilos', biome: 'Planície', cost: 1, blood: 1, silverCost: 10, attack: 1, hp: 2, effect: '' },
-      { animal: '🐇', name: 'Coelho', plural: 'coelhos', biome: 'Planície', cost: 1, blood: 1, silverCost: 12, attack: 1, hp: 3, effect: '' },
-      { animal: '🕊️', name: 'Pomba', plural: 'pombas', biome: 'Planície', cost: 0, blood: 0, silverCost: 20, attack: 0, hp: 1, ability: 'healOnDeath', effect: 'Ao morrer, cura o aliado com menos vida em +2.' },
-      { animal: '🦆', name: 'Pato', plural: 'patos', biome: 'Planície', cost: 1, blood: 1, silverCost: 17, attack: 1, hp: 4, effect: '' },
-      { animal: '🪿', name: 'Ganso', plural: 'gansos', biome: 'Planície', cost: 1, blood: 1, silverCost: 21, attack: 2, hp: 4, effect: '' },
-      { animal: '🦎', name: 'Lagarto', plural: 'lagartos', biome: 'Planície', cost: 0, blood: 0, silverCost: 25, attack: 1, hp: 2, ability: 'revive', effect: 'Revive uma vez, move-se 1 espaço lateralmente e ganha 💀.' },
-      { animal: '🕷️', name: 'Aranha', plural: 'aranhas', biome: 'Planície', cost: 0, blood: 0, silverCost: 21, attack: 1, hp: 2, ability: 'slow', effect: 'Aplica lentidão 🕸️ por 2 turnos: sem movimento lateral e −1 de ataque.' },
-      { animal: '🐝', name: 'Abelha', plural: 'abelhas', biome: 'Planície', cost: 0, blood: 0, silverCost: 16, attack: 1, attackType: 'bee', hp: 1, effect: 'Ataque igual ao número de abelhas aliadas no tabuleiro.' },
-      { animal: '🐢', name: 'Tartaruga', plural: 'tartarugas', biome: 'Planície', cost: 1, blood: 1, silverCost: 19, attack: 1, hp: 7, effect: '' },
-      { animal: '🦜', name: 'Papagaio', plural: 'papagaios', biome: 'Planície', cost: 0, blood: 0, silverCost: 18, attack: 1, attackType: 'parrot', hp: 2, effect: 'Copia o ataque do inimigo à sua frente.' },
-      { animal: '🦊', name: 'Raposa', plural: 'raposas', biome: 'Planície', cost: 1, blood: 1, silverCost: 22, attack: 3, hp: 2, effect: '' }
+      { animal: '🐦', name: 'Pássaro', plural: 'pássaros', biome: 'Planície', cost: 0, silverCost: 8, attack: 1, hp: 1, effect: '' },
+      { animal: '🐿️', name: 'Esquilo', plural: 'esquilos', biome: 'Planície', cost: 1, silverCost: 10, attack: 1, hp: 2, effect: '' },
+      { animal: '🐇', name: 'Coelho', plural: 'coelhos', biome: 'Planície', cost: 1, silverCost: 12, attack: 1, hp: 3, effect: '' },
+      { animal: '🕊️', name: 'Pomba', plural: 'pombas', biome: 'Planície', cost: 0, silverCost: 20, attack: 0, hp: 1, ability: 'healOnDeath', effect: 'Ao morrer, cura o aliado com menos vida em +2.' },
+      { animal: '🦆', name: 'Pato', plural: 'patos', biome: 'Planície', cost: 1, silverCost: 17, attack: 1, hp: 4, effect: '' },
+      { animal: '🪿', name: 'Ganso', plural: 'gansos', biome: 'Planície', cost: 1, silverCost: 21, attack: 2, hp: 4, effect: '' },
+      { animal: '🦎', name: 'Lagarto', plural: 'lagartos', biome: 'Planície', cost: 0, silverCost: 25, attack: 1, hp: 2, ability: 'revive', effect: 'Revive uma vez, move-se 1 espaço lateralmente e ganha 💀.' },
+      { animal: '🕷️', name: 'Aranha', plural: 'aranhas', biome: 'Planície', cost: 0, silverCost: 21, attack: 1, hp: 2, ability: 'slow', effect: 'Aplica lentidão 🕸️ por 2 turnos: sem movimento lateral e −1 de ataque.' },
+      { animal: '🐝', name: 'Abelha', plural: 'abelhas', biome: 'Planície', cost: 0, silverCost: 16, attack: 1, attackType: 'bee', hp: 1, effect: 'Ataque igual ao número de abelhas aliadas no tabuleiro.' },
+      { animal: '🐢', name: 'Tartaruga', plural: 'tartarugas', biome: 'Planície', cost: 1, silverCost: 19, attack: 1, hp: 7, effect: '' },
+      { animal: '🦜', name: 'Papagaio', plural: 'papagaios', biome: 'Planície', cost: 0, silverCost: 18, attack: 1, attackType: 'parrot', hp: 2, effect: 'Copia o ataque do inimigo à sua frente.' },
+      { animal: '🦊', name: 'Raposa', plural: 'raposas', biome: 'Planície', cost: 1, silverCost: 22, attack: 3, hp: 2, effect: '' }
     ];
     const currentBiome = {
       name: 'Planície',
@@ -2295,7 +2295,7 @@
     const createCardFace = (card, hp = card.hp, attack = card.attack ?? 1) => `
       <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">${attack}</span></span>
       <span class="bird-icon" aria-hidden="true">${card.animal}</span>
-      <span class="faith-cost" aria-label="Custo em sangue: ${card.cost}">${card.cost}</span>
+      <span class="faith-cost" aria-label="Custo em fé: ${card.cost}">${card.cost}</span>
       <span class="attack-direction" aria-hidden="true">↑</span>
       <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">${hp}</span></span>
       <span class="status-badges" aria-hidden="true"></span>`;
@@ -2484,6 +2484,7 @@
       Pássaro: 16, Esquilo: 32, Coelho: 42, Pomba: 28, Pato: 46, Ganso: 62,
       Lagarto: 46, Aranha: 48, Abelha: 22, Tartaruga: 62, Papagaio: 40, Raposa: 58
     };
+    const AI_HAND_FLEX_BONUS = 3;
 
     const countCardTypes = (cards) => {
       const counts = {};
@@ -2576,7 +2577,7 @@
         if (unit.slow > 0) attack = Math.max(0, attack - 1);
         const front = board.row2[col];
         if (!front) {
-          score += attack * 25;
+          if (attack > 0) score += AI_SCORE_WEIGHT;
         } else if (attack > 0) {
           score += Math.min(attack, front.hp) * 20;
           if (attack >= front.hp) score += unitBoardValue(front) * 0.45;
@@ -2613,8 +2614,8 @@
           score += damage * AI_SCORE_WEIGHT * 0.8;
           if (type.ability === 'slow' && damage >= 0) score += 25;
           if (damage >= target.hp) score += unitBoardValue(target) * 0.8;
-        } else {
-          score += attack * AI_SCORE_WEIGHT;
+        } else if (attack > 0) {
+          score += AI_SCORE_WEIGHT;
         }
       });
       return score;
@@ -2782,7 +2783,7 @@
         if (unit3) {
           const dmg = attackOf(unit3, 'player', unit2);
           if (!unit2) {
-            playerGains[round] += dmg;
+            if (dmg > 0) playerGains[round] += 1;
           } else if (dmg > 0) {
             unit2.hp -= dmg;
             if (unit2.hp <= 0) handleDeath(unit2, 'enemy', () => { unit2 = null; });
@@ -2797,7 +2798,7 @@
         if (unit2) {
           const dmg = attackOf(unit2, 'enemy', unit3);
           if (!unit3) {
-            enemyGains[round] += dmg;
+            if (dmg > 0) enemyGains[round] += 1;
           } else if (dmg > 0) {
             unit3.hp -= dmg;
             if (unit3.hp <= 0) handleDeath(unit3, 'player', () => { unit3 = null; });
@@ -2809,7 +2810,7 @@
 
       let finalValue = finalValueBonus;
       if (unit2) finalValue += unitBoardValue(unit2);
-      if (unit1) finalValue += unitBoardValue(unit1) * 0.55;
+      if (unit1) finalValue += unitBoardValue(unit1) * 0.8;
       if (unit3) finalValue -= unitBoardValue(unit3);
       return {
         p0: playerGains[0], p1: playerGains[1], p2: playerGains[2], p3: playerGains[3],
@@ -3002,9 +3003,11 @@
         searchContext.boardCache.set(cacheKey, playerBestValue);
       }
 
+      const handCount = animalTypes.reduce((total, type) => total + (enemyHandCounts[type.name] || 0), 0);
       return playerBestValue
-        + sumCardValue(enemyHandCounts, AI_HAND_VALUES)
-        + sumCardValue(enemyInventoryCounts, AI_INVENTORY_VALUES);
+        + sumCardValue(enemyHandCounts, AI_INVENTORY_VALUES)
+        + sumCardValue(enemyInventoryCounts, AI_INVENTORY_VALUES)
+        + handCount * AI_HAND_FLEX_BONUS;
     };
 
     const getEnemyPlacementPlans = (board, hand, faith, searchContext) => {
@@ -3144,6 +3147,8 @@
         }
       }
       let decision = { action: 'cross', value: -Infinity, plan: null, drawPlans: new Map(), sacrifices: [] };
+      let activeDecision = null;
+      const hasEmptyRow1Slot = board.row1.some((unit) => !unit);
 
       options.forEach((option) => {
         const optionInventory = {};
@@ -3154,6 +3159,16 @@
         const crossPlan = chooseBestEnemyPlacement(option.board, enemyHand, basisFaith, optionInventory, playerModel, searchContext);
         if (crossPlan && crossPlan.value > decision.value) {
           decision = {
+            action: 'cross',
+            value: crossPlan.value,
+            plan: crossPlan,
+            drawPlans: new Map(),
+            sacrifices: option.sacrificed
+          };
+        }
+        if (crossPlan && crossPlan.additions.length > 0
+          && (!activeDecision || crossPlan.value > activeDecision.value)) {
+          activeDecision = {
             action: 'cross',
             value: crossPlan.value,
             plan: crossPlan,
@@ -3193,8 +3208,23 @@
             sacrifices: option.sacrificed
           };
         }
+        const drawAddsCard = [...drawPlans.values()].some((plan) => plan && plan.additions.length > 0);
+        if (drawAddsCard && (!activeDecision || drawExpectation > activeDecision.value)) {
+          activeDecision = {
+            action: 'draw',
+            value: drawExpectation,
+            plan: crossPlan,
+            drawPlans,
+            sacrifices: option.sacrificed
+          };
+        }
       });
 
+      if (enemyHand.length > 0 && hasEmptyRow1Slot && activeDecision) return activeDecision;
+      if (enemyHand.length === 0 && enemyInventory.length > 0) {
+        const drawDecision = options.length ? decision : null;
+        if (drawDecision && drawDecision.action === 'draw') return drawDecision;
+      }
       return decision;
     };
 
@@ -3273,7 +3303,7 @@
       const element = document.createElement('div');
       element.className = 'hand-card';
       element.dataset.cardId = card.id;
-      element.setAttribute('aria-label', `Carta de ${card.name}: ataque ${card.attack ?? 1}, vida ${card.hp}, sangue ${card.cost}${card.effect ? `, ${card.effect}` : ''}`);
+      element.setAttribute('aria-label', `Carta de ${card.name}: ataque ${card.attack ?? 1}, vida ${card.hp}, fé ${card.cost}${card.effect ? `, ${card.effect}` : ''}`);
       element.innerHTML = createCardFace(card, card.hp, card.attack ?? 1);
       hand.appendChild(element);
       flashElement(element, 'is-entering', 350);
@@ -3617,7 +3647,7 @@
       attacks.forEach(({ attacker, target, attackValue, ability }) => {
         if (!attacker.isConnected) return;
         if (!target) {
-          if (attackValue > 0) playerScore += attackValue;
+          if (attackValue > 0) playerScore += 1;
           return;
         }
         if (!target.isConnected) return;
@@ -3718,7 +3748,7 @@
         const ability = getCardByElement(attacker)?.ability || '';
         const defender = slots[8 + col].querySelector('.board-card[data-side="player"]');
         if (!defender) {
-          if (attackValue > 0) enemyScore += attackValue;
+          if (attackValue > 0) enemyScore += 1;
           updateCombatDisplay();
           await wait(ENEMY_ACTION_MS);
           if (enemyScore >= WIN_SCORE) {
@@ -4094,7 +4124,7 @@
         face.setAttribute('role', 'img');
         face.setAttribute(
           'aria-label',
-          `${type.name}: ataque ${type.attack ?? 1}, vida ${type.hp}, sangue ${type.cost}${type.effect ? `, ${type.effect}` : ''}`
+          `${type.name}: ataque ${type.attack ?? 1}, vida ${type.hp}, fé ${type.cost}${type.effect ? `, ${type.effect}` : ''}`
         );
         face.innerHTML = createCardFace(type);
         slot.appendChild(face);
@@ -4232,7 +4262,7 @@
         const face = document.createElement('div');
         face.className = 'board-card bestiary-card';
         face.setAttribute('role', 'img');
-        face.setAttribute('aria-label', `${type.name}: ataque ${type.attack ?? 1}, vida ${type.hp}, sangue ${type.cost}, custo ${type.silverCost} moedas de prata${type.effect ? `, ${type.effect}` : ''}`);
+        face.setAttribute('aria-label', `${type.name}: ataque ${type.attack ?? 1}, vida ${type.hp}, fé ${type.cost}, custo ${type.silverCost} moedas de prata${type.effect ? `, ${type.effect}` : ''}`);
         face.innerHTML = createCardFace(type);
         slot.appendChild(face);
         const name = document.createElement('h3');
