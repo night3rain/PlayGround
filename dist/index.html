@@ -187,10 +187,10 @@
       user-select: none;
       -webkit-tap-highlight-color: transparent;
       transition:
-        bottom 1000ms cubic-bezier(.2,.75,.25,1),
-        transform 1000ms cubic-bezier(.2,.75,.25,1),
-        filter 1000ms ease,
-        box-shadow 1000ms ease;
+        bottom 300ms cubic-bezier(.2,.75,.25,1),
+        transform 300ms cubic-bezier(.2,.75,.25,1),
+        filter 300ms ease,
+        box-shadow 300ms ease;
       box-shadow:
         inset 0 0 0 2px #17120c,
         inset 0 0 0 4px rgb(137 107 61 / 72%),
@@ -363,7 +363,7 @@
         inset 0 0 8px rgb(255 248 187 / 68%),
         inset 0 0 18px rgb(134 78 8 / 42%),
         0 0 18px rgb(255 205 54 / 70%);
-      animation: faith-pulse 1000ms ease-in-out infinite alternate;
+      animation: faith-pulse 900ms ease-in-out infinite alternate;
       pointer-events: none;
     }
 
@@ -447,7 +447,7 @@
         max(16px, env(safe-area-inset-right))
         calc(env(safe-area-inset-bottom) + 28px)
         max(16px, env(safe-area-inset-left));
-      transition: 1000ms ease;
+      transition: 220ms ease;
     }
 
     .backpack-panel.is-open {
@@ -625,7 +625,7 @@
       border: 0;
       background: transparent;
       cursor: pointer;
-      transition: opacity 1000ms ease, filter 1000ms ease;
+      transition: opacity 180ms ease, filter 180ms ease;
     }
 
     .gold-counter {
@@ -658,7 +658,7 @@
       border: 0;
       background: transparent;
       cursor: pointer;
-      transition: opacity 1000ms ease, filter 1000ms ease;
+      transition: opacity 180ms ease, filter 180ms ease;
       filter:
         drop-shadow(0 0 1px rgb(255 255 255 / 62%))
         drop-shadow(0 8px 5px rgb(0 0 0 / 86%));
@@ -686,7 +686,7 @@
       opacity: 0;
       visibility: hidden;
       transform: rotate(8deg) translateY(4px);
-      transition: opacity 1000ms ease, transform 1000ms ease, visibility 1000ms ease;
+      transition: opacity 200ms ease, transform 200ms ease, visibility 200ms ease;
       pointer-events: none;
       box-shadow: 0 0 10px rgb(255 190 68 / 50%);
     }
@@ -833,11 +833,11 @@
 
     .map-dot.is-available {
       background: radial-gradient(circle at 35% 30%, #fff3c4 0%, #e2b34d 38%, #94601f 70%, #3a250d 100%);
-      animation: map-node-glow 1000ms ease-in-out infinite alternate;
+      animation: map-node-glow 900ms ease-in-out infinite alternate;
     }
 
     .map-dot.is-denied {
-      animation: map-denied 1000ms ease;
+      animation: map-denied 240ms ease;
     }
 
     @keyframes map-node-glow {
@@ -942,7 +942,7 @@
     }
 
     .hand-card.is-entering {
-      animation: card-enter 1000ms cubic-bezier(.2,.75,.25,1);
+      animation: card-enter 350ms cubic-bezier(.2,.75,.25,1);
     }
 
     @keyframes card-enter {
@@ -981,7 +981,7 @@
     }
 
     .deck.is-using {
-      animation: deck-use 1000ms ease;
+      animation: deck-use 300ms ease;
     }
 
     @keyframes deck-use {
@@ -996,7 +996,7 @@
     }
 
     .bottom-cross.is-using {
-      animation: cross-use 1000ms ease;
+      animation: cross-use 350ms ease;
     }
 
     @keyframes cross-use {
@@ -1011,7 +1011,7 @@
     }
 
     .dagger.is-using {
-      animation: dagger-use 1000ms ease;
+      animation: dagger-use 300ms ease;
     }
 
     @keyframes dagger-use {
@@ -1024,7 +1024,7 @@
     }
 
     .gold-counter.is-pulsing {
-      animation: gold-pop 1000ms ease;
+      animation: gold-pop 350ms ease;
     }
 
     @keyframes gold-pop {
@@ -1039,7 +1039,7 @@
     }
 
     .turn-bell.is-ringing {
-      animation: bell-ring 1000ms ease;
+      animation: bell-ring 450ms ease;
     }
 
     @keyframes bell-ring {
@@ -1061,7 +1061,7 @@
     }
 
     .map-dot.is-selecting {
-      animation: map-dot-select 1000ms ease;
+      animation: map-dot-select 250ms ease;
     }
 
     @keyframes map-dot-select {
@@ -1081,7 +1081,7 @@
     .enemy-score.is-flashing,
     .player-score.is-flashing,
     .silver-count.is-flashing {
-      animation: score-flash 1000ms ease;
+      animation: score-flash 300ms ease;
     }
 
     @keyframes score-flash {
@@ -1254,14 +1254,14 @@
     const MIN_ANIMATION_MS = 1000;
     const flashTimers = new WeakMap();
 
-    function flashElement(element, className) {
+    function flashElement(element, className, duration = MIN_ANIMATION_MS) {
       if (!element) return;
       const timers = flashTimers.get(element) || {};
       if (timers[className]) clearTimeout(timers[className]);
       element.classList.remove(className);
       void element.offsetWidth;
       element.classList.add(className);
-      timers[className] = setTimeout(() => element.classList.remove(className), MIN_ANIMATION_MS);
+      timers[className] = setTimeout(() => element.classList.remove(className), duration);
       flashTimers.set(element, timers);
     }
 
@@ -1275,13 +1275,13 @@
       playerScoreEl.setAttribute('aria-label', `Pontos do jogador: ${playerScore}`);
       silverCount.textContent = String(silverCoins);
       mapSilver.setAttribute('aria-label', `Moedas de prata: ${silverCoins}`);
-      if (previousEnemyScore !== String(enemyScore)) flashElement(enemyScoreEl, 'is-flashing');
-      if (previousPlayerScore !== String(playerScore)) flashElement(playerScoreEl, 'is-flashing');
-      if (previousSilver !== String(silverCoins)) flashElement(silverCount, 'is-flashing');
+      if (previousEnemyScore !== String(enemyScore)) flashElement(enemyScoreEl, 'is-flashing', 300);
+      if (previousPlayerScore !== String(playerScore)) flashElement(playerScoreEl, 'is-flashing', 300);
+      if (previousSilver !== String(silverCoins)) flashElement(silverCount, 'is-flashing', 300);
     };
 
     const wait = (ms = MIN_ANIMATION_MS) =>
-      new Promise((resolve) => setTimeout(resolve, Math.max(MIN_ANIMATION_MS, ms)));
+      new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
 
     const pulseCard = (element) => {
       flashElement(element, 'is-acting');
@@ -1342,7 +1342,7 @@
       element.setAttribute('aria-label', `Carta de ${card.name}: ataque 1 para frente, vida 1`);
       element.innerHTML = createCardFace(card);
       hand.appendChild(element);
-      flashElement(element, 'is-entering');
+      flashElement(element, 'is-entering', 350);
       syncHandLayout();
       bindHandCard(element);
       return true;
@@ -1454,7 +1454,7 @@
           returnToInventory(card);
           faith += 1;
           sacrificeMode = false;
-          flashElement(goldCounter, 'is-pulsing');
+          flashElement(goldCounter, 'is-pulsing', 350);
           updateTurnControls();
         });
       } else {
@@ -1483,7 +1483,7 @@
 
     deck.addEventListener('click', (event) => {
       event.stopPropagation();
-      flashElement(deck, 'is-using');
+      flashElement(deck, 'is-using', 300);
       drawToHand();
     });
 
@@ -1492,8 +1492,8 @@
       if (turnPhase !== 'player' || boughtThisTurn || usedCrossThisTurn) return;
       faith += 1;
       usedCrossThisTurn = true;
-      flashElement(bottomCross, 'is-using');
-      flashElement(goldCounter, 'is-pulsing');
+      flashElement(bottomCross, 'is-using', 350);
+      flashElement(goldCounter, 'is-pulsing', 350);
       updateTurnControls();
     });
 
@@ -1501,7 +1501,7 @@
       event.stopPropagation();
       if (turnPhase !== 'player') return;
       sacrificeMode = !sacrificeMode;
-      flashElement(dagger, 'is-using');
+      flashElement(dagger, 'is-using', 300);
       updateTurnControls();
     });
 
@@ -1564,7 +1564,7 @@
         enemyFaith += 1;
         enemyUsedCrossThisTurn = true;
       }
-      await wait();
+      await wait(250);
       await placeEnemyCards();
     };
 
@@ -1601,10 +1601,10 @@
       turnPhase = 'enemy';
       updateTurnControls();
       await resolvePlayerAttack();
-      await wait();
+      await wait(250);
       await resolveEnemyRound();
       await runEnemyTurn();
-      await wait();
+      await wait(250);
       faith = 0;
       boughtThisTurn = false;
       usedCrossThisTurn = false;
@@ -1617,7 +1617,7 @@
 
     turnBell.addEventListener('click', (event) => {
       event.stopPropagation();
-      flashElement(turnBell, 'is-ringing');
+      flashElement(turnBell, 'is-ringing', 450);
       void passPlayerTurn();
     });
 
@@ -1673,12 +1673,12 @@
         if (mapStarting) return;
         const unlocked = index === 0 || completedPhases.has(index - 1);
         if (!unlocked) {
-          flashElement(dot, 'is-denied');
+          flashElement(dot, 'is-denied', 240);
           return;
         }
         mapStarting = true;
         dot.classList.add('is-selecting');
-        await wait();
+        await wait(250);
         startLevel(index);
         mapStarting = false;
       });
