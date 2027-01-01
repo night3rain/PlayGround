@@ -2991,17 +2991,34 @@
     const resultSecondary = resultScreen.querySelector('.result-secondary');
 
     const MAP_ROWS = 20;
-    const FORK_LENGTH = 2 + Math.floor(Math.random() * 3);
-    const FORK_START_ROW = 2 + Math.floor(Math.random() * (MAP_ROWS - FORK_LENGTH - 4));
-    const FORK_MERGE_ROW = FORK_START_ROW + FORK_LENGTH + 1;
+    const mapForkCount = 1 + Math.floor(Math.random() * 2);
+    const forkLengths = Array.from(
+      { length: mapForkCount },
+      () => 2 + Math.floor(Math.random() * 3)
+    );
+    const forkGaps = Array.from({ length: mapForkCount + 1 }, () => 1);
+    let spareRows = MAP_ROWS
+      - forkLengths.reduce((total, length) => total + length + 2, 0)
+      - forkGaps.length;
+    while (spareRows > 0) {
+      forkGaps[Math.floor(Math.random() * forkGaps.length)] += 1;
+      spareRows -= 1;
+    }
+    const branchRows = new Set();
+    let rowCursor = 0;
+    for (let index = 0; index < mapForkCount; index++) {
+      rowCursor += forkGaps[index];
+      const mergeRow = rowCursor + forkLengths[index] + 1;
+      for (let row = rowCursor + 1; row < mergeRow; row++) branchRows.add(row);
+      rowCursor = mergeRow + 1;
+    }
 
     const mapRows = [];
     const mapNodes = [];
     const mapEdges = [];
 
     for (let row = 0; row < MAP_ROWS; row++) {
-      const isBranch = row > FORK_START_ROW && row < FORK_MERGE_ROW;
-      const lanes = isBranch ? ['left', 'right'] : [null];
+      const lanes = branchRows.has(row) ? ['left', 'right'] : [null];
       const nodes = lanes.map((lane) => {
         const node = {
           id: lane ? `r${row}${lane}` : `r${row}`,
