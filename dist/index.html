@@ -920,9 +920,25 @@
     }
 
     body[data-turn-phase="enemy"] .turn-bell {
+      opacity: 0.38;
       filter:
         drop-shadow(0 0 7px rgb(218 72 58 / 90%))
         drop-shadow(0 3px 4px rgb(0 0 0 / 90%));
+    }
+
+    .board-card.is-acting {
+      animation: board-card-act 380ms ease;
+    }
+
+    @keyframes board-card-act {
+      from {
+        transform: scale(0.82);
+        filter: brightness(1.4);
+      }
+      to {
+        transform: scale(1);
+        filter: brightness(1);
+      }
     }
 
   </style>
@@ -1092,6 +1108,15 @@
       mapSilver.setAttribute('aria-label', `Moedas de prata: ${silverCoins}`);
     };
 
+    const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    const pulseCard = (element) => {
+      element.classList.remove('is-acting');
+      void element.offsetWidth;
+      element.classList.add('is-acting');
+      setTimeout(() => element.classList.remove('is-acting'), 400);
+    };
+
     const renderInventory = () => {
       backpackList.replaceChildren();
       animalTypes.forEach((type) => {
@@ -1173,12 +1198,14 @@
     };
 
     const updateTurnControls = () => {
+      const playerTurn = turnPhase === 'player';
       document.body.dataset.turnPhase = turnPhase;
-      turnBell.setAttribute('aria-label', turnPhase === 'player' ? 'Passar turno do jogador' : 'Passar round inimigo');
+      turnBell.disabled = !playerTurn;
+      turnBell.classList.toggle('is-disabled', !playerTurn);
+      turnBell.setAttribute('aria-label', playerTurn ? 'Passar turno do jogador' : 'Turno do inimigo em andamento');
       goldCounter.textContent = String(faith);
       goldCounter.setAttribute('aria-label', `Contador: ${faith}`);
 
-      const playerTurn = turnPhase === 'player';
       const deckDisabled = !playerTurn || boughtThisTurn || usedCrossThisTurn || hand.querySelectorAll('.hand-card').length >= MAX_HAND_SIZE || inventory.length === 0;
       deck.classList.toggle('is-disabled', deckDisabled);
       deck.disabled = deckDisabled;
@@ -1314,7 +1341,7 @@
       updateCombatDisplay();
     };
 
-    const placeEnemyCards = () => {
+    const placeEnemyCards = async () => {
       while (true) {
         const slot = slots.slice(0, 4).find((candidate) => !candidate.querySelector('.board-card'));
         if (!slot) return;
@@ -1322,11 +1349,14 @@
         if (cardIndex === -1) return;
         const [card] = enemyHand.splice(cardIndex, 1);
         enemyFaith -= card.cost;
-        slot.appendChild(createBoardCard(card, 'enemy'));
+        const placed = createBoardCard(card, 'enemy');
+        slot.appendChild(placed);
+        pulseCard(placed);
+        await wait(360);
       }
     };
 
-    const runEnemyTurn = () => {
+    const runEnemyTurn = async () => {
       enemyFaith = 0;
       enemyBoughtThisTurn = false;
       enemyUsedCrossThisTurn = false;
@@ -1339,16 +1369,19 @@
         enemyFaith += 1;
         enemyUsedCrossThisTurn = true;
       }
-      placeEnemyCards();
+      await wait(280);
+      await placeEnemyCards();
     };
 
-    const resolveEnemyRound = () => {
+    const resolveEnemyRound = async () => {
       for (let col = 0; col < 4; col++) {
         const mover = slots[col].querySelector('.board-card[data-side="enemy"]');
         if (!mover) continue;
         const destination = slots[4 + col];
         if (destination.querySelector('.board-card')) continue;
         destination.appendChild(mover);
+        pulseCard(mover);
+        await wait(420);
         const defender = slots[8 + col].querySelector('.board-card[data-side="player"]');
         if (defender) {
           const defenderCard = cardsById.get(String(defender.dataset.cardId));
@@ -1357,15 +1390,19 @@
         } else {
           enemyScore += 1;
         }
+        updateCombatDisplay();
+        await wait(320);
       }
-      updateCombatDisplay();
     };
 
-    const passPlayerTurn = () => {
+    const passPlayerTurn = async () => {
       if (turnPhase !== 'player') return;
+      turnPhase = 'enemy';
+      updateTurnControls();
       resolvePlayerAttack();
-      resolveEnemyRound();
-      runEnemyTurn();
+      await wait(280);
+      await resolveEnemyRound();
+      await runEnemyTurn();
       faith = 0;
       boughtThisTurn = false;
       usedCrossThisTurn = false;
@@ -1378,7 +1415,7 @@
 
     turnBell.addEventListener('click', (event) => {
       event.stopPropagation();
-      passPlayerTurn();
+      void passPlayerTurn();
     });
 
     const mapScreen = document.querySelector('.map-screen');
