@@ -520,11 +520,16 @@
     document.querySelectorAll('.hand-card').forEach((card) => {
       card.addEventListener('click', (event) => {
         event.stopPropagation();
-        const alreadySelected = card.classList.contains('is-selected');
-        document.querySelectorAll('.hand-card.is-selected').forEach((selected) => {
-          selected.classList.remove('is-selected');
-        });
-        if (!alreadySelected) card.classList.add('is-selected');
+        const isSelected = card.classList.contains('is-selected');
+
+        if (isSelected) {
+          card.classList.remove('is-selected');
+          return;
+        }
+
+        if (document.querySelector('.hand-card.is-selected')) return;
+
+        card.classList.add('is-selected');
       });
     });
 
