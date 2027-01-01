@@ -1042,24 +1042,34 @@
       }
     }
 
+    .card-grid.is-sacrifice-mode .card-slot.is-player-row .board-card[data-side="player"]:not(.is-sacrificed) {
+      cursor: crosshair;
+      box-shadow:
+        inset 0 0 0 2px #17120c,
+        inset 0 0 0 4px rgb(255 214 95 / 78%),
+        0 0 0 2px #ffd15a,
+        0 0 0 4px #6b430d,
+        0 0 16px rgb(255 190 60 / 86%);
+      animation: sacrifice-ready 760ms ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    @keyframes sacrifice-ready {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
     .board-card.is-sacrificed {
+      --sacrifice-ms: 1000ms;
       z-index: 40;
       overflow: visible;
       pointer-events: none;
-      animation: card-sacrificed 1000ms cubic-bezier(.22,.7,.28,1) forwards;
-    }
-
-    .board-card.is-sacrificed::before {
-      animation: card-sacrificed-face 1000ms ease forwards;
+      will-change: transform, opacity;
+      animation: card-sacrificed var(--sacrifice-ms) cubic-bezier(.22,.7,.28,1) forwards;
     }
 
     .board-card.is-sacrificed.is-enemy {
-      animation-duration: var(--enemy-action-ms);
-    }
-
-    .board-card.is-sacrificed.is-enemy::before,
-    .board-card.is-sacrificed.is-enemy::after {
-      animation-duration: var(--enemy-action-ms);
+      --sacrifice-ms: var(--enemy-action-ms);
     }
 
     .board-card.is-sacrificed.is-enemy .sacrifice-sparks i {
@@ -1084,7 +1094,20 @@
       transform: translateY(-50%) rotate(-36deg) scaleX(0);
       transform-origin: center;
       pointer-events: none;
-      animation: sacrifice-slash 1000ms ease-out forwards;
+      will-change: transform, opacity;
+      animation: sacrifice-slash var(--sacrifice-ms) ease-out forwards;
+    }
+
+    .sacrifice-glow {
+      position: absolute;
+      inset: -3px;
+      z-index: 6;
+      border-radius: inherit;
+      background: radial-gradient(circle at 50% 46%, #fffbe6 0 10%, #ffe38a 26%, rgb(255 190 70 / 78%) 52%, rgb(255 150 20 / 0%) 76%);
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: sacrifice-glow var(--sacrifice-ms) ease-out forwards;
     }
 
     .sacrifice-sparks {
@@ -1102,67 +1125,102 @@
       height: 9px;
       background: radial-gradient(circle, #fffbe6 0 20%, #ffd667 46%, #ff9f1c 100%);
       clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
-      filter: drop-shadow(0 0 5px #ffd15a) drop-shadow(0 0 10px rgb(255 166 35 / 80%));
+      filter: drop-shadow(0 0 5px #ffd15a);
       opacity: 0;
+      will-change: transform, opacity;
       animation: sacrifice-spark 560ms ease-out forwards;
       animation-delay: var(--delay, 260ms);
+    }
+
+    .sacrifice-gain {
+      position: absolute;
+      z-index: 60;
+      left: 50%;
+      top: 6%;
+      color: #ffe9a3;
+      font: 800 clamp(14px, 4vw, 19px)/1 Georgia, "Times New Roman", serif;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      text-shadow: 0 2px 0 #6d450c, 0 0 8px rgb(255 208 92 / 95%), 0 3px 8px rgb(0 0 0 / 85%);
+      transform: translate(-50%, 0);
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: faith-gain 820ms cubic-bezier(.2,.7,.3,1) forwards;
     }
 
     @keyframes card-sacrificed {
       0% {
         opacity: 1;
         transform: translate(0, 0) rotate(0deg) scale(1);
-        filter: brightness(1);
       }
       12% {
         opacity: 1;
         transform: translate(0, -5px) rotate(-2deg) scale(1.05);
-        filter: brightness(1.25) drop-shadow(0 0 8px rgb(255 208 96 / 55%));
       }
       22% {
         transform: translate(-3px, -6px) rotate(-2.6deg) scale(1.05);
       }
       30% {
         transform: translate(3px, -7px) rotate(2.6deg) scale(1.06);
-        filter: brightness(1.45) drop-shadow(0 0 12px rgb(255 208 96 / 75%));
       }
       38% {
         transform: translate(-2px, -8px) rotate(-1.6deg) scale(1.07);
       }
       46% {
         transform: translate(0, -10px) rotate(0deg) scale(1.1);
-        filter: brightness(1.9) sepia(.25) drop-shadow(0 0 18px rgb(255 216 105 / 95%));
       }
       62% {
         opacity: 1;
         transform: translate(0, -7px) rotate(5deg) scale(.96);
-        filter: brightness(2.1) sepia(.5) drop-shadow(0 0 20px rgb(255 209 90 / 100%));
       }
       82% {
         opacity: .75;
         transform: translate(0, 22px) rotate(-8deg) scale(.6);
-        filter: brightness(2.1) sepia(.85) blur(.3px) drop-shadow(0 0 16px rgb(255 193 64 / 80%));
       }
       100% {
         opacity: 0;
         transform: translate(0, 54px) rotate(-18deg) scale(.22);
-        filter: brightness(2.3) sepia(1) drop-shadow(0 0 10px rgb(255 193 64 / 40%));
       }
     }
 
-    @keyframes card-sacrificed-face {
+    @keyframes sacrifice-glow {
       0% {
-        filter: brightness(1) sepia(0);
+        opacity: 0;
+        transform: scale(.72);
       }
-      42% {
-        filter: brightness(1.35) sepia(.25);
+      16% {
+        opacity: .4;
+        transform: scale(1.01);
       }
-      60% {
-        filter: brightness(2) sepia(.85);
+      48% {
+        opacity: .95;
+        transform: scale(1.12);
+      }
+      68% {
+        opacity: .7;
+        transform: scale(.92);
       }
       100% {
-        opacity: .3;
-        filter: brightness(2.2) sepia(1);
+        opacity: 0;
+        transform: scale(.45);
+      }
+    }
+
+    @keyframes faith-gain {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 14px) scale(.7);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1.08);
+      }
+      30% {
+        transform: translate(-50%, -2px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -36px) scale(1);
       }
     }
 
@@ -1594,10 +1652,13 @@
     let boughtThisTurn = false;
     let usedCrossThisTurn = false;
     let sacrificeMode = false;
+    let sacrificeBusy = false;
+    let levelSession = 0;
     let silverCoins = 0;
     let playerScore = 0;
     let enemyScore = 0;
     let turnPhase = 'player';
+    const cardGrid = document.querySelector('.card-grid');
     const hand = document.querySelector('.hand');
     const backpack = document.querySelector('.backpack');
     const backpackPanel = document.querySelector('.backpack-panel');
@@ -1669,35 +1730,51 @@
       flashElement(element, direction === 'up' ? 'is-attacking-up' : 'is-attacking-down', duration);
     };
 
-    const spawnSacrificeSparks = (element) => {
+    const SACRIFICE_PARTICLES = [
+      { x: '-34px', y: '-30px', delay: '200ms' },
+      { x: '30px', y: '-34px', delay: '220ms' },
+      { x: '-42px', y: '10px', delay: '240ms' },
+      { x: '38px', y: '18px', delay: '260ms' },
+      { x: '-18px', y: '40px', delay: '280ms' },
+      { x: '24px', y: '42px', delay: '300ms' },
+      { x: '0px', y: '-46px', delay: '240ms' },
+      { x: '4px', y: '46px', delay: '320ms' }
+    ];
+
+    const spawnSacrificeEffect = (element) => {
+      const fragment = document.createDocumentFragment();
+      const glow = document.createElement('span');
+      glow.className = 'sacrifice-glow';
+      glow.setAttribute('aria-hidden', 'true');
+      fragment.appendChild(glow);
       const sparks = document.createElement('span');
       sparks.className = 'sacrifice-sparks';
       sparks.setAttribute('aria-hidden', 'true');
-      const particles = [
-        { x: '-34px', y: '-30px', delay: '200ms' },
-        { x: '30px', y: '-34px', delay: '220ms' },
-        { x: '-42px', y: '10px', delay: '240ms' },
-        { x: '38px', y: '18px', delay: '260ms' },
-        { x: '-18px', y: '40px', delay: '280ms' },
-        { x: '24px', y: '42px', delay: '300ms' },
-        { x: '0px', y: '-46px', delay: '240ms' },
-        { x: '4px', y: '46px', delay: '320ms' }
-      ];
-      const fragment = document.createDocumentFragment();
-      particles.forEach(({ x, y, delay }) => {
+      SACRIFICE_PARTICLES.forEach(({ x, y, delay }) => {
         const spark = document.createElement('i');
         spark.style.setProperty('--x', x);
         spark.style.setProperty('--y', y);
         spark.style.setProperty('--delay', delay);
-        fragment.appendChild(spark);
+        sparks.appendChild(spark);
       });
-      sparks.appendChild(fragment);
-      element.appendChild(sparks);
+      fragment.appendChild(sparks);
+      element.appendChild(fragment);
     };
 
     const playSacrificeEffect = (element) => {
       element.classList.add('is-sacrificed');
-      spawnSacrificeSparks(element);
+      spawnSacrificeEffect(element);
+    };
+
+    const spawnFaithGain = (slot) => {
+      if (!slot) return;
+      const gain = document.createElement('span');
+      gain.className = 'sacrifice-gain';
+      gain.setAttribute('aria-hidden', 'true');
+      gain.textContent = '+1 fé';
+      gain.addEventListener('animationend', () => gain.remove(), { once: true });
+      setTimeout(() => gain.remove(), 900);
+      slot.appendChild(gain);
     };
 
     // The enemy plans around every legal response available to the player next turn.
@@ -2026,42 +2103,56 @@
         + sumCardValue(enemyInventoryCounts, AI_INVENTORY_VALUES);
     };
 
-    const generateEnemyPlacementPlans = (board, hand, faith) => {
-      const emptyColumns = [0, 1, 2, 3].filter((col) => !board.row1[col]);
-      const remaining = countCardTypes(hand);
-      const plans = [];
-      const additions = [];
-
-      const assignCard = (slotIndex, faithLeft) => {
-        if (slotIndex === emptyColumns.length) {
-          plans.push({
-            additions: additions.map((addition) => ({ ...addition })),
-            remainingHand: { ...remaining },
-            value: -Infinity
-          });
-          return;
-        }
-        assignCard(slotIndex + 1, faithLeft);
-        const col = emptyColumns[slotIndex];
-        animalTypes.forEach((type) => {
-          if (remaining[type.name] <= 0 || type.cost > faithLeft) return;
-          remaining[type.name] -= 1;
-          additions.push({ col, type });
-          assignCard(slotIndex + 1, faithLeft - type.cost);
-          additions.pop();
-          remaining[type.name] += 1;
+    const getEnemyPlacementPlans = (board, hand, faith, searchContext) => {
+      const handCounts = countCardTypes(hand);
+      let emptyMask = 0;
+      for (let col = 0; col < 4; col++) {
+        if (!board.row1[col]) emptyMask |= 1 << col;
+      }
+      const handSignature = animalTypes.map((type) => handCounts[type.name]).join(',');
+      const cacheKey = `${emptyMask}|${handSignature}|${faith}`;
+      let plans = searchContext.placementPlanCache.get(cacheKey);
+      if (!plans) {
+        const elements = [];
+        board.row1.forEach((unit, col) => {
+          if (!unit) elements.push(col);
         });
-      };
-      assignCard(0, faith);
+        const remaining = { ...handCounts };
+        plans = [];
+        const additions = [];
+        const assignCard = (slotIndex, faithLeft) => {
+          if (slotIndex === elements.length) {
+            plans.push({
+              additions: additions.map((addition) => ({ ...addition })),
+              remainingHand: { ...remaining }
+            });
+            return;
+          }
+          assignCard(slotIndex + 1, faithLeft);
+          const col = elements[slotIndex];
+          animalTypes.forEach((type) => {
+            if (remaining[type.name] <= 0 || type.cost > faithLeft) return;
+            remaining[type.name] -= 1;
+            additions.push({ col, type });
+            assignCard(slotIndex + 1, faithLeft - type.cost);
+            additions.pop();
+            remaining[type.name] += 1;
+          });
+        };
+        assignCard(0, faith);
+        searchContext.placementPlanCache.set(cacheKey, plans);
+      }
       return plans;
     };
 
     const chooseBestEnemyPlacement = (board, hand, faith, enemyInventoryCounts, playerModel, searchContext) => {
-      const plans = generateEnemyPlacementPlans(board, hand, faith);
+      const plans = getEnemyPlacementPlans(board, hand, faith, searchContext);
       let bestPlan = null;
       plans.forEach((plan) => {
-        plan.value = evaluateEnemyCandidate(board, plan.additions, plan.remainingHand, enemyInventoryCounts, playerModel, searchContext);
-        if (!bestPlan || plan.value > bestPlan.value) bestPlan = plan;
+        const value = evaluateEnemyCandidate(board, plan.additions, plan.remainingHand, enemyInventoryCounts, playerModel, searchContext);
+        if (!bestPlan || value > bestPlan.value) {
+          bestPlan = { additions: plan.additions, remainingHand: plan.remainingHand, value };
+        }
       });
       return bestPlan;
     };
@@ -2076,6 +2167,7 @@
       });
       const options = [];
       const totalMasks = 1 << units.length;
+      const row3 = board.row3.map(cloneUnit);
       for (let mask = 0; mask < totalMasks; mask++) {
         const row1 = board.row1.map(cloneUnit);
         const row2 = board.row2.map(cloneUnit);
@@ -2096,7 +2188,7 @@
           sacrificedCounts[item.unit.card.name] += 1;
         }
         options.push({
-          board: { row1, row2, row3: board.row3.map(cloneUnit) },
+          board: { row1, row2, row3 },
           sacrificed,
           sacrificedCounts
         });
@@ -2109,6 +2201,7 @@
       const playerModel = compactPlayerModel(buildPlayerTurnModel());
       const searchContext = {
         boardCache: new Map(),
+        placementPlanCache: new Map(),
         trajectoryValues: new Float64Array(playerModel.trajectories.length),
         trajectoryStamps: new Uint32Array(playerModel.trajectories.length),
         searchStamp: 0
@@ -2211,7 +2304,7 @@
     const bindHandCard = (element) => {
       element.addEventListener('click', (event) => {
         event.stopPropagation();
-        if (turnPhase !== 'player') return;
+        if (turnPhase !== 'player' || sacrificeBusy) return;
         const card = cardsById.get(element.dataset.cardId);
         if (!card || faith < card.cost) return;
         if (element.classList.contains('is-selected')) {
@@ -2224,6 +2317,10 @@
           return;
         }
         element.classList.add('is-selected');
+        if (sacrificeMode) {
+          sacrificeMode = false;
+          updateTurnControls();
+        }
       });
     };
 
@@ -2267,27 +2364,32 @@
 
     const updateTurnControls = () => {
       const playerTurn = turnPhase === 'player';
+      const playerIdle = playerTurn && !sacrificeBusy;
+      const daggerActive = playerTurn && sacrificeMode;
       document.body.dataset.turnPhase = turnPhase;
-      turnBell.disabled = !playerTurn;
-      turnBell.classList.toggle('is-disabled', !playerTurn);
-      turnBell.setAttribute('aria-label', playerTurn ? 'Passar turno do jogador' : 'Turno do inimigo em andamento');
+      turnBell.disabled = !playerIdle;
+      turnBell.classList.toggle('is-disabled', !playerIdle);
+      turnBell.setAttribute('aria-label', playerTurn
+        ? (sacrificeBusy ? 'Ação do jogador em andamento' : 'Passar turno do jogador')
+        : 'Turno do inimigo em andamento');
       goldCounter.textContent = String(faith);
       goldCounter.setAttribute('aria-label', `Contador: ${faith}`);
 
       const handCards = hand.querySelectorAll('.hand-card');
-      const deckDisabled = !playerTurn || boughtThisTurn || usedCrossThisTurn || handCards.length >= MAX_HAND_SIZE || inventory.length === 0;
+      const deckDisabled = !playerIdle || boughtThisTurn || usedCrossThisTurn || handCards.length >= MAX_HAND_SIZE || inventory.length === 0;
       deck.classList.toggle('is-disabled', deckDisabled);
       deck.disabled = deckDisabled;
 
-      const crossDisabled = !playerTurn || usedCrossThisTurn || boughtThisTurn;
+      const crossDisabled = !playerIdle || usedCrossThisTurn || boughtThisTurn;
       bottomCross.classList.toggle('is-disabled', crossDisabled);
       bottomCross.disabled = crossDisabled;
 
-      dagger.classList.toggle('is-disabled', !playerTurn);
-      dagger.disabled = !playerTurn;
-      dagger.classList.toggle('is-active', playerTurn && sacrificeMode);
-      dagger.setAttribute('aria-pressed', String(playerTurn && sacrificeMode));
-      dagger.setAttribute('aria-label', playerTurn && sacrificeMode ? 'Desativar modo de sacrifício' : 'Ativar modo de sacrifício');
+      dagger.classList.toggle('is-disabled', !playerIdle);
+      dagger.disabled = !playerIdle;
+      dagger.classList.toggle('is-active', daggerActive);
+      dagger.setAttribute('aria-pressed', String(daggerActive));
+      dagger.setAttribute('aria-label', daggerActive ? 'Desativar modo de sacrifício' : 'Ativar modo de sacrifício');
+      cardGrid.classList.toggle('is-sacrifice-mode', playerIdle && sacrificeMode);
 
       handCards.forEach((element) => {
         if (!playerTurn) {
@@ -2300,7 +2402,7 @@
     };
 
     const drawToHand = () => {
-      if (turnPhase !== 'player') return;
+      if (turnPhase !== 'player' || sacrificeBusy) return;
       if (hand.querySelectorAll('.hand-card').length >= MAX_HAND_SIZE || inventory.length === 0) return;
       shuffle(inventory);
       const card = inventory.pop();
@@ -2362,19 +2464,42 @@
       element.dataset.hp = String(card.hp);
       element.innerHTML = createCardFace(card);
       if (side === 'player') {
+        element.setAttribute('role', 'button');
+        element.tabIndex = 0;
         element.setAttribute('aria-label', `${card.name} em campo; toque para sacrificar e devolver à mochila`);
-        element.addEventListener('click', async (boardEvent) => {
-          boardEvent.stopPropagation();
-          if (turnPhase !== 'player' || !sacrificeMode || element.dataset.leaving === 'true') return;
+        const requestPlayerSacrifice = async () => {
+          if (turnPhase !== 'player' || !sacrificeMode || sacrificeBusy || element.dataset.leaving === 'true') return;
+          sacrificeBusy = true;
+          const session = levelSession;
           element.dataset.leaving = 'true';
+          updateTurnControls();
           playSacrificeEffect(element);
           await wait();
+          if (session !== levelSession) return;
+          if (!element.isConnected) {
+            sacrificeBusy = false;
+            updateTurnControls();
+            return;
+          }
+          const slot = element.parentElement;
           element.remove();
           returnToInventory(card);
           faith += 1;
           sacrificeMode = false;
+          sacrificeBusy = false;
+          spawnFaithGain(slot);
           flashElement(goldCounter, 'is-pulsing', 350);
           updateTurnControls();
+        };
+        element.addEventListener('click', (boardEvent) => {
+          boardEvent.stopPropagation();
+          void requestPlayerSacrifice();
+        });
+        element.addEventListener('keydown', (event) => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          event.stopPropagation();
+          void requestPlayerSacrifice();
         });
       } else {
         element.setAttribute('aria-label', `${card.name} inimigo em campo`);
@@ -2385,9 +2510,9 @@
     slots.forEach((slot) => {
       slot.addEventListener('click', (event) => {
         event.stopPropagation();
-        if (turnPhase !== 'player') return;
+        if (turnPhase !== 'player' || sacrificeBusy) return;
         const selected = hand.querySelector('.hand-card.is-selected');
-        if (!selected || !slot.classList.contains('is-player-row') || slot.firstElementChild) return;
+        if (!selected || !slot.classList.contains('is-player-row') || slot.querySelector('.board-card')) return;
         const card = cardsById.get(selected.dataset.cardId);
         if (!card || faith < card.cost) return;
         faith -= card.cost;
@@ -2402,13 +2527,14 @@
 
     deck.addEventListener('click', (event) => {
       event.stopPropagation();
+      if (turnPhase !== 'player' || sacrificeBusy) return;
       flashElement(deck, 'is-using', 300);
       drawToHand();
     });
 
     bottomCross.addEventListener('click', (event) => {
       event.stopPropagation();
-      if (turnPhase !== 'player' || boughtThisTurn || usedCrossThisTurn) return;
+      if (turnPhase !== 'player' || sacrificeBusy || boughtThisTurn || usedCrossThisTurn) return;
       faith += 1;
       usedCrossThisTurn = true;
       flashElement(bottomCross, 'is-using', 350);
@@ -2418,8 +2544,11 @@
 
     dagger.addEventListener('click', (event) => {
       event.stopPropagation();
-      if (turnPhase !== 'player') return;
+      if (turnPhase !== 'player' || sacrificeBusy) return;
       sacrificeMode = !sacrificeMode;
+      if (sacrificeMode) {
+        hand.querySelectorAll('.hand-card.is-selected').forEach((selected) => selected.classList.remove('is-selected'));
+      }
       flashElement(dagger, 'is-using', 300);
       updateTurnControls();
     });
@@ -2469,7 +2598,9 @@
       enemyFaith = 0;
       enemyBoughtThisTurn = false;
       enemyUsedCrossThisTurn = false;
+      const session = levelSession;
       const decision = planEnemyTurn();
+      const sacrificeEntries = [];
 
       for (const sacrifice of decision.sacrifices) {
         const slot = slots[sacrifice.slotIndex];
@@ -2478,11 +2609,20 @@
           .find((cardEl) => cardEl.dataset.cardId === String(sacrifice.card.id));
         if (!element || element.dataset.leaving === 'true') continue;
         element.dataset.leaving = 'true';
-        playSacrificeEffect(element);
+        sacrificeEntries.push({ element, slot, card: sacrifice.card });
+      }
+
+      if (sacrificeEntries.length) {
+        sacrificeEntries.forEach(({ element }) => playSacrificeEffect(element));
         await wait(ENEMY_ACTION_MS);
-        element.remove();
-        returnEnemyToInventory(sacrifice.card);
-        enemyFaith += 1;
+        if (session !== levelSession) return;
+        sacrificeEntries.forEach(({ element, slot, card }) => {
+          element.remove();
+          enemyInventory.push(card);
+          enemyFaith += 1;
+          spawnFaithGain(slot);
+        });
+        shuffle(enemyInventory);
       }
 
       if (decision.action === 'draw') {
@@ -2547,7 +2687,7 @@
     };
 
     const passPlayerTurn = async () => {
-      if (turnPhase !== 'player') return;
+      if (turnPhase !== 'player' || sacrificeBusy) return;
       turnPhase = 'enemy';
       updateTurnControls();
       await resolvePlayerAttack();
@@ -2614,6 +2754,7 @@
       if (turnPhase === 'ended') return;
       turnPhase = 'ended';
       sacrificeMode = false;
+      sacrificeBusy = false;
       hand.querySelectorAll('.hand-card.is-selected').forEach((selected) => selected.classList.remove('is-selected'));
       if (winner === 'player' && currentPhase !== null) completedPhases.add(currentPhase);
       updateTurnControls();
@@ -2645,6 +2786,8 @@
 
     const goToMap = () => {
       hideResultScreen();
+      levelSession += 1;
+      sacrificeBusy = false;
       clearBoard();
       hand.querySelectorAll('.hand-card.is-selected').forEach((selected) => selected.classList.remove('is-selected'));
       backpackPanel.classList.remove('is-open');
@@ -2658,6 +2801,8 @@
 
     const startLevel = (index) => {
       currentPhase = index;
+      levelSession += 1;
+      sacrificeBusy = false;
       hideResultScreen();
       clearBoard();
       setupPlayerLevel();
