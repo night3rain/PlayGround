@@ -762,27 +762,11 @@
     }
 
     .map-track {
+      --map-step: clamp(76px, 13.5vh, 112px);
       position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: clamp(76px, 13.5vh, 112px);
-    }
-
-    .map-track::before {
-      content: "";
-      position: absolute;
-      z-index: 0;
-      top: 12px;
-      bottom: 12px;
-      left: 50%;
-      width: 4px;
-      transform: translateX(-50%);
-      border-radius: 999px;
-      background: linear-gradient(180deg, #d4ad5e 0%, #8b6532 38%, #59401f 78%, #2b1e0e 100%);
-      box-shadow:
-        0 0 0 2px rgb(10 8 5 / 88%),
-        0 0 12px rgb(202 150 65 / 34%);
     }
 
     .map-dot {
@@ -791,8 +775,54 @@
       width: 24px;
       height: 24px;
       flex: 0 0 24px;
+      margin: 0 0 var(--map-step);
+      padding: 0;
+      appearance: none;
       border: 3px solid #17110a;
       border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #514536 0%, #2a2117 48%, #0f0c08 100%);
+      box-shadow:
+        0 0 0 3px #3c3022,
+        0 0 0 6px #0d0a07,
+        0 4px 8px rgb(0 0 0 / 78%);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .map-dot:last-child {
+      margin-bottom: 0;
+    }
+
+    .map-dot::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: calc(100% + 3px);
+      left: 50%;
+      width: 4px;
+      height: var(--map-step);
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: #020201;
+      box-shadow: 0 0 0 2px rgb(0 0 0 / 80%);
+    }
+
+    .map-dot:last-child::after {
+      display: none;
+    }
+
+    .map-dot.has-gold-line::after {
+      background: linear-gradient(180deg, #f2d17b 0%, #c08a35 55%, #8b5c20 100%);
+      box-shadow:
+        0 0 0 2px rgb(48 29 7 / 88%),
+        0 0 10px rgb(255 202 85 / 58%);
+    }
+
+    .map-dot.is-locked {
+      cursor: not-allowed;
+    }
+
+    .map-dot.is-completed {
       background: radial-gradient(circle at 35% 30%, #ffe4a2 0%, #c19144 42%, #62411d 72%, #2c1d0e 100%);
       box-shadow:
         0 0 0 3px #9d7840,
@@ -801,36 +831,93 @@
         0 0 14px rgb(232 180 76 / 38%);
     }
 
+    .map-dot.is-available {
+      background: radial-gradient(circle at 35% 30%, #fff3c4 0%, #e2b34d 38%, #94601f 70%, #3a250d 100%);
+      animation: map-node-glow 900ms ease-in-out infinite alternate;
+    }
+
+    .map-dot.is-denied {
+      animation: map-denied 240ms ease;
+    }
+
+    @keyframes map-node-glow {
+      from {
+        box-shadow:
+          0 0 0 3px #c9a052,
+          0 0 0 6px #17120c,
+          0 0 10px 2px rgb(255 211 105 / 68%),
+          0 0 20px 4px rgb(255 176 42 / 42%);
+      }
+      to {
+        box-shadow:
+          0 0 0 3px #ffe7a6,
+          0 0 0 6px #17120c,
+          0 0 18px 6px rgb(255 218 111 / 96%),
+          0 0 34px 12px rgb(255 165 26 / 76%);
+      }
+    }
+
+    @keyframes map-denied {
+      0%, 100% { transform: translateX(0); }
+      30% { transform: translateX(-4px); }
+      70% { transform: translateX(4px); }
+    }
+
+    .map-screen.is-hidden {
+      display: none;
+    }
+
+    .map-toggle {
+      position: fixed;
+      top: calc(max(10px, env(safe-area-inset-top)) + 12px);
+      left: calc(max(10px, env(safe-area-inset-left)) + 8px);
+      z-index: 20;
+      padding: 7px 10px;
+      border: 2px solid #4b351c;
+      border-radius: 999px;
+      background: linear-gradient(145deg, #4f3b23, #2a2015 58%, #15110b);
+      color: #e6c45b;
+      font: 700 11px/1 Georgia, "Times New Roman", serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      box-shadow:
+        inset 0 0 0 1px rgb(209 172 102 / 32%),
+        0 3px 8px rgb(0 0 0 / 76%);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
   </style>
 </head>
 <body>
   <section class="map-screen" aria-label="Mapa">
     <div class="map-scroll">
-      <div class="map-track" role="img" aria-label="Mapa vertical com 20 pontos">
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
-        <span class="map-dot"></span>
+      <div class="map-track" role="group" aria-label="Mapa vertical com 20 pontos">
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
       </div>
     </div>
   </section>
 
+  <button class="map-toggle" type="button" aria-label="Abrir mapa">Mapa</button>
   <div class="top-status enemy-score" aria-label="Pontos do inimigo">0</div>
   <div class="top-status biome-name" aria-label="Bioma atual">Planície</div>
   <div class="top-status player-score" aria-label="Pontos do jogador">0</div>
@@ -1088,6 +1175,60 @@
       updateTurnControls();
     });
 
+    const mapScreen = document.querySelector('.map-screen');
+    const mapToggle = document.querySelector('.map-toggle');
+    const mapDots = [...document.querySelectorAll('.map-dot')];
+    const completedPhases = new Set();
+    let currentPhase = null;
+
+    const renderMap = () => {
+      const availableIndex = mapDots.findIndex((_, index) =>
+        !completedPhases.has(index) && (index === 0 || completedPhases.has(index - 1))
+      );
+      mapDots.forEach((dot, index) => {
+        const completed = completedPhases.has(index);
+        const available = index === availableIndex;
+        const hasGoldLine = completed && index < mapDots.length - 1 && completedPhases.has(index + 1);
+        dot.classList.toggle('is-completed', completed);
+        dot.classList.toggle('is-available', available);
+        dot.classList.toggle('is-locked', !completed && !available);
+        dot.classList.toggle('has-gold-line', hasGoldLine);
+        dot.setAttribute('aria-disabled', String(!completed && !available));
+        dot.setAttribute('aria-label', completed ? 'Fase completa' : available ? 'Fase disponível' : 'Fase bloqueada');
+      });
+    };
+
+    const openMap = () => {
+      renderMap();
+      mapScreen.classList.remove('is-hidden');
+      mapScreen.removeAttribute('aria-hidden');
+    };
+
+    mapDots.forEach((dot, index) => {
+      dot.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const unlocked = index === 0 || completedPhases.has(index - 1);
+        if (!unlocked) {
+          dot.classList.remove('is-denied');
+          void dot.offsetWidth;
+          dot.classList.add('is-denied');
+          return;
+        }
+        currentPhase = index;
+        mapScreen.classList.add('is-hidden');
+        mapScreen.setAttribute('aria-hidden', 'true');
+      });
+      dot.addEventListener('animationend', (event) => {
+        if (event.animationName === 'map-denied') dot.classList.remove('is-denied');
+      });
+    });
+
+    mapToggle.addEventListener('click', (event) => {
+      event.stopPropagation();
+      openMap();
+    });
+
+    renderMap();
     updateTurnControls();
 
     document.addEventListener('click', () => {
