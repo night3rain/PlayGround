@@ -23,6 +23,7 @@
 
     body {
       min-height: 100svh;
+      touch-action: manipulation;
       display: grid;
       place-items: center;
       padding: env(safe-area-inset-top) env(safe-area-inset-right)
@@ -175,20 +176,19 @@
       --scale: 1;
       position: absolute;
       left: 50%;
-      bottom: var(--lift);
+      bottom: 0;
       width: clamp(48px, 15vw, 64px);
       aspect-ratio: 5 / 7;
       border: 2px solid #0b0a07;
       border-radius: clamp(5px, 1.4vw, 8px);
       transform-origin: 50% 130%;
-      transform: translateX(-50%) rotate(var(--rotation)) scale(var(--scale));
+      transform: translateX(-50%) translateY(calc(-1 * var(--lift))) rotate(var(--rotation)) scale(var(--scale));
       background: linear-gradient(145deg, #9a7947, #342719 50%, #17130d);
       cursor: pointer;
       pointer-events: auto;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
       transition:
-        bottom 300ms cubic-bezier(.2,.75,.25,1),
         transform 300ms cubic-bezier(.2,.75,.25,1),
         filter 300ms ease,
         box-shadow 300ms ease;
@@ -996,11 +996,11 @@
     @keyframes card-enter {
       from {
         opacity: 0;
-        transform: translateX(-50%) translateY(24px) rotate(var(--rotation)) scale(0.7);
+        transform: translateX(-50%) translateY(calc(24px - var(--lift))) rotate(var(--rotation)) scale(0.7);
       }
       to {
         opacity: 1;
-        transform: translateX(-50%) rotate(var(--rotation)) scale(var(--scale));
+        transform: translateX(-50%) translateY(calc(-1 * var(--lift))) rotate(var(--rotation)) scale(var(--scale));
       }
     }
 
@@ -1634,8 +1634,9 @@
       if (!element) return;
       const timers = flashTimers.get(element) || {};
       if (timers[className]) clearTimeout(timers[className]);
+      const needsRestart = element.classList.contains(className);
       element.classList.remove(className);
-      void element.offsetWidth;
+      if (needsRestart) void element.offsetWidth;
       element.classList.add(className);
       timers[className] = setTimeout(() => element.classList.remove(className), duration);
       flashTimers.set(element, timers);
@@ -1682,13 +1683,15 @@
         { x: '0px', y: '-46px', delay: '240ms' },
         { x: '4px', y: '46px', delay: '320ms' }
       ];
+      const fragment = document.createDocumentFragment();
       particles.forEach(({ x, y, delay }) => {
         const spark = document.createElement('i');
         spark.style.setProperty('--x', x);
         spark.style.setProperty('--y', y);
         spark.style.setProperty('--delay', delay);
-        sparks.appendChild(spark);
+        fragment.appendChild(spark);
       });
+      sparks.appendChild(fragment);
       element.appendChild(sparks);
     };
 
@@ -1865,7 +1868,11 @@
       if (unit2) finalValue += AI_UNIT_VALUES[unit2.card.name] + unit2.hp * 4;
       if (unit1) finalValue += (AI_UNIT_VALUES[unit1.card.name] + unit1.hp * 4) * 0.55;
       if (unit3) finalValue -= AI_UNIT_VALUES[unit3.card.name] + unit3.hp * 4;
-      return { playerGains, enemyGains, finalValue };
+      return {
+        p0: playerGains[0], p1: playerGains[1], p2: playerGains[2], p3: playerGains[3],
+        e0: enemyGains[0], e1: enemyGains[1], e2: enemyGains[2], e3: enemyGains[3],
+        finalValue
+      };
     };
 
     const COLUMN_TRACE_TABLE = new Array(COLUMN_STATE_COUNT ** 3);
@@ -1883,20 +1890,21 @@
     }
 
     const UNIT_STATE_STRIDE = COLUMN_STATE_COUNT * COLUMN_STATE_COUNT;
-    const evaluateBoardAfterPlayerResponse = (pairBases, outcome) => {
-      const row3Ids = outcome.row3Ids;
-      let p0 = 0, p1 = 0, p2 = 0, p3 = 0;
-      let e0 = 0, e1 = 0, e2 = 0, e3 = 0;
-      let finalUnitsValue = 0;
-
-      for (let col = 0; col < 4; col++) {
-        const trace = COLUMN_TRACE_TABLE[pairBases[col] + row3Ids[col]];
-        const pg = trace.playerGains;
-        const eg = trace.enemyGains;
-        p0 += pg[0]; p1 += pg[1]; p2 += pg[2]; p3 += pg[3];
-        e0 += eg[0]; e1 += eg[1]; e2 += eg[2]; e3 += eg[3];
-        finalUnitsValue += trace.finalValue;
-      }
+    const evaluateBoardForTrajectory = (pairBases, trajectory) => {
+      const row3Ids = trajectory.row3Ids;
+      const trace0 = COLUMN_TRACE_TABLE[pairBases[0] + row3Ids[0]];
+      const trace1 = COLUMN_TRACE_TABLE[pairBases[1] + row3Ids[1]];
+      const trace2 = COLUMN_TRACE_TABLE[pairBases[2] + row3Ids[2]];
+      const trace3 = COLUMN_TRACE_TABLE[pairBases[3] + row3Ids[3]];
+      const p0 = trace0.p0 + trace1.p0 + trace2.p0 + trace3.p0;
+      const p1 = trace0.p1 + trace1.p1 + trace2.p1 + trace3.p1;
+      const p2 = trace0.p2 + trace1.p2 + trace2.p2 + trace3.p2;
+      const p3 = trace0.p3 + trace1.p3 + trace2.p3 + trace3.p3;
+      const e0 = trace0.e0 + trace1.e0 + trace2.e0 + trace3.e0;
+      const e1 = trace0.e1 + trace1.e1 + trace2.e1 + trace3.e1;
+      const e2 = trace0.e2 + trace1.e2 + trace2.e2 + trace3.e2;
+      const e3 = trace0.e3 + trace1.e3 + trace2.e3 + trace3.e3;
+      const finalUnitsValue = trace0.finalValue + trace1.finalValue + trace2.finalValue + trace3.finalValue;
 
       let simPlayer = playerScore + p0;
       if (simPlayer >= WIN_SCORE) return -AI_WIN_VALUE;
@@ -1912,14 +1920,12 @@
       value += (e2 - p2) * AI_SCORE_WEIGHT * (AI_ROUND_DECAY ** 2);
       value += (e3 - p3) * AI_SCORE_WEIGHT * (AI_ROUND_DECAY ** 3);
 
-      return value + finalUnitsValue - outcome.handValue * 0.9;
+      return value + finalUnitsValue;
     };
 
     const unitSignature = (unit) => (unit ? `${unit.card.name}:${unit.hp}` : '-');
-    const enemyBoardSignature = (board) =>
-      `${board.row1.map(unitSignature).join('|')}#${board.row2.map(unitSignature).join('|')}`;
 
-    const preparePlayerOutcomes = (outcomes) => {
+    const preparePlayerOutcomes = (outcomes, trajectories, trajectoryIndex) => {
       const compact = new Map();
       outcomes.forEach((outcome) => {
         const row3Ids = outcome.row3.map(unitStateId);
@@ -1930,16 +1936,31 @@
           compact.set(signature, { row3Ids, handValue });
         }
       });
-      return [...compact.values()];
+      const prepared = [];
+      compact.forEach((entry, signature) => {
+        let trajectoryId = trajectoryIndex.get(signature);
+        if (trajectoryId === undefined) {
+          trajectoryId = trajectories.length;
+          trajectoryIndex.set(signature, trajectoryId);
+          trajectories.push({ row3Ids: entry.row3Ids });
+        }
+        prepared.push({ trajectoryId, handValue: entry.handValue });
+      });
+      return prepared;
     };
 
-    const compactPlayerModel = (playerModel) => ({
-      crossOutcomes: preparePlayerOutcomes(playerModel.crossOutcomes),
-      drawGroups: playerModel.drawGroups.map((group) => ({
-        weight: group.weight,
-        outcomes: preparePlayerOutcomes(group.outcomes)
-      }))
-    });
+    const compactPlayerModel = (playerModel) => {
+      const trajectories = [];
+      const trajectoryIndex = new Map();
+      return {
+        trajectories,
+        crossOutcomes: preparePlayerOutcomes(playerModel.crossOutcomes, trajectories, trajectoryIndex),
+        drawGroups: playerModel.drawGroups.map((group) => ({
+          weight: group.weight,
+          outcomes: preparePlayerOutcomes(group.outcomes, trajectories, trajectoryIndex)
+        }))
+      };
+    };
 
     const evaluateEnemyCandidate = (board, additions, enemyHandCounts, enemyInventoryCounts, playerModel, searchContext) => {
       const row1 = board.row1.map(cloneUnit);
@@ -1957,10 +1978,31 @@
           unitStateId(row1[2]) * UNIT_STATE_STRIDE + unitStateId(row2[2]) * COLUMN_STATE_COUNT,
           unitStateId(row1[3]) * UNIT_STATE_STRIDE + unitStateId(row2[3]) * COLUMN_STATE_COUNT
         ];
+        const trajectories = playerModel.trajectories;
+        const trajectoryValues = searchContext.trajectoryValues;
+        const trajectoryStamps = searchContext.trajectoryStamps;
+        const stamp = ++searchContext.searchStamp;
+        const terminalLimit = AI_WIN_VALUE / 2;
+
+        const outcomeValue = (outcome) => {
+          const id = outcome.trajectoryId;
+          let base;
+          if (trajectoryStamps[id] !== stamp) {
+            base = evaluateBoardForTrajectory(pairBases, trajectories[id]);
+            trajectoryValues[id] = base;
+            trajectoryStamps[id] = stamp;
+          } else {
+            base = trajectoryValues[id];
+          }
+          return base >= terminalLimit || base <= -terminalLimit
+            ? base
+            : base - outcome.handValue * 0.9;
+        };
+
         playerBestValue = Infinity;
         const crossOutcomes = playerModel.crossOutcomes;
         for (let i = 0; i < crossOutcomes.length; i++) {
-          const value = evaluateBoardAfterPlayerResponse(pairBases, crossOutcomes[i]);
+          const value = outcomeValue(crossOutcomes[i]);
           if (value < playerBestValue) playerBestValue = value;
         }
 
@@ -1969,7 +2011,7 @@
           for (const group of playerModel.drawGroups) {
             let groupBestForPlayer = Infinity;
             for (let i = 0; i < group.outcomes.length; i++) {
-              const value = evaluateBoardAfterPlayerResponse(pairBases, group.outcomes[i]);
+              const value = outcomeValue(group.outcomes[i]);
               if (value < groupBestForPlayer) groupBestForPlayer = value;
             }
             drawValue += group.weight * groupBestForPlayer;
@@ -2065,7 +2107,12 @@
     const planEnemyTurn = () => {
       const board = readBoardForAI();
       const playerModel = compactPlayerModel(buildPlayerTurnModel());
-      const searchContext = { boardCache: new Map() };
+      const searchContext = {
+        boardCache: new Map(),
+        trajectoryValues: new Float64Array(playerModel.trajectories.length),
+        trajectoryStamps: new Uint32Array(playerModel.trajectories.length),
+        searchStamp: 0
+      };
       const inventoryCounts = countCardTypes(enemyInventory);
       const options = generateEnemySacrificeOptions(board);
       let decision = { action: 'cross', value: -Infinity, plan: null, drawPlans: new Map(), sacrifices: [] };
@@ -2227,7 +2274,8 @@
       goldCounter.textContent = String(faith);
       goldCounter.setAttribute('aria-label', `Contador: ${faith}`);
 
-      const deckDisabled = !playerTurn || boughtThisTurn || usedCrossThisTurn || hand.querySelectorAll('.hand-card').length >= MAX_HAND_SIZE || inventory.length === 0;
+      const handCards = hand.querySelectorAll('.hand-card');
+      const deckDisabled = !playerTurn || boughtThisTurn || usedCrossThisTurn || handCards.length >= MAX_HAND_SIZE || inventory.length === 0;
       deck.classList.toggle('is-disabled', deckDisabled);
       deck.disabled = deckDisabled;
 
@@ -2241,10 +2289,13 @@
       dagger.setAttribute('aria-pressed', String(playerTurn && sacrificeMode));
       dagger.setAttribute('aria-label', playerTurn && sacrificeMode ? 'Desativar modo de sacrifício' : 'Ativar modo de sacrifício');
 
-      hand.querySelectorAll('.hand-card').forEach((element) => {
+      handCards.forEach((element) => {
+        if (!playerTurn) {
+          element.classList.remove('is-selected');
+          return;
+        }
         const card = cardsById.get(element.dataset.cardId);
-        const unavailable = !playerTurn || !card || faith < card.cost;
-        if (unavailable) element.classList.remove('is-selected');
+        if (!card || faith < card.cost) element.classList.remove('is-selected');
       });
     };
 
