@@ -1502,6 +1502,10 @@
       box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 4px 9px rgb(0 0 0 / 56%);
     }
 
+    .result-secondary[hidden] {
+      display: none;
+    }
+
     .result-button:focus-visible {
       outline: 2px solid #ffe7a6;
       outline-offset: 3px;
@@ -2741,10 +2745,11 @@
           ? `Você fez ${WIN_SCORE} pontos e concluiu todas as ${mapDots.length} fases da campanha!`
           : `Você fez ${WIN_SCORE} pontos e concluiu a fase ${currentPhase + 1}.`)
         : `O inimigo chegou a ${WIN_SCORE} pontos primeiro. Reorganize suas cartas e tente novamente.`;
-      resultPrimary.textContent = victory ? 'Voltar ao mapa' : 'Tentar novamente';
-      resultSecondary.textContent = victory ? 'Jogar novamente' : 'Voltar ao mapa';
+      resultPrimary.textContent = victory ? 'Continuar' : 'Tentar novamente';
+      resultSecondary.textContent = victory ? '' : 'Voltar ao mapa';
       resultPrimary.dataset.action = victory ? 'map' : 'retry';
-      resultSecondary.dataset.action = victory ? 'retry' : 'map';
+      resultSecondary.dataset.action = 'map';
+      resultSecondary.hidden = victory;
       resultScreen.classList.add('is-open');
       resultScreen.setAttribute('aria-hidden', 'false');
       resultPrimary.focus({ preventScroll: true });
