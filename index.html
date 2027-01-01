@@ -999,12 +999,34 @@
       }
     }
 
+    .board-card.is-hit {
+      animation: card-hit 360ms ease;
+    }
+
+    @keyframes card-hit {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-3px) rotate(-1deg); }
+      40% { transform: translateX(3px) rotate(1deg); }
+      60% { transform: translateX(-2px) rotate(-0.6deg); }
+      80% { transform: translateX(2px) rotate(0.6deg); }
+    }
+
     .board-card.is-defeated {
       animation: card-defeated 1000ms ease forwards;
     }
 
     @keyframes card-defeated {
-      to {
+      0% {
+        opacity: 1;
+        transform: translateX(0) rotate(0deg) scale(1);
+      }
+      20% {
+        transform: translateX(-3px) rotate(-1deg) scale(0.98);
+      }
+      40% {
+        transform: translateX(3px) rotate(1deg) scale(0.96);
+      }
+      100% {
         opacity: 0;
         transform: scale(0.68) rotate(10deg);
         filter: brightness(1.8) grayscale(1);
@@ -1206,9 +1228,9 @@
 
   <script>
     const animalTypes = [
-      { animal: '🐦', name: 'Pássaro', plural: 'pássaros', cost: 0 },
-      { animal: '🐿️', name: 'Esquilo', plural: 'esquilos', cost: 1 },
-      { animal: '🐇', name: 'Coelho', plural: 'coelhos', cost: 1 }
+      { animal: '🐦', name: 'Pássaro', plural: 'pássaros', cost: 0, hp: 1 },
+      { animal: '🐿️', name: 'Esquilo', plural: 'esquilos', cost: 1, hp: 2 },
+      { animal: '🐇', name: 'Coelho', plural: 'coelhos', cost: 1, hp: 3 }
     ];
     let nextCardId = 1;
     const makeCard = (type) => ({ ...type, id: nextCardId++ });
@@ -1287,12 +1309,18 @@
     const mapSilver = document.querySelector('.map-silver');
     const silverCount = document.querySelector('.silver-count');
     const slots = [...document.querySelectorAll('.card-slot')];
-    const createCardFace = (card) => `
+    const createCardFace = (card, hp = card.hp) => `
       <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
       <span class="bird-icon" aria-hidden="true">${card.animal}</span>
       <span class="faith-cost" aria-label="Custo em fé: ${card.cost}">${card.cost}</span>
       <span class="attack-direction" aria-hidden="true">↑</span>
-      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>`;
+      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">${hp}</span></span>`;
+
+    const updateBoardCardHealth = (element, hp) => {
+      element.dataset.hp = String(hp);
+      const healthValue = element.querySelector('.life-stat .card-stat-value');
+      if (healthValue) healthValue.textContent = String(hp);
+    };
 
     const MIN_ANIMATION_MS = 1000;
     const flashTimers = new WeakMap();
@@ -1489,6 +1517,7 @@
       element.className = `board-card${side === 'enemy' ? ' is-enemy' : ''}`;
       element.dataset.cardId = card.id;
       element.dataset.side = side;
+      element.dataset.hp = String(card.hp);
       element.innerHTML = createCardFace(card);
       if (side === 'player') {
         element.setAttribute('aria-label', `${card.name} em campo; toque para sacrificar e devolver à mochila`);
@@ -1559,23 +1588,33 @@
         const attacker = slots[8 + col].querySelector('.board-card[data-side="player"]');
         if (!attacker) continue;
         const target = slots[4 + col].querySelector('.board-card[data-side="enemy"]');
+        const remainingHp = target ? Number(target.dataset.hp) - 1 : null;
         attacks.push({
           attacker,
           target,
+          remainingHp,
           enemyCard: target ? enemyCardsById.get(String(target.dataset.cardId)) : null
         });
       }
       if (!attacks.length) return;
-      attacks.forEach(({ attacker, target }) => {
+      attacks.forEach(({ attacker, target, remainingHp }) => {
         attackCard(attacker, 'up');
-        if (target) target.classList.add('is-defeated');
+        if (!target) return;
+        if (remainingHp <= 0) {
+          target.classList.add('is-defeated');
+        } else {
+          updateBoardCardHealth(target, remainingHp);
+          flashElement(target, 'is-hit', 360);
+        }
       });
       await wait();
-      attacks.forEach(({ target, enemyCard }) => {
+      attacks.forEach(({ target, enemyCard, remainingHp }) => {
         if (target) {
-          target.remove();
-          if (enemyCard) returnEnemyToInventory(enemyCard);
-          silverCoins += 1;
+          if (remainingHp <= 0) {
+            target.remove();
+            if (enemyCard) returnEnemyToInventory(enemyCard);
+            silverCoins += 1;
+          }
         } else {
           playerScore += 1;
         }
@@ -1631,11 +1670,18 @@
         attackCard(attacker, 'down');
         const defender = slots[8 + col].querySelector('.board-card[data-side="player"]');
         if (defender) {
-          defender.classList.add('is-defeated');
-          await wait();
-          const defenderCard = cardsById.get(String(defender.dataset.cardId));
-          defender.remove();
-          if (defenderCard) returnToInventory(defenderCard);
+          const remainingHp = Number(defender.dataset.hp) - 1;
+          if (remainingHp <= 0) {
+            defender.classList.add('is-defeated');
+            await wait();
+            const defenderCard = cardsById.get(String(defender.dataset.cardId));
+            defender.remove();
+            if (defenderCard) returnToInventory(defenderCard);
+          } else {
+            updateBoardCardHealth(defender, remainingHp);
+            flashElement(defender, 'is-hit', 360);
+            await wait();
+          }
         } else {
           await wait();
           enemyScore += 1;
