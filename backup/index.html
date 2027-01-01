@@ -1746,6 +1746,239 @@
       box-shadow: inset 0 0 0 2px rgb(255 255 255 / 34%);
     }
 
+    .map-dot.is-shop {
+      display: grid;
+      place-items: center;
+    }
+
+    .map-shop-icon {
+      font-size: 12px;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .shop-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      display: grid;
+      place-items: center;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(10px, env(safe-area-inset-left));
+      background: rgb(5 4 3 / 78%);
+      overflow-y: auto;
+    }
+
+    .shop-overlay.is-hidden {
+      display: none;
+    }
+
+    .shop-panel {
+      position: relative;
+      width: min(94vw, 520px);
+      max-height: 94dvh;
+      padding: 22px clamp(12px, 4vw, 20px) 16px;
+      border: 2px solid #5c4529;
+      border-radius: 14px;
+      background:
+        radial-gradient(ellipse at 50% 30%, rgb(181 134 72 / 32%), transparent 58%),
+        linear-gradient(180deg, #2c2117, #15100b);
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 6%),
+        0 18px 44px rgb(0 0 0 / 84%);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .shop-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 3;
+      width: 34px;
+      height: 34px;
+      border: 2px solid #4b351c;
+      border-radius: 50%;
+      background: #5e4428;
+      color: #f1e6c8;
+      font: 25px/28px Arial, sans-serif;
+      cursor: pointer;
+    }
+
+    .shop-title {
+      margin: 0 0 2px;
+      color: #ffdb7f;
+      font: 700 clamp(24px, 7vw, 32px)/1.1 Georgia, "Times New Roman", serif;
+      text-shadow: 0 2px 0 #4e3715;
+    }
+
+    .shop-subtitle {
+      margin: 0 0 6px;
+      color: #c9b38a;
+      font: 600 clamp(12px, 3.4vw, 14px)/1.35 Georgia, "Times New Roman", serif;
+    }
+
+    .shop-silver {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin: 2px 0 6px;
+    }
+
+    .shop-silver .silver-coin {
+      width: 18px;
+      height: 18px;
+      border-width: 1px;
+    }
+
+    .shop-silver .silver-coin::after {
+      inset: 3px;
+    }
+
+    .shop-silver-count {
+      min-width: 1ch;
+      color: #e2e7eb;
+      font: 700 16px/1 Georgia, "Times New Roman", serif;
+      text-shadow: 0 1px 0 #3f474d, 0 2px 4px rgb(0 0 0 / 90%);
+    }
+
+    .shop-stage {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      min-height: 226px;
+      padding: 42px 0 6px;
+    }
+
+    .shop-briarn {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .shop-cards {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+      gap: clamp(8px, 2.5vw, 14px);
+      width: 100%;
+      max-width: 290px;
+    }
+
+    .shop-item {
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      margin: 0;
+    }
+
+    .shop-card-slot {
+      position: relative;
+      width: 100%;
+      max-width: 94px;
+      aspect-ratio: 5 / 7;
+    }
+
+    .shop-card.board-card {
+      cursor: default;
+    }
+
+    .shop-card.board-card .bird-icon {
+      top: 34%;
+      font-size: clamp(26px, 8vw, 38px);
+    }
+
+    .shop-card.board-card .attack-direction {
+      top: 66%;
+      font-size: clamp(15px, 4.5vw, 20px);
+    }
+
+    .shop-card.board-card .card-stat {
+      top: 4px;
+      transform: scale(.9);
+    }
+
+    .shop-card.board-card .attack-stat {
+      left: 2px;
+    }
+
+    .shop-card.board-card .life-stat {
+      right: 2px;
+    }
+
+    .shop-price {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 34px;
+      padding: 5px 10px;
+      border: 2px solid #c59a49;
+      border-radius: 8px;
+      background: #3a2a19;
+      color: #f1e3c2;
+      font: 700 15px/1 Georgia, "Times New Roman", serif;
+      box-shadow: 0 3px 6px rgb(0 0 0 / 55%);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .shop-price:active {
+      transform: scale(.95);
+    }
+
+    .shop-price.is-denied {
+      animation: map-denied 240ms ease;
+    }
+
+    .shop-price.is-bought {
+      animation: shop-bought 280ms ease;
+    }
+
+    @keyframes shop-bought {
+      0%, 100% { transform: scale(1); }
+      45% { transform: scale(1.1); background: #5a401e; }
+    }
+
+    .shop-price-coin {
+      width: 16px;
+      height: 16px;
+      border: 1px solid #454c52;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #d6dde2 28%, #909aa2 58%, #454c52 100%);
+      box-shadow: inset 0 0 0 2px rgb(255 255 255 / 34%);
+    }
+
+    .shop-close:focus-visible,
+    .shop-price:focus-visible {
+      outline: 2px solid #ffe7a6;
+      outline-offset: 3px;
+    }
+
+    .shop-message {
+      min-height: 18px;
+      margin: 10px 0 0;
+      color: #c9b38a;
+      font: 600 clamp(12px, 3.4vw, 13.5px)/1.35 Georgia, "Times New Roman", serif;
+    }
+
+    .shop-message.is-error {
+      color: #ffb4a4;
+    }
+
+    .shop-message.is-success {
+      color: #b9e3a6;
+    }
+
     .exit-panel p {
       margin: 0 0 20px;
       color: #d8c7a2;
@@ -1806,6 +2039,43 @@
     </div>
     <div class="map-scroll">
       <div class="map-track" role="group" aria-label="Mapa da floresta"></div>
+    </div>
+    <div class="shop-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title" aria-hidden="true">
+      <div class="shop-panel">
+        <button class="shop-close" type="button" aria-label="Fechar loja">×</button>
+        <h2 class="shop-title" id="shop-title">Loja do Briarn</h2>
+        <p class="shop-subtitle">Criaturas do bioma atual</p>
+        <div class="shop-silver" aria-label="Moedas de prata: 0" aria-live="polite">
+          <span class="silver-coin" aria-hidden="true"></span>
+          <span class="shop-silver-count">0</span>
+        </div>
+        <div class="shop-stage">
+          <svg class="shop-briarn" viewBox="0 0 420 280" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false">
+            <g fill="#0b0805" opacity=".9">
+              <path d="M188 52 L210 18 L232 52 Z"/>
+              <rect x="173" y="49" width="74" height="9" rx="4"/>
+              <circle cx="210" cy="68" r="14"/>
+              <path d="M210 80 C184 82 168 104 160 138 L144 252 C168 264 252 264 276 252 L260 138 C252 104 236 82 210 80 Z"/>
+              <path d="M182 100 C158 120 146 156 144 190 L154 196 C160 164 172 136 192 118 Z"/>
+              <path d="M238 100 C262 120 274 156 276 190 L266 196 C260 164 248 136 228 118 Z"/>
+              <rect x="292" y="42" width="6" height="230" rx="3"/>
+              <path d="M295 30 L284 52 H306 Z"/>
+            </g>
+            <g fill="none" stroke="#0b0805" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity=".9">
+              <path d="M26 0 V40"/>
+              <path d="M2 68 C2 50 12 42 26 42 C40 42 50 50 50 68"/>
+              <rect x="2" y="68" width="48" height="62" rx="3"/>
+              <path d="M14 68 V130 M26 68 V130 M38 68 V130 M2 100 H50"/>
+              <path d="M394 0 V40"/>
+              <path d="M370 68 C370 50 380 42 394 42 C408 42 418 50 418 68"/>
+              <rect x="370" y="68" width="48" height="62" rx="3"/>
+              <path d="M382 68 V130 M394 68 V130 M406 68 V130 M370 100 H418"/>
+            </g>
+          </svg>
+          <div class="shop-cards"></div>
+        </div>
+        <p class="shop-message" role="status" aria-live="polite"></p>
+      </div>
     </div>
   </section>
 
@@ -1923,6 +2193,7 @@
     let sacrificeBusy = false;
     let levelSession = 0;
     let silverCoins = 0;
+    const purchasedCardTypes = [];
     let playerScore = 0;
     let enemyScore = 0;
     let turnPhase = 'player';
@@ -2696,6 +2967,13 @@
           cardsById.set(String(card.id), card);
         }
       });
+      purchasedCardTypes.forEach((name) => {
+        const type = animalTypes.find((animal) => animal.name === name);
+        if (!type) return;
+        const card = makeCard(type);
+        inventory.push(card);
+        cardsById.set(String(card.id), card);
+      });
 
       // Guarantee one bird, then draw two random cards from the remaining collection.
       const guaranteedBirdIndex = inventory.findIndex((card) => card.name === 'Pássaro');
@@ -3005,13 +3283,26 @@
       spareRows -= 1;
     }
     const branchRows = new Set();
+    const forkBoundaryRows = new Set();
     let rowCursor = 0;
     for (let index = 0; index < mapForkCount; index++) {
       rowCursor += forkGaps[index];
+      const splitRow = rowCursor;
       const mergeRow = rowCursor + forkLengths[index] + 1;
-      for (let row = rowCursor + 1; row < mergeRow; row++) branchRows.add(row);
+      forkBoundaryRows.add(splitRow);
+      forkBoundaryRows.add(mergeRow);
+      for (let row = splitRow + 1; row < mergeRow; row++) branchRows.add(row);
       rowCursor = mergeRow + 1;
     }
+
+    const shopRows = new Set();
+    const shopCandidates = [];
+    for (let row = 1; row < MAP_ROWS - 1; row++) {
+      if (!branchRows.has(row) && !forkBoundaryRows.has(row)) shopCandidates.push(row);
+    }
+    shuffle(shopCandidates);
+    const shopCount = Math.min(2 + Math.floor(Math.random() * 2), shopCandidates.length);
+    for (let index = 0; index < shopCount; index++) shopRows.add(shopCandidates[index]);
 
     const mapRows = [];
     const mapNodes = [];
@@ -3020,10 +3311,13 @@
     for (let row = 0; row < MAP_ROWS; row++) {
       const lanes = branchRows.has(row) ? ['left', 'right'] : [null];
       const nodes = lanes.map((lane) => {
+        const isShop = lane === null && shopRows.has(row);
         const node = {
           id: lane ? `r${row}${lane}` : `r${row}`,
           row,
           lane,
+          isShop,
+          shopStock: isShop ? shuffle([...animalTypes]).slice(0, Math.min(3, animalTypes.length)) : null,
           predecessors: [],
           successors: []
         };
@@ -3145,9 +3439,10 @@
         dot.classList.toggle('is-available', available);
         dot.classList.toggle('is-locked', !completed && !available);
         dot.setAttribute('aria-disabled', String(!completed && !available));
+        const shopLabel = node.isShop ? 'Loja do Briarn, ' : '';
         dot.setAttribute(
           'aria-label',
-          `fase ${node.row + 1}, ${completed ? 'completa' : available ? 'disponível' : 'bloqueada'}`
+          `${shopLabel}fase ${node.row + 1}, ${completed ? 'completa' : available ? 'disponível' : 'bloqueada'}`
         );
       });
       drawMapLines();
@@ -3169,6 +3464,14 @@
           dot.className = 'map-dot';
           dot.dataset.nodeId = node.id;
           if (node.lane) dot.classList.add(`is-${node.lane}`);
+          if (node.isShop) {
+            dot.classList.add('is-shop');
+            const icon = document.createElement('span');
+            icon.className = 'map-shop-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = '🛒';
+            dot.appendChild(icon);
+          }
           dot.addEventListener('click', async (event) => {
             event.stopPropagation();
             if (mapStarting) return;
@@ -3179,7 +3482,15 @@
             mapStarting = true;
             dot.classList.add('is-selecting');
             await wait(250);
-            startLevel(node);
+            if (node.isShop) {
+              completedNodes.add(node.id);
+              dot.classList.remove('is-selecting');
+              renderMap();
+              lastShopTrigger = dot;
+              openShop(node);
+            } else {
+              startLevel(node);
+            }
             mapStarting = false;
           });
           dot.addEventListener('animationend', (event) => {
@@ -3190,6 +3501,117 @@
         mapTrack.appendChild(rowElement);
       });
     };
+
+    const shopOverlay = mapScreen.querySelector('.shop-overlay');
+    const shopCards = shopOverlay.querySelector('.shop-cards');
+    const shopClose = shopOverlay.querySelector('.shop-close');
+    const shopSilver = shopOverlay.querySelector('.shop-silver');
+    const shopSilverCount = shopOverlay.querySelector('.shop-silver-count');
+    const shopMessage = shopOverlay.querySelector('.shop-message');
+    let shopMessageTimer = null;
+    let lastShopTrigger = null;
+
+    const updateShopSilver = () => {
+      shopSilverCount.textContent = String(silverCoins);
+      shopSilver.setAttribute('aria-label', `Moedas de prata: ${silverCoins}`);
+    };
+
+    const showShopMessage = (text, tone = '') => {
+      shopMessage.textContent = text;
+      shopMessage.classList.toggle('is-error', tone === 'error');
+      shopMessage.classList.toggle('is-success', tone === 'success');
+      if (shopMessageTimer) clearTimeout(shopMessageTimer);
+      shopMessageTimer = setTimeout(() => {
+        shopMessage.textContent = '';
+        shopMessage.classList.remove('is-error', 'is-success');
+      }, 3500);
+    };
+
+    const updateSilverDisplays = () => {
+      silverCount.textContent = String(silverCoins);
+      mapSilver.setAttribute('aria-label', `Moedas de prata: ${silverCoins}`);
+      updateShopSilver();
+    };
+
+    const buyShopCard = (type, button) => {
+      if (silverCoins < type.silverCost) {
+        flashElement(button, 'is-denied', 240);
+        showShopMessage(`Prata insuficiente: faltam ${type.silverCost - silverCoins}.`, 'error');
+        return;
+      }
+      silverCoins -= type.silverCost;
+      purchasedCardTypes.push(type.name);
+      updateSilverDisplays();
+      flashElement(silverCount, 'is-flashing', 300);
+      flashElement(button, 'is-bought', 280);
+      showShopMessage(`${type.animal} ${type.name} adicionado à sua mochila!`, 'success');
+    };
+
+    const renderShop = (node) => {
+      updateShopSilver();
+      shopCards.replaceChildren();
+      const stock = node.shopStock
+        || shuffle([...animalTypes]).slice(0, Math.min(3, animalTypes.length));
+      stock.forEach((type) => {
+        const item = document.createElement('article');
+        item.className = 'shop-item';
+        const slot = document.createElement('div');
+        slot.className = 'shop-card-slot';
+        const face = document.createElement('div');
+        face.className = 'board-card shop-card';
+        face.setAttribute('role', 'img');
+        face.setAttribute('aria-label', `${type.name}: ataque 1, vida ${type.hp}`);
+        face.innerHTML = createCardFace(type);
+        slot.appendChild(face);
+        const price = document.createElement('button');
+        price.type = 'button';
+        price.className = 'shop-price';
+        price.setAttribute(
+          'aria-label',
+          `Comprar ${type.name} por ${type.silverCost} moedas de prata`
+        );
+        price.innerHTML = `<span class="shop-price-coin" aria-hidden="true"></span><span aria-hidden="true">${type.silverCost}</span>`;
+        price.addEventListener('click', () => buyShopCard(type, price));
+        item.append(slot, price);
+        shopCards.appendChild(item);
+      });
+    };
+
+    const openShop = (node) => {
+      shopMessage.textContent = '';
+      shopMessage.classList.remove('is-error', 'is-success');
+      if (shopMessageTimer) {
+        clearTimeout(shopMessageTimer);
+        shopMessageTimer = null;
+      }
+      renderShop(node);
+      shopOverlay.classList.remove('is-hidden');
+      shopOverlay.setAttribute('aria-hidden', 'false');
+      shopClose.focus({ preventScroll: true });
+    };
+
+    const closeShop = () => {
+      if (shopOverlay.classList.contains('is-hidden')) return;
+      shopOverlay.classList.add('is-hidden');
+      shopOverlay.setAttribute('aria-hidden', 'true');
+      if (shopMessageTimer) {
+        clearTimeout(shopMessageTimer);
+        shopMessageTimer = null;
+      }
+      shopMessage.textContent = '';
+      shopMessage.classList.remove('is-error', 'is-success');
+      if (lastShopTrigger && document.contains(lastShopTrigger)) {
+        lastShopTrigger.focus({ preventScroll: true });
+      }
+    };
+
+    shopClose.addEventListener('click', closeShop);
+    shopOverlay.addEventListener('click', (event) => {
+      if (event.target === shopOverlay) closeShop();
+    });
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !shopOverlay.classList.contains('is-hidden')) closeShop();
+    });
 
     const clearBoard = () => {
       slots.forEach((slot) => slot.replaceChildren());
