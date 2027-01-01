@@ -584,6 +584,17 @@
       border-radius: 42% 38% 46% 40%;
     }
 
+    .is-disabled {
+      opacity: 0.28;
+      filter: grayscale(1) brightness(0.65);
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .is-active {
+      filter: drop-shadow(0 0 8px rgb(227 190 90 / 95%)) brightness(1.18);
+    }
+
     .deck::after {
       inset: 25%;
       border-radius: 50%;
@@ -606,7 +617,11 @@
         0 5px 8px rgb(0 0 0 / 90%),
         0 0 8px rgb(206 157 62 / 35%);
       transform: rotate(8deg);
-      pointer-events: none;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      transition: opacity 160ms ease, filter 160ms ease;
     }
 
     .gold-counter {
@@ -635,7 +650,11 @@
       z-index: 11;
       transform: rotate(-8deg);
       transform-origin: 12% 50%;
-      pointer-events: none;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      transition: opacity 160ms ease, filter 160ms ease;
       filter:
         drop-shadow(0 0 1px rgb(255 255 255 / 62%))
         drop-shadow(0 8px 5px rgb(0 0 0 / 86%));
@@ -710,15 +729,15 @@
   </section>
   <button class="deck" type="button" aria-label="Comprar carta do inventário"></button>
   <button class="turn-bell" type="button" aria-label="Passar turno">🔔</button>
-  <span class="bottom-cross" aria-label="Cruz">✝</span>
+  <button class="bottom-cross" type="button" aria-label="Ganhar 1 de fé">✝</button>
   <span class="gold-counter" aria-label="Contador: 0">0</span>
-  <div class="dagger" aria-label="Adaga"></div>
+  <button class="dagger" type="button" aria-label="Sacrificar criatura para ganhar fé"></button>
 
   <script>
     const animalTypes = [
-      { animal: '🐦', name: 'Pássaro', plural: 'pássaros' },
-      { animal: '🐿️', name: 'Esquilo', plural: 'esquilos' },
-      { animal: '🐇', name: 'Coelho', plural: 'coelhos' }
+      { animal: '🐦', name: 'Pássaro', plural: 'pássaros', cost: 0 },
+      { animal: '🐿️', name: 'Esquilo', plural: 'esquilos', cost: 1 },
+      { animal: '🐇', name: 'Coelho', plural: 'coelhos', cost: 1 }
     ];
     let nextCardId = 1;
     const makeCard = (type) => ({ ...type, id: nextCardId++ });
@@ -737,14 +756,22 @@
     };
 
     const MAX_HAND_SIZE = 5;
+    let faith = 0;
+    let boughtThisTurn = false;
+    let usedCrossThisTurn = false;
+    let sacrificeMode = false;
     const hand = document.querySelector('.hand');
     const backpack = document.querySelector('.backpack');
     const backpackPanel = document.querySelector('.backpack-panel');
     const backpackList = backpackPanel.querySelector('.backpack-list');
+    const deck = document.querySelector('.deck');
+    const bottomCross = document.querySelector('.bottom-cross');
+    const goldCounter = document.querySelector('.gold-counter');
+    const dagger = document.querySelector('.dagger');
     const createCardFace = (card) => `
       <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
       <span class="bird-icon" aria-hidden="true">${card.animal}</span>
-      <span class="faith-cost" aria-label="Custo em fé: 0">0</span>
+      <span class="faith-cost" aria-label="Custo em fé: ${card.cost}">${card.cost}</span>
       <span class="attack-direction" aria-hidden="true">↑</span>
       <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>`;
 
@@ -775,6 +802,8 @@
     const bindHandCard = (element) => {
       element.addEventListener('click', (event) => {
         event.stopPropagation();
+        const card = cardsById.get(element.dataset.cardId);
+        if (!card || faith < card.cost) return;
         if (element.classList.contains('is-selected')) {
           element.classList.remove('is-selected');
           return;
@@ -812,12 +841,37 @@
       renderInventory();
     };
 
+    const updateTurnControls = () => {
+      goldCounter.textContent = String(faith);
+      goldCounter.setAttribute('aria-label', `Contador: ${faith}`);
+
+      const deckDisabled = boughtThisTurn || usedCrossThisTurn || hand.querySelectorAll('.hand-card').length >= MAX_HAND_SIZE || inventory.length === 0;
+      deck.classList.toggle('is-disabled', deckDisabled);
+      deck.disabled = deckDisabled;
+
+      bottomCross.classList.toggle('is-disabled', usedCrossThisTurn || boughtThisTurn);
+      bottomCross.disabled = usedCrossThisTurn || boughtThisTurn;
+
+      dagger.classList.toggle('is-active', sacrificeMode);
+
+      hand.querySelectorAll('.hand-card').forEach((element) => {
+        const card = cardsById.get(element.dataset.cardId);
+        const unavailable = !card || faith < card.cost;
+        element.classList.toggle('is-disabled', unavailable);
+        if (unavailable) element.classList.remove('is-selected');
+      });
+    };
+
     const drawToHand = () => {
       if (hand.querySelectorAll('.hand-card').length >= MAX_HAND_SIZE || inventory.length === 0) return;
       shuffle(inventory);
       const card = inventory.pop();
-      addToHand(card);
-      renderInventory();
+      if (addToHand(card)) {
+        boughtThisTurn = true;
+        sacrificeMode = false;
+        renderInventory();
+        updateTurnControls();
+      }
     };
 
     // Guarantee one bird, then draw two random cards from the remaining collection.
@@ -848,6 +902,8 @@
         const selected = hand.querySelector('.hand-card.is-selected');
         if (!selected || !slot.classList.contains('is-player-row') || slot.firstElementChild) return;
         const card = cardsById.get(selected.dataset.cardId);
+        if (!card || faith < card.cost) return;
+        faith -= card.cost;
         selected.remove();
         syncHandLayout();
         const deployed = document.createElement('div');
@@ -857,23 +913,49 @@
         deployed.innerHTML = createCardFace(card);
         deployed.addEventListener('click', (boardEvent) => {
           boardEvent.stopPropagation();
+          if (!sacrificeMode) return;
           deployed.remove();
           returnToInventory(card);
+          faith += 1;
+          sacrificeMode = false;
+          updateTurnControls();
         });
         slot.appendChild(deployed);
+        updateTurnControls();
       });
     });
 
-    document.querySelector('.deck').addEventListener('click', (event) => {
+    deck.addEventListener('click', (event) => {
       event.stopPropagation();
       drawToHand();
     });
 
+    bottomCross.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (boughtThisTurn || usedCrossThisTurn) return;
+      faith += 1;
+      usedCrossThisTurn = true;
+      updateTurnControls();
+    });
+
+    dagger.addEventListener('click', (event) => {
+      event.stopPropagation();
+      sacrificeMode = !sacrificeMode;
+      updateTurnControls();
+    });
+
     document.querySelector('.turn-bell').addEventListener('click', (event) => {
       event.stopPropagation();
+      faith = 0;
+      boughtThisTurn = false;
+      usedCrossThisTurn = false;
+      sacrificeMode = false;
       shuffle(inventory);
       renderInventory();
+      updateTurnControls();
     });
+
+    updateTurnControls();
 
     document.addEventListener('click', () => {
       hand.querySelectorAll('.hand-card.is-selected').forEach((selected) => selected.classList.remove('is-selected'));
