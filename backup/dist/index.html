@@ -1,0 +1,2670 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Grid de Cartas</title>
+  <style>
+    :root {
+      --slot-gap: clamp(6px, 1.8vw, 12px);
+      --enemy-action-ms: 700ms;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      min-height: 100%;
+      margin: 0;
+    }
+
+    body {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: env(safe-area-inset-top) env(safe-area-inset-right)
+        env(safe-area-inset-bottom) env(safe-area-inset-left);
+      background-color: #1b160e;
+      background-image:
+        repeating-linear-gradient(184deg, transparent 0 42px, rgb(8 7 5 / 82%) 43px 48px, rgb(102 78 45 / 36%) 49px 52px, transparent 53px 84px),
+        radial-gradient(ellipse at 12% 18%, transparent 0 4%, rgb(10 8 5 / 90%) 5% 8%, transparent 9%),
+        radial-gradient(ellipse at 73% 66%, transparent 0 6%, rgb(12 8 4 / 92%) 7% 12%, transparent 13%),
+        radial-gradient(ellipse at 48% 39%, transparent 0 13%, rgb(61 70 42 / 42%) 14% 16%, transparent 18%),
+        repeating-linear-gradient(8deg, transparent 0 17px, rgb(198 154 94 / 7%) 18px 20px, rgb(12 10 7 / 48%) 21px 24px, transparent 25px 38px),
+        repeating-linear-gradient(91deg, transparent 0 56px, rgb(5 5 3 / 27%) 57px 60px, transparent 61px 93px),
+        linear-gradient(96deg, #17120c 0 4%, #42301f 12%, #1d1810 23%, #59422b 37%, #282016 49%, #60472e 64%, #1a140e 78%, #493820 92%, #120f09 100%),
+        radial-gradient(ellipse at 50% 43%, transparent 8%, rgb(4 4 2 / 58%) 72%, rgb(3 3 2 / 96%) 100%);
+      background-size:
+        100% 86px,
+        240px 140px,
+        310px 190px,
+        420px 260px,
+        100% 41px,
+        110px 100%,
+        100% 100%,
+        100% 100%;
+      background-repeat:
+        repeat,
+        repeat,
+        repeat,
+        no-repeat,
+        repeat,
+        repeat,
+        no-repeat,
+        no-repeat;
+      background-blend-mode:
+        multiply, multiply, multiply, screen, multiply, multiply, normal, multiply;
+      box-shadow:
+        inset 0 0 120px rgb(0 0 0 / 74%),
+        inset 0 0 260px rgb(0 0 0 / 96%),
+        inset 0 25px 70px rgb(24 18 10 / 72%);
+    }
+
+    .top-status {
+      position: fixed;
+      top: 60px;
+      left: 50%;
+      z-index: 12;
+      color: #c7a34b;
+      font-family: Georgia, "Times New Roman", serif;
+      line-height: 1;
+      text-align: center;
+      text-shadow:
+        0 2px 0 #4e3715,
+        0 4px 7px rgb(0 0 0 / 88%);
+      pointer-events: none;
+    }
+
+    .biome-name {
+      transform: translateX(-50%) translateY(-40px);
+      font-size: clamp(23.4px, 6.76vw, 31.2px);
+      font-weight: 700;
+      -webkit-text-stroke: 0.35px rgb(255 255 255 / 45%);
+    }
+
+    .enemy-score {
+      transform: translateX(calc(-50% - 140px));
+      color: #a85a54;
+      -webkit-text-stroke: 0.35px rgb(255 255 255 / 25%);
+      font-size: clamp(22px, 6vw, 30px);
+      font-weight: 700;
+    }
+
+    .player-score {
+      transform: translateX(calc(-50% + 140px));
+      color: #5d86a8;
+      -webkit-text-stroke: 0.35px rgb(255 255 255 / 25%);
+      font-size: clamp(22px, 6vw, 30px);
+      font-weight: 700;
+    }
+
+    .card-grid {
+      width: min(73.002vw, 285.66px);
+      transform: translateY(-30px);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: var(--slot-gap);
+    }
+
+    .card-slot {
+      width: 100%;
+      aspect-ratio: 5 / 7;
+      border: 2px solid #0b0a07;
+      border-radius: clamp(5px, 1.4vw, 8px);
+      background:
+        radial-gradient(circle at 50% 38%, rgb(134 116 68 / 18%), transparent 24%),
+        repeating-linear-gradient(168deg, transparent 0 6px, rgb(0 0 0 / 22%) 7px 8px, transparent 9px 15px),
+        linear-gradient(145deg, #263229 0 22%, #121812 48%, #31372b 78%, #0a0d09 100%);
+      box-shadow:
+        inset 0 0 0 3px #1a1a12,
+        inset 0 0 0 5px rgb(137 107 61 / 48%),
+        inset 0 0 13px rgb(0 0 0 / 88%),
+        0 5px 10px rgb(0 0 0 / 78%),
+        0 1px 0 rgb(176 139 82 / 32%);
+      position: relative;
+      overflow: visible;
+    }
+
+    .card-slot.is-player-row {
+      outline: 1px solid rgb(93 134 168 / 68%);
+      outline-offset: 1px;
+    }
+
+    .card-slot::before,
+    .card-slot::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .card-slot::before {
+      inset: 10%;
+      border: 1px solid rgb(137 107 61 / 46%);
+      border-radius: 42% 38% 46% 40%;
+      box-shadow: inset 0 0 10px rgb(0 0 0 / 70%);
+    }
+
+    .card-slot::after {
+      inset: 25%;
+      border: 1px solid rgb(137 107 61 / 30%);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgb(0 0 0 / 70%);
+    }
+
+    .hand {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 20px);
+      width: min(78vw, 330px);
+      height: clamp(90px, 26vw, 118px);
+      transform: translateX(-50%);
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    .hand:has(.hand-card.is-selected) {
+      z-index: 12;
+    }
+
+    .hand-card {
+      --rotation: 0deg;
+      --lift: 0px;
+      --scale: 1;
+      position: absolute;
+      left: 50%;
+      bottom: var(--lift);
+      width: clamp(48px, 15vw, 64px);
+      aspect-ratio: 5 / 7;
+      border: 2px solid #0b0a07;
+      border-radius: clamp(5px, 1.4vw, 8px);
+      transform-origin: 50% 130%;
+      transform: translateX(-50%) rotate(var(--rotation)) scale(var(--scale));
+      background: linear-gradient(145deg, #9a7947, #342719 50%, #17130d);
+      cursor: pointer;
+      pointer-events: auto;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        bottom 300ms cubic-bezier(.2,.75,.25,1),
+        transform 300ms cubic-bezier(.2,.75,.25,1),
+        filter 300ms ease,
+        box-shadow 300ms ease;
+      box-shadow:
+        inset 0 0 0 2px #17120c,
+        inset 0 0 0 4px rgb(137 107 61 / 72%),
+        0 7px 14px rgb(0 0 0 / 82%),
+        0 1px 0 rgb(176 139 82 / 32%);
+      overflow: hidden;
+      isolation: isolate;
+    }
+
+    .hand-card::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      inset: 4px;
+      border: 1px solid rgb(69 49 25 / 88%);
+      border-radius: 3px;
+      background:
+        repeating-linear-gradient(165deg, transparent 0 7px, rgb(93 69 39 / 9%) 8px 9px, transparent 10px 15px),
+        radial-gradient(ellipse at 50% 47%, #eee1b9 0, #d4c192 66%, #b39a69 100%);
+      box-shadow: inset 0 0 7px rgb(54 37 18 / 48%);
+      pointer-events: none;
+    }
+
+    .card-stat {
+      position: absolute;
+      z-index: 1;
+      top: 6px;
+      display: flex;
+      width: 17px;
+      min-height: 23px;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border: 1px solid #49361f;
+      border-radius: 6px;
+      background: #f1e6c8;
+      color: #15120d;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 65%), inset 0 0 0 1px rgb(255 255 255 / 55%);
+      text-shadow: none;
+    }
+
+    .attack-stat { left: 5px; }
+    .life-stat { right: 5px; }
+
+    .card-stat-symbol {
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 0.95;
+    }
+
+    .card-stat-value {
+      margin-top: 1px;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 9px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .bird-icon {
+      position: absolute;
+      z-index: 1;
+      top: 29px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: clamp(20px, 6vw, 25px);
+      line-height: 1;
+      filter: drop-shadow(0 1px 1px rgb(0 0 0 / 48%));
+    }
+
+    .attack-direction {
+      position: absolute;
+      z-index: 1;
+      top: 54px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #21190f;
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+      font-weight: 900;
+      line-height: 1;
+      text-shadow: 0 1px 0 rgb(255 255 255 / 50%);
+    }
+
+    .hand-card:nth-child(1) { --rotation: -12deg; --lift: 7px; left: 35%; z-index: 5; }
+    .hand-card:nth-child(2) { --rotation: 0deg; --lift: 17px; left: 50%; z-index: 4; }
+    .hand-card:nth-child(3) { --rotation: 12deg; --lift: 7px; left: 65%; z-index: 3; }
+    .hand-card:nth-child(n + 4) { --rotation: 0deg; --lift: 17px; left: 50%; z-index: 2; }
+    .hand[data-count="4"] .hand-card:nth-child(1) { --rotation: -12deg; left: 29%; }
+    .hand[data-count="4"] .hand-card:nth-child(2) { --rotation: -4deg; left: 43%; }
+    .hand[data-count="4"] .hand-card:nth-child(3) { --rotation: 4deg; left: 57%; }
+    .hand[data-count="4"] .hand-card:nth-child(4) { --rotation: 12deg; left: 71%; }
+    .hand[data-count="5"] .hand-card:nth-child(1) { --rotation: -18deg; --lift: 6px; left: 20%; }
+    .hand[data-count="5"] .hand-card:nth-child(2) { --rotation: -9deg; --lift: 13px; left: 35%; }
+    .hand[data-count="5"] .hand-card:nth-child(3) { --rotation: 0deg; --lift: 17px; left: 50%; }
+    .hand[data-count="5"] .hand-card:nth-child(4) { --rotation: 9deg; --lift: 13px; left: 65%; }
+    .hand[data-count="5"] .hand-card:nth-child(5) { --rotation: 18deg; --lift: 6px; left: 80%; }
+
+    .board-card {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 2px solid #0b0a07;
+      border-radius: clamp(5px, 1.4vw, 8px);
+      background: linear-gradient(145deg, #9a7947, #342719 50%, #17130d);
+      box-shadow: inset 0 0 0 2px #17120c, inset 0 0 0 4px rgb(137 107 61 / 72%), 0 3px 7px rgb(0 0 0 / 75%);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .board-card::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgb(69 49 25 / 88%);
+      border-radius: 3px;
+      background: radial-gradient(ellipse at 50% 47%, #eee1b9 0, #d4c192 66%, #b39a69 100%);
+      pointer-events: none;
+    }
+
+    .board-card .bird-icon { top: 34%; font-size: clamp(17px, 5vw, 23px); }
+    .board-card .attack-direction { top: 66%; }
+    .board-card .card-stat { top: 5px; transform: scale(.82); }
+    .board-card .attack-stat { left: 1px; }
+    .board-card .life-stat { right: 1px; }
+
+    .hand-card.is-selected {
+      --lift: 82px;
+      --scale: 1.20;
+      --rotation: 0deg;
+      z-index: 80;
+      filter: brightness(1.08);
+      box-shadow:
+        inset 0 0 0 2px #17120c,
+        inset 0 0 0 4px rgb(137 107 61 / 72%),
+        0 18px 28px rgb(0 0 0 / 92%),
+        0 0 0 3px rgb(255 208 74 / 92%),
+        0 0 18px rgb(255 183 39 / 78%),
+        0 0 34px rgb(255 190 45 / 38%);
+    }
+
+    .faith-cost {
+      display: none;
+    }
+
+    .hand-card.is-selected .faith-cost {
+      position: absolute;
+      z-index: 20;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      border-radius: 4px;
+      background:
+        radial-gradient(circle, rgb(255 233 132 / 72%) 0 12%, rgb(226 174 52 / 52%) 38%, rgb(181 121 20 / 30%) 65%, rgb(94 58 13 / 12%) 100%),
+        rgba(196, 144, 36, .18);
+      color: #fff5b0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(52px, 16vw, 88px);
+      font-weight: 900;
+      line-height: 1;
+      text-align: center;
+      -webkit-text-stroke: 2px #8b5d12;
+      text-shadow:
+        0 3px 0 #6f460d,
+        0 0 8px #fff4a8,
+        0 0 18px #ffd32e,
+        0 0 30px rgb(255 183 28 / 90%);
+      box-shadow:
+        inset 0 0 8px rgb(255 248 187 / 68%),
+        inset 0 0 18px rgb(134 78 8 / 42%),
+        0 0 18px rgb(255 205 54 / 70%);
+      animation: faith-pulse 900ms ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    @keyframes faith-pulse {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.18); }
+    }
+
+    .backpack {
+      position: fixed;
+      left: 50%;
+      bottom: max(4px, env(safe-area-inset-bottom));
+      width: clamp(20px, 6vw, 28px);
+      height: clamp(24px, 7vw, 32px);
+      transform: translateX(-50%);
+      z-index: 11;
+      border: 2px solid #4b351c;
+      border-radius: 7px 7px 5px 5px;
+      background:
+        linear-gradient(90deg, rgb(0 0 0 / 20%) 0 16%, transparent 17% 83%, rgb(0 0 0 / 20%) 84%),
+        linear-gradient(145deg, #9a7947 0 18%, #705136 52%, #3b2a1b 100%);
+      box-shadow:
+        inset 0 0 0 2px rgb(209 172 102 / 38%),
+        0 3px 7px rgb(0 0 0 / 78%),
+        0 1px 0 rgb(176 139 82 / 28%);
+      cursor: pointer;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .backpack::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: -6px;
+      width: 42%;
+      height: 8px;
+      transform: translateX(-50%);
+      border: 2px solid #4b351c;
+      border-bottom: 0;
+      border-radius: 7px 7px 0 0;
+      background: #705136;
+    }
+
+    .backpack::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 9px;
+      width: 48%;
+      height: 45%;
+      transform: translateX(-50%);
+      border: 1px solid #3e2b1b;
+      border-radius: 3px;
+      background: rgb(44 32 21 / 38%);
+      box-shadow: inset 0 1px 2px rgb(224 184 112 / 20%);
+    }
+
+    .backpack-panel {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: min(92vw, 420px);
+      height: min(70dvh, 500px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      transform: translate(-50%, calc(-50% + 18px));
+      opacity: 0;
+      visibility: hidden;
+      z-index: 40;
+      border: 3px solid #0b0906;
+      border-radius: 12px;
+      background:
+        repeating-linear-gradient(168deg, transparent 0 9px, rgb(93 69 39 / 9%) 10px 11px, transparent 12px 18px),
+        linear-gradient(145deg, #6f5737, #342719 48%, #17130d);
+      box-shadow:
+        inset 0 0 0 3px rgb(137 107 61 / 72%),
+        0 18px 38px rgb(0 0 0 / 92%);
+      padding:
+        calc(env(safe-area-inset-top) + 28px)
+        max(16px, env(safe-area-inset-right))
+        calc(env(safe-area-inset-bottom) + 28px)
+        max(16px, env(safe-area-inset-left));
+      transition: 220ms ease;
+    }
+
+    .backpack-panel.is-open {
+      transform: translate(-50%, -50%);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .backpack-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 34px;
+      height: 34px;
+      border: 2px solid #4b351c;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #9a7947, #342719 65%, #17130d);
+      color: #f1e6c8;
+      font-family: Arial, sans-serif;
+      font-size: 25px;
+      line-height: 28px;
+      text-align: center;
+      box-shadow: 0 3px 8px rgb(0 0 0 / 72%), inset 0 0 0 1px rgb(209 172 102 / 38%);
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .backpack-title {
+      margin: 0 0 12px;
+      color: #c7a34b;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 17px;
+      text-align: center;
+      text-shadow: 0 2px 0 #4e3715, 0 3px 6px rgb(0 0 0 / 88%);
+    }
+
+    .backpack-list {
+      width: min(100%, 420px);
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+
+    .animal-stack {
+      display: grid;
+      justify-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .animal-cards {
+      position: relative;
+      width: 58px;
+      height: 82px;
+    }
+
+    .animal-cards .mini-card {
+      position: absolute;
+      width: 58px;
+      aspect-ratio: 5 / 7;
+      border: 2px solid #0b0a07;
+      border-radius: 7px;
+      background:
+        radial-gradient(ellipse at 50% 47%, #eee1b9 0, #d4c192 66%, #b39a69 100%),
+        #d4c192;
+      box-shadow: inset 0 0 0 2px rgb(137 107 61 / 72%), 0 5px 8px rgb(0 0 0 / 72%);
+      display: grid;
+      place-items: center;
+      color: #21190f;
+      font-size: 28px;
+    }
+
+    .animal-cards .mini-card:nth-child(2) {
+      transform: translate(4px, 4px);
+    }
+
+    .animal-count {
+      color: #f1e6c8;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-shadow: 0 2px 3px #000;
+    }
+
+    .turn-bell {
+      position: fixed;
+      right: max(12px, env(safe-area-inset-right));
+      top: 50%;
+      width: 36px;
+      height: 42px;
+      transform: translateY(-50%);
+      z-index: 18;
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #e6c45b;
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+      font-size: 30px;
+      line-height: 1;
+      filter: drop-shadow(0 3px 4px rgb(0 0 0 / 90%));
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .deck {
+      position: fixed;
+      left: max(12px, env(safe-area-inset-left));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      width: clamp(52px, 16vw, 68px);
+      aspect-ratio: 5 / 7;
+      border: 2px solid #080705;
+      border-radius: clamp(5px, 1.4vw, 9px);
+      transform: rotate(-4deg);
+      z-index: 9;
+      background:
+        repeating-linear-gradient(45deg, transparent 0 7px, rgb(0 0 0 / 38%) 8px 9px),
+        radial-gradient(circle at 50% 44%, rgb(134 116 68 / 15%) 0 13%, transparent 14%),
+        linear-gradient(145deg, #263229 0 22%, #121812 48%, #31372b 78%, #0a0d09 100%);
+      box-shadow:
+        -4px 3px 0 #11130f,
+        -7px 6px 0 #090a07,
+        inset 0 0 0 3px #1a1a12,
+        inset 0 0 0 5px rgb(137 107 61 / 48%),
+        inset 0 0 14px rgb(0 0 0 / 88%),
+        0 8px 16px rgb(0 0 0 / 86%);
+    }
+
+    .deck::before,
+    .deck::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgb(137 107 61 / 46%);
+      inset: 12%;
+      border-radius: 42% 38% 46% 40%;
+    }
+
+    .is-disabled {
+      opacity: 0.28;
+      filter: grayscale(1) brightness(0.65);
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    .is-active {
+      filter: drop-shadow(0 0 8px rgb(227 190 90 / 95%)) brightness(1.18);
+    }
+
+    .deck::after {
+      inset: 25%;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgb(0 0 0 / 70%);
+    }
+
+    .bottom-cross {
+      position: fixed;
+      right: calc(max(12px, env(safe-area-inset-right)) + 20px);
+      bottom: calc(max(8px, env(safe-area-inset-bottom)) + 20px);
+      z-index: 9;
+      color: #c7a34b;
+      -webkit-text-stroke: 1px rgb(255 255 255 / 58%);
+      paint-order: stroke fill;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(71.76px, 20.28vw, 112.32px);
+      line-height: 1;
+      text-shadow:
+        0 2px 0 #4e3715,
+        0 5px 8px rgb(0 0 0 / 90%),
+        0 0 8px rgb(206 157 62 / 35%);
+      transform: rotate(8deg);
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      transition: opacity 180ms ease, filter 180ms ease;
+    }
+
+    .gold-counter {
+      position: fixed;
+      right: calc(max(12px, env(safe-area-inset-right)) + 20px);
+      bottom: calc(clamp(78px, 18vh, 148px) + 30px);
+      width: clamp(56px, 17vw, 80px);
+      z-index: 10;
+      color: #c7a34b;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(24px, 7vw, 36px);
+      font-weight: 700;
+      line-height: 1;
+      text-align: center;
+      -webkit-text-stroke: 0.4px rgb(255 255 255 / 45%);
+      text-shadow: 0 2px 0 #4e3715, 0 4px 7px rgb(0 0 0 / 88%);
+      pointer-events: none;
+    }
+
+    .dagger {
+      position: fixed;
+      left: calc(max(12px, env(safe-area-inset-left)) + clamp(46px, 14vw, 66px) - 50px);
+      bottom: calc(clamp(78px, 18vh, 148px) + 30px);
+      width: clamp(100.8px, 27.2vw, 144px);
+      height: clamp(12.8px, 3.2vw, 19.2px);
+      z-index: 11;
+      transform: rotate(-8deg);
+      transform-origin: 12% 50%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      transition: opacity 180ms ease, filter 180ms ease;
+      filter:
+        drop-shadow(0 0 1px rgb(255 255 255 / 62%))
+        drop-shadow(0 8px 5px rgb(0 0 0 / 86%));
+    }
+
+    .dagger.is-active {
+      filter:
+        drop-shadow(0 0 5px rgb(255 215 105 / 95%))
+        drop-shadow(0 0 12px rgb(255 180 54 / 85%))
+        drop-shadow(0 8px 5px rgb(0 0 0 / 86%));
+    }
+
+    .dagger-status {
+      position: absolute;
+      left: 8%;
+      bottom: calc(100% + 14px);
+      padding: 5px 9px;
+      border: 1px solid #e3be5a;
+      border-radius: 999px;
+      background: rgb(28 22 12 / 94%);
+      color: #ffe39a;
+      font: 700 11px/1.2 system-ui, sans-serif;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transform: rotate(8deg) translateY(4px);
+      transition: opacity 200ms ease, transform 200ms ease, visibility 200ms ease;
+      pointer-events: none;
+      box-shadow: 0 0 10px rgb(255 190 68 / 50%);
+    }
+
+    .dagger.is-active .dagger-status {
+      opacity: 1;
+      visibility: visible;
+      transform: rotate(8deg) translateY(0);
+    }
+
+    .dagger::before {
+      content: "";
+      position: absolute;
+      left: 28%;
+      top: 18%;
+      width: 72%;
+      height: 64%;
+      clip-path: polygon(0 18%, 72% 18%, 100% 50%, 72% 82%, 0 82%);
+      background:
+        linear-gradient(170deg, rgb(220 224 214 / 95%) 0 12%, transparent 13%),
+        linear-gradient(90deg, #3b3d38 0 8%, #9c9d91 26%, #e1dfd1 48%, #777969 68%, #252822 100%);
+      border-radius: 70% 100% 100% 70%;
+      box-shadow:
+        inset 0 2px 2px rgb(255 255 255 / 30%),
+        inset 0 -2px 2px rgb(18 20 17 / 78%),
+        0 0 0 1px #090a08;
+    }
+
+    .dagger::after {
+      content: "";
+      position: absolute;
+      left: 8%;
+      top: -8%;
+      width: 24%;
+      height: 116%;
+      border-radius: 50% 20% 20% 50%;
+      background:
+        linear-gradient(90deg, #17130d 0 15%, #76572e 30%, #c09a58 48%, #3b2a15 72%, #0d0c09 100%);
+      box-shadow:
+        -7px 50% 0 -4px #1a160f,
+        8px 50% 0 -5px #1a160f,
+        0 0 0 1px #080706,
+        0 4px 5px rgb(0 0 0 / 88%);
+      clip-path: polygon(0 28%, 72% 28%, 72% 0, 100% 0, 100% 100%, 72% 100%, 72% 72%, 0 72%, 12% 50%);
+    }
+
+    .map-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      background-color: #17120c;
+      background-image:
+        radial-gradient(ellipse at 50% 8%, rgb(168 126 63 / 16%), transparent 38%),
+        radial-gradient(ellipse at 50% 90%, rgb(9 7 4 / 82%), transparent 46%),
+        repeating-linear-gradient(92deg, transparent 0 74px, rgb(5 5 3 / 20%) 75px 78px, transparent 79px 118px),
+        linear-gradient(90deg, #100d09 0%, #2c2115 22%, #1b150e 50%, #2c2115 78%, #100d09 100%);
+      box-shadow:
+        inset 0 0 90px rgb(0 0 0 / 78%),
+        inset 0 0 220px rgb(0 0 0 / 88%);
+    }
+
+    .map-scroll {
+      min-height: 100%;
+      display: flex;
+      justify-content: center;
+      padding: 12vh 0 18vh;
+    }
+
+    .map-track {
+      --map-step: clamp(76px, 13.5vh, 112px);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .map-dot {
+      position: relative;
+      z-index: 1;
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      margin: 0 0 var(--map-step);
+      padding: 0;
+      appearance: none;
+      border: 3px solid #17110a;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #514536 0%, #2a2117 48%, #0f0c08 100%);
+      box-shadow:
+        0 0 0 3px #3c3022,
+        0 0 0 6px #0d0a07,
+        0 4px 8px rgb(0 0 0 / 78%);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .map-dot:last-child {
+      margin-bottom: 0;
+    }
+
+    .map-dot::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: calc(100% + 3px);
+      left: 50%;
+      width: 4px;
+      height: var(--map-step);
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: #020201;
+      box-shadow: 0 0 0 2px rgb(0 0 0 / 80%);
+    }
+
+    .map-dot:last-child::after {
+      display: none;
+    }
+
+    .map-dot.has-gold-line::after {
+      background: linear-gradient(180deg, #f2d17b 0%, #c08a35 55%, #8b5c20 100%);
+      box-shadow:
+        0 0 0 2px rgb(48 29 7 / 88%),
+        0 0 10px rgb(255 202 85 / 58%);
+    }
+
+    .map-dot.is-locked {
+      cursor: not-allowed;
+    }
+
+    .map-dot.is-completed {
+      background: radial-gradient(circle at 35% 30%, #ffe4a2 0%, #c19144 42%, #62411d 72%, #2c1d0e 100%);
+      box-shadow:
+        0 0 0 3px #9d7840,
+        0 0 0 6px #17120c,
+        0 4px 8px rgb(0 0 0 / 78%),
+        0 0 14px rgb(232 180 76 / 38%);
+    }
+
+    .map-dot.is-available {
+      background: radial-gradient(circle at 35% 30%, #fff3c4 0%, #e2b34d 38%, #94601f 70%, #3a250d 100%);
+      animation: map-node-glow 900ms ease-in-out infinite alternate;
+    }
+
+    .map-dot.is-denied {
+      animation: map-denied 240ms ease;
+    }
+
+    @keyframes map-node-glow {
+      from {
+        box-shadow:
+          0 0 0 3px #c9a052,
+          0 0 0 6px #17120c,
+          0 0 10px 2px rgb(255 211 105 / 68%),
+          0 0 20px 4px rgb(255 176 42 / 42%);
+      }
+      to {
+        box-shadow:
+          0 0 0 3px #ffe7a6,
+          0 0 0 6px #17120c,
+          0 0 18px 6px rgb(255 218 111 / 96%),
+          0 0 34px 12px rgb(255 165 26 / 76%);
+      }
+    }
+
+    @keyframes map-denied {
+      0%, 100% { transform: translateX(0); }
+      30% { transform: translateX(-4px); }
+      70% { transform: translateX(4px); }
+    }
+
+    .map-screen.is-hidden {
+      display: none;
+    }
+
+    .map-silver {
+      position: fixed;
+      top: calc(max(10px, env(safe-area-inset-top)) + 14px);
+      right: calc(max(10px, env(safe-area-inset-right)) + 14px);
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .silver-coin {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border: 2px solid #454c52;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #d6dde2 28%, #909aa2 58%, #454c52 100%);
+      box-shadow:
+        inset 0 0 0 2px rgb(255 255 255 / 34%),
+        0 3px 6px rgb(0 0 0 / 78%);
+    }
+
+    .silver-coin::after {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border: 1px solid rgb(48 55 61 / 68%);
+      border-radius: 50%;
+    }
+
+    .silver-count {
+      min-width: 1ch;
+      color: #e2e7eb;
+      font: 700 20px/1 Georgia, "Times New Roman", serif;
+      text-shadow: 0 2px 0 #3f474d, 0 4px 7px rgb(0 0 0 / 90%);
+    }
+
+    .board-card.is-enemy {
+      border-color: #260a08;
+      background: linear-gradient(145deg, #7d342c, #3b1511 50%, #160807);
+      box-shadow:
+        inset 0 0 0 2px #1c0907,
+        inset 0 0 0 4px rgb(161 90 68 / 72%),
+        0 3px 7px rgb(0 0 0 / 75%);
+    }
+
+    .board-card.is-enemy::before {
+      border-color: rgb(83 29 22 / 88%);
+      background: radial-gradient(ellipse at 50% 47%, #f3d8c8 0, #cc9d88 66%, #8d5848 100%);
+      box-shadow: inset 0 0 7px rgb(71 24 17 / 48%);
+    }
+
+    body[data-turn-phase="enemy"] .turn-bell {
+      opacity: 0.38;
+      filter:
+        drop-shadow(0 0 7px rgb(218 72 58 / 90%))
+        drop-shadow(0 3px 4px rgb(0 0 0 / 90%));
+    }
+
+    .board-card.is-acting {
+      animation: board-card-act 1000ms ease;
+    }
+
+    .board-card.is-enemy.is-acting {
+      animation-duration: var(--enemy-action-ms);
+    }
+
+    @keyframes board-card-act {
+      from {
+        transform: scale(0.82);
+        filter: brightness(1.4);
+      }
+      to {
+        transform: scale(1);
+        filter: brightness(1);
+      }
+    }
+
+    .board-card.is-attacking-up,
+    .board-card.is-attacking-down {
+      z-index: 30;
+    }
+
+    .board-card.is-attacking-up {
+      animation: card-attack-up 1000ms cubic-bezier(.25,.75,.25,1);
+    }
+
+    .board-card.is-attacking-down {
+      animation: card-attack-down var(--enemy-action-ms) cubic-bezier(.25,.75,.25,1);
+    }
+
+    @keyframes card-attack-up {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+      }
+      42% {
+        transform: translateY(-58%) scale(1.08);
+        filter: brightness(1.35);
+      }
+      58% {
+        transform: translateY(-58%) scale(1.08);
+        filter: brightness(1.35);
+      }
+    }
+
+    @keyframes card-attack-down {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+      }
+      42% {
+        transform: translateY(58%) scale(1.08);
+        filter: brightness(1.35);
+      }
+      58% {
+        transform: translateY(58%) scale(1.08);
+        filter: brightness(1.35);
+      }
+    }
+
+    .hand-card.is-entering {
+      animation: card-enter 350ms cubic-bezier(.2,.75,.25,1);
+    }
+
+    @keyframes card-enter {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(24px) rotate(var(--rotation)) scale(0.7);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) rotate(var(--rotation)) scale(var(--scale));
+      }
+    }
+
+    .board-card.is-hit {
+      animation: card-hit 360ms ease;
+    }
+
+    @keyframes card-hit {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      20% { transform: translateX(-3px) rotate(-1deg); }
+      40% { transform: translateX(3px) rotate(1deg); }
+      60% { transform: translateX(-2px) rotate(-0.6deg); }
+      80% { transform: translateX(2px) rotate(0.6deg); }
+    }
+
+    .board-card.is-defeated {
+      animation: card-defeated 1000ms ease forwards;
+    }
+
+    .board-card.is-defeated.is-enemy-strike {
+      animation-duration: var(--enemy-action-ms);
+    }
+
+    @keyframes card-defeated {
+      0% {
+        opacity: 1;
+        transform: translateX(0) rotate(0deg) scale(1);
+      }
+      20% {
+        transform: translateX(-3px) rotate(-1deg) scale(0.98);
+      }
+      40% {
+        transform: translateX(3px) rotate(1deg) scale(0.96);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(0.68) rotate(10deg);
+        filter: brightness(1.8) grayscale(1);
+      }
+    }
+
+    .board-card.is-sacrificed {
+      z-index: 40;
+      overflow: visible;
+      pointer-events: none;
+      animation: card-sacrificed 1000ms cubic-bezier(.22,.7,.28,1) forwards;
+    }
+
+    .board-card.is-sacrificed::before {
+      animation: card-sacrificed-face 1000ms ease forwards;
+    }
+
+    .board-card.is-sacrificed.is-enemy {
+      animation-duration: var(--enemy-action-ms);
+    }
+
+    .board-card.is-sacrificed.is-enemy::before,
+    .board-card.is-sacrificed.is-enemy::after {
+      animation-duration: var(--enemy-action-ms);
+    }
+
+    .board-card.is-sacrificed.is-enemy .sacrifice-sparks i {
+      animation-duration: 380ms;
+    }
+
+    .board-card.is-sacrificed::after {
+      content: "";
+      position: absolute;
+      z-index: 7;
+      top: 50%;
+      left: -35%;
+      width: 170%;
+      height: 13%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent 0%, #fff8db 18%, #ffe38a 40%, #ffc64a 50%, #fff8db 62%, transparent 100%);
+      box-shadow:
+        0 0 10px #fff4c4,
+        0 0 22px rgb(255 201 80 / 95%),
+        0 0 38px rgb(255 157 28 / 70%);
+      opacity: 0;
+      transform: translateY(-50%) rotate(-36deg) scaleX(0);
+      transform-origin: center;
+      pointer-events: none;
+      animation: sacrifice-slash 1000ms ease-out forwards;
+    }
+
+    .sacrifice-sparks {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .sacrifice-sparks i {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      background: radial-gradient(circle, #fffbe6 0 20%, #ffd667 46%, #ff9f1c 100%);
+      clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+      filter: drop-shadow(0 0 5px #ffd15a) drop-shadow(0 0 10px rgb(255 166 35 / 80%));
+      opacity: 0;
+      animation: sacrifice-spark 560ms ease-out forwards;
+      animation-delay: var(--delay, 260ms);
+    }
+
+    @keyframes card-sacrificed {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+        filter: brightness(1);
+      }
+      12% {
+        opacity: 1;
+        transform: translate(0, -5px) rotate(-2deg) scale(1.05);
+        filter: brightness(1.25) drop-shadow(0 0 8px rgb(255 208 96 / 55%));
+      }
+      22% {
+        transform: translate(-3px, -6px) rotate(-2.6deg) scale(1.05);
+      }
+      30% {
+        transform: translate(3px, -7px) rotate(2.6deg) scale(1.06);
+        filter: brightness(1.45) drop-shadow(0 0 12px rgb(255 208 96 / 75%));
+      }
+      38% {
+        transform: translate(-2px, -8px) rotate(-1.6deg) scale(1.07);
+      }
+      46% {
+        transform: translate(0, -10px) rotate(0deg) scale(1.1);
+        filter: brightness(1.9) sepia(.25) drop-shadow(0 0 18px rgb(255 216 105 / 95%));
+      }
+      62% {
+        opacity: 1;
+        transform: translate(0, -7px) rotate(5deg) scale(.96);
+        filter: brightness(2.1) sepia(.5) drop-shadow(0 0 20px rgb(255 209 90 / 100%));
+      }
+      82% {
+        opacity: .75;
+        transform: translate(0, 22px) rotate(-8deg) scale(.6);
+        filter: brightness(2.1) sepia(.85) blur(.3px) drop-shadow(0 0 16px rgb(255 193 64 / 80%));
+      }
+      100% {
+        opacity: 0;
+        transform: translate(0, 54px) rotate(-18deg) scale(.22);
+        filter: brightness(2.3) sepia(1) drop-shadow(0 0 10px rgb(255 193 64 / 40%));
+      }
+    }
+
+    @keyframes card-sacrificed-face {
+      0% {
+        filter: brightness(1) sepia(0);
+      }
+      42% {
+        filter: brightness(1.35) sepia(.25);
+      }
+      60% {
+        filter: brightness(2) sepia(.85);
+      }
+      100% {
+        opacity: .3;
+        filter: brightness(2.2) sepia(1);
+      }
+    }
+
+    @keyframes sacrifice-slash {
+      0%, 28% {
+        opacity: 0;
+        transform: translate(-18%, -50%) rotate(-36deg) scaleX(.1);
+      }
+      38% {
+        opacity: 1;
+        transform: translate(0, -50%) rotate(-36deg) scaleX(1.15);
+      }
+      50% {
+        opacity: 1;
+        transform: translate(0, -50%) rotate(-36deg) scaleX(1.15);
+      }
+      64% {
+        opacity: 0;
+        transform: translate(18%, -50%) rotate(-36deg) scaleX(.55);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(24%, -50%) rotate(-36deg) scaleX(0);
+      }
+    }
+
+    @keyframes sacrifice-spark {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translate(0, 0) scale(.4) rotate(0deg);
+      }
+      18% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(0) rotate(160deg);
+      }
+    }
+
+    .deck.is-using {
+      animation: deck-use 300ms ease;
+    }
+
+    @keyframes deck-use {
+      0%, 100% {
+        transform: rotate(-4deg) scale(1);
+        filter: brightness(1);
+      }
+      50% {
+        transform: rotate(-4deg) scale(1.14);
+        filter: brightness(1.4) drop-shadow(0 0 12px rgb(255 205 90 / 78%));
+      }
+    }
+
+    .bottom-cross.is-using {
+      animation: cross-use 350ms ease;
+    }
+
+    @keyframes cross-use {
+      0%, 100% {
+        transform: rotate(8deg) scale(1);
+        filter: brightness(1);
+      }
+      50% {
+        transform: rotate(8deg) scale(1.2);
+        filter: brightness(1.5) drop-shadow(0 0 18px rgb(255 218 105 / 95%));
+      }
+    }
+
+    .dagger.is-using {
+      animation: dagger-use 300ms ease;
+    }
+
+    @keyframes dagger-use {
+      0%, 100% {
+        transform: rotate(-8deg) scale(1) translateY(0);
+      }
+      50% {
+        transform: rotate(-8deg) scale(1.16) translateY(-5px);
+      }
+    }
+
+    .gold-counter.is-pulsing {
+      animation: gold-pop 350ms ease;
+    }
+
+    @keyframes gold-pop {
+      0%, 100% {
+        transform: scale(1);
+        filter: brightness(1);
+      }
+      50% {
+        transform: scale(1.35);
+        filter: brightness(1.6) drop-shadow(0 0 14px rgb(255 214 95 / 95%));
+      }
+    }
+
+    .turn-bell.is-ringing {
+      animation: bell-ring 450ms ease;
+    }
+
+    @keyframes bell-ring {
+      0%, 100% {
+        transform: translateY(-50%) rotate(0deg) scale(1);
+      }
+      20% {
+        transform: translateY(-50%) rotate(20deg) scale(1.12);
+      }
+      40% {
+        transform: translateY(-50%) rotate(-18deg) scale(1.12);
+      }
+      60% {
+        transform: translateY(-50%) rotate(14deg) scale(1.08);
+      }
+      80% {
+        transform: translateY(-50%) rotate(-10deg) scale(1.04);
+      }
+    }
+
+    .map-dot.is-selecting {
+      animation: map-dot-select 250ms ease;
+    }
+
+    @keyframes map-dot-select {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.45);
+        box-shadow:
+          0 0 0 4px #ffe7a6,
+          0 0 0 8px #17120c,
+          0 0 24px 10px rgb(255 218 111 / 96%),
+          0 0 44px 18px rgb(255 165 26 / 78%);
+      }
+    }
+
+    .enemy-score.is-flashing,
+    .player-score.is-flashing,
+    .silver-count.is-flashing {
+      animation: score-flash 300ms ease;
+    }
+
+    @keyframes score-flash {
+      0%, 100% {
+        filter: brightness(1);
+      }
+      50% {
+        filter: brightness(1.85) drop-shadow(0 0 10px currentColor);
+      }
+    }
+
+    .result-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      display: grid;
+      place-items: center;
+      padding:
+        max(20px, env(safe-area-inset-top))
+        max(18px, env(safe-area-inset-right))
+        max(20px, env(safe-area-inset-bottom))
+        max(18px, env(safe-area-inset-left));
+      background:
+        radial-gradient(circle at 50% 42%, rgb(64 46 24 / 42%), transparent 46%),
+        rgb(5 4 3 / 86%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 280ms ease, visibility 280ms ease;
+    }
+
+    .result-screen.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .result-panel {
+      width: min(86vw, 340px);
+      padding: clamp(22px, 6vw, 30px) clamp(18px, 5vw, 24px) clamp(18px, 5vw, 24px);
+      border: 3px solid #c59a49;
+      border-radius: 14px;
+      background:
+        repeating-linear-gradient(165deg, transparent 0 9px, rgb(255 255 255 / 2%) 10px 11px, transparent 12px 18px),
+        linear-gradient(160deg, #4a3520, #21180f 46%, #0d0b08);
+      box-shadow:
+        inset 0 0 0 2px #17120c,
+        inset 0 0 0 5px rgb(177 138 77 / 42%),
+        0 22px 48px rgb(0 0 0 / 88%),
+        0 0 34px rgb(198 150 62 / 22%);
+      color: #e9d9b4;
+      text-align: center;
+    }
+
+    .result-screen.is-open .result-panel {
+      animation: result-panel-in 420ms cubic-bezier(.2,.8,.25,1.08);
+    }
+
+    @keyframes result-panel-in {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .result-kicker {
+      margin: 0 0 8px;
+      color: #b99a62;
+      font: 700 12px/1.2 Georgia, "Times New Roman", serif;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+    }
+
+    .result-title {
+      margin: 0;
+      font: 700 clamp(32px, 10vw, 44px)/1 Georgia, "Times New Roman", serif;
+      letter-spacing: 0.02em;
+      text-shadow:
+        0 2px 0 #4e3715,
+        0 5px 10px rgb(0 0 0 / 88%);
+    }
+
+    .result-screen.is-victory .result-title {
+      color: #ffdb7f;
+      filter: drop-shadow(0 0 12px rgb(255 196 76 / 42%));
+    }
+
+    .result-screen.is-defeat .result-title {
+      color: #d9857c;
+    }
+
+    .result-detail {
+      margin: 14px auto 22px;
+      max-width: 27ch;
+      color: #d8c7a2;
+      font: 600 clamp(14px, 4vw, 16px)/1.45 Georgia, "Times New Roman", serif;
+    }
+
+    .result-actions {
+      display: grid;
+      gap: 10px;
+    }
+
+    .result-button {
+      min-height: 46px;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font: 700 clamp(15px, 4.2vw, 17px)/1.2 Georgia, "Times New Roman", serif;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition: transform 180ms ease, filter 180ms ease;
+    }
+
+    .result-button:active {
+      transform: scale(0.97);
+    }
+
+    .result-primary {
+      border: 2px solid #ffe09a;
+      background: linear-gradient(180deg, #d8ad57, #9b6c25 55%, #603f12);
+      color: #25170a;
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 42%),
+        0 5px 12px rgb(0 0 0 / 68%),
+        0 0 16px rgb(244 178 58 / 26%);
+      text-shadow: 0 1px 0 rgb(255 236 184 / 38%);
+    }
+
+    .result-secondary {
+      border: 2px solid #5c4529;
+      background: linear-gradient(180deg, #33261a, #17110c);
+      color: #d9c59d;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 4px 9px rgb(0 0 0 / 56%);
+    }
+
+    .result-button:focus-visible {
+      outline: 2px solid #ffe7a6;
+      outline-offset: 3px;
+    }
+
+  </style>
+</head>
+<body>
+  <section class="map-screen" aria-label="Mapa">
+    <div class="map-silver" aria-label="Moedas de prata: 0" aria-live="polite">
+      <span class="silver-coin" aria-hidden="true"></span>
+      <span class="silver-count">0</span>
+    </div>
+    <div class="map-scroll">
+      <div class="map-track" role="group" aria-label="Mapa vertical com 20 pontos">
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+        <button class="map-dot" type="button"></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="top-status enemy-score" aria-label="Pontos do inimigo">0</div>
+  <div class="top-status biome-name" aria-label="Bioma atual">Planície</div>
+  <div class="top-status player-score" aria-label="Pontos do jogador">0</div>
+
+  <main class="card-grid" aria-label="Grade de cartas 3 por 4">
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot"></div>
+    <div class="card-slot is-player-row"></div>
+    <div class="card-slot is-player-row"></div>
+    <div class="card-slot is-player-row"></div>
+    <div class="card-slot is-player-row"></div>
+  </main>
+
+  <aside class="hand" aria-label="Mão do jogador, máximo de 5 cartas">
+  </aside>
+
+  <div class="backpack" aria-label="Mochila" role="button" tabindex="0"></div>
+  <section class="backpack-panel" aria-label="Animais do jogador" aria-hidden="true">
+    <button class="backpack-close" type="button" aria-label="Fechar mochila">×</button>
+    <h2 class="backpack-title">Mochila</h2>
+    <div class="backpack-list"></div>
+  </section>
+  <button class="deck" type="button" aria-label="Comprar carta do inventário"></button>
+  <button class="turn-bell" type="button" aria-label="Passar turno">🔔</button>
+  <button class="bottom-cross" type="button" aria-label="Ganhar 1 de fé">✝</button>
+  <span class="gold-counter" aria-label="Contador: 0">0</span>
+  <button class="dagger" type="button" aria-label="Ativar modo de sacrifício" aria-pressed="false"><span class="dagger-status" aria-hidden="true">Sacrifício ativo</span></button>
+
+  <section class="result-screen" role="dialog" aria-modal="true" aria-labelledby="result-title" aria-describedby="result-detail" aria-hidden="true">
+    <div class="result-panel">
+      <p class="result-kicker">Fim da fase</p>
+      <h2 class="result-title" id="result-title">Vitória</h2>
+      <p class="result-detail" id="result-detail"></p>
+      <div class="result-actions">
+        <button class="result-button result-primary" type="button"></button>
+        <button class="result-button result-secondary" type="button"></button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const animalTypes = [
+      { animal: '🐦', name: 'Pássaro', plural: 'pássaros', cost: 0, hp: 1 },
+      { animal: '🐿️', name: 'Esquilo', plural: 'esquilos', cost: 1, hp: 2 },
+      { animal: '🐇', name: 'Coelho', plural: 'coelhos', cost: 1, hp: 3 }
+    ];
+    let nextCardId = 1;
+    const makeCard = (type) => ({ ...type, id: nextCardId++ });
+    const inventory = [
+      makeCard(animalTypes[0]), makeCard(animalTypes[0]),
+      makeCard(animalTypes[1]), makeCard(animalTypes[1]),
+      makeCard(animalTypes[2]), makeCard(animalTypes[2])
+    ];
+    const cardsById = new Map(inventory.map((card) => [String(card.id), card]));
+    const shuffle = (cards) => {
+      for (let i = cards.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j], cards[i]];
+      }
+      return cards;
+    };
+
+    let nextEnemyCardId = 1;
+    const makeEnemyCard = (type) => ({ ...type, id: `enemy-${nextEnemyCardId++}` });
+    const enemyInventory = [];
+    const enemyCardsById = new Map();
+    const enemyHand = [];
+    let enemyFaith = 0;
+    let enemyBoughtThisTurn = false;
+    let enemyUsedCrossThisTurn = false;
+    const MAX_HAND_SIZE = 5;
+
+    const getEnemyDeckTypes = (levelIndex) => {
+      if (levelIndex < 3) {
+        const byName = (name) => animalTypes.find((type) => type.name === name);
+        return [
+          byName('Pássaro'), byName('Pássaro'),
+          byName('Coelho'), byName('Coelho'),
+          byName('Esquilo'), byName('Esquilo')
+        ];
+      }
+      return animalTypes.flatMap((type) => [type, type]);
+    };
+
+    const setupEnemyLevel = (levelIndex = 0) => {
+      enemyInventory.length = 0;
+      enemyHand.length = 0;
+      enemyCardsById.clear();
+      enemyFaith = 0;
+      enemyBoughtThisTurn = false;
+      enemyUsedCrossThisTurn = false;
+      getEnemyDeckTypes(levelIndex).forEach((type) => {
+        const card = makeEnemyCard(type);
+        enemyInventory.push(card);
+        enemyCardsById.set(String(card.id), card);
+      });
+      const guaranteedEnemyIndex = enemyInventory.findIndex((card) => card.cost === 0);
+      if (guaranteedEnemyIndex !== -1) enemyHand.push(enemyInventory.splice(guaranteedEnemyIndex, 1)[0]);
+      shuffle(enemyInventory);
+      for (let i = 0; i < 2 && enemyInventory.length; i++) enemyHand.push(enemyInventory.pop());
+    };
+    let faith = 0;
+    let boughtThisTurn = false;
+    let usedCrossThisTurn = false;
+    let sacrificeMode = false;
+    let silverCoins = 0;
+    let playerScore = 0;
+    let enemyScore = 0;
+    let turnPhase = 'player';
+    const hand = document.querySelector('.hand');
+    const backpack = document.querySelector('.backpack');
+    const backpackPanel = document.querySelector('.backpack-panel');
+    const backpackList = backpackPanel.querySelector('.backpack-list');
+    const deck = document.querySelector('.deck');
+    const turnBell = document.querySelector('.turn-bell');
+    const bottomCross = document.querySelector('.bottom-cross');
+    const goldCounter = document.querySelector('.gold-counter');
+    const dagger = document.querySelector('.dagger');
+    const enemyScoreEl = document.querySelector('.enemy-score');
+    const playerScoreEl = document.querySelector('.player-score');
+    const mapSilver = document.querySelector('.map-silver');
+    const silverCount = document.querySelector('.silver-count');
+    const slots = [...document.querySelectorAll('.card-slot')];
+    const createCardFace = (card, hp = card.hp) => `
+      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
+      <span class="bird-icon" aria-hidden="true">${card.animal}</span>
+      <span class="faith-cost" aria-label="Custo em fé: ${card.cost}">${card.cost}</span>
+      <span class="attack-direction" aria-hidden="true">↑</span>
+      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">${hp}</span></span>`;
+
+    const updateBoardCardHealth = (element, hp) => {
+      element.dataset.hp = String(hp);
+      const healthValue = element.querySelector('.life-stat .card-stat-value');
+      if (healthValue) healthValue.textContent = String(hp);
+    };
+
+    const MIN_ANIMATION_MS = 1000;
+    const ENEMY_ACTION_MS = 700;
+    const WIN_SCORE = 15;
+    const flashTimers = new WeakMap();
+
+    function flashElement(element, className, duration = MIN_ANIMATION_MS) {
+      if (!element) return;
+      const timers = flashTimers.get(element) || {};
+      if (timers[className]) clearTimeout(timers[className]);
+      element.classList.remove(className);
+      void element.offsetWidth;
+      element.classList.add(className);
+      timers[className] = setTimeout(() => element.classList.remove(className), duration);
+      flashTimers.set(element, timers);
+    }
+
+    const updateCombatDisplay = () => {
+      const previousEnemyScore = enemyScoreEl.textContent;
+      const previousPlayerScore = playerScoreEl.textContent;
+      const previousSilver = silverCount.textContent;
+      enemyScoreEl.textContent = String(enemyScore);
+      enemyScoreEl.setAttribute('aria-label', `Pontos do inimigo: ${enemyScore} de ${WIN_SCORE}`);
+      playerScoreEl.textContent = String(playerScore);
+      playerScoreEl.setAttribute('aria-label', `Pontos do jogador: ${playerScore} de ${WIN_SCORE}`);
+      silverCount.textContent = String(silverCoins);
+      mapSilver.setAttribute('aria-label', `Moedas de prata: ${silverCoins}`);
+      if (previousEnemyScore !== String(enemyScore)) flashElement(enemyScoreEl, 'is-flashing', 300);
+      if (previousPlayerScore !== String(playerScore)) flashElement(playerScoreEl, 'is-flashing', 300);
+      if (previousSilver !== String(silverCoins)) flashElement(silverCount, 'is-flashing', 300);
+    };
+
+    const wait = (ms = MIN_ANIMATION_MS) =>
+      new Promise((resolve) => setTimeout(resolve, Math.max(0, ms)));
+
+    const pulseCard = (element, duration = MIN_ANIMATION_MS) => {
+      flashElement(element, 'is-acting', duration);
+    };
+
+    const attackCard = (element, direction, duration = MIN_ANIMATION_MS) => {
+      element.classList.remove('is-acting');
+      flashElement(element, direction === 'up' ? 'is-attacking-up' : 'is-attacking-down', duration);
+    };
+
+    const spawnSacrificeSparks = (element) => {
+      const sparks = document.createElement('span');
+      sparks.className = 'sacrifice-sparks';
+      sparks.setAttribute('aria-hidden', 'true');
+      const particles = [
+        { x: '-34px', y: '-30px', delay: '200ms' },
+        { x: '30px', y: '-34px', delay: '220ms' },
+        { x: '-42px', y: '10px', delay: '240ms' },
+        { x: '38px', y: '18px', delay: '260ms' },
+        { x: '-18px', y: '40px', delay: '280ms' },
+        { x: '24px', y: '42px', delay: '300ms' },
+        { x: '0px', y: '-46px', delay: '240ms' },
+        { x: '4px', y: '46px', delay: '320ms' }
+      ];
+      particles.forEach(({ x, y, delay }) => {
+        const spark = document.createElement('i');
+        spark.style.setProperty('--x', x);
+        spark.style.setProperty('--y', y);
+        spark.style.setProperty('--delay', delay);
+        sparks.appendChild(spark);
+      });
+      element.appendChild(sparks);
+    };
+
+    const playSacrificeEffect = (element) => {
+      element.classList.add('is-sacrificed');
+      spawnSacrificeSparks(element);
+    };
+
+    // The enemy plans around every legal response available to the player next turn.
+    const AI_SCORE_WEIGHT = 110;
+    const AI_ROUNDS = 4;
+    const AI_ROUND_DECAY = 0.5;
+    const AI_WIN_VALUE = 1_000_000;
+    const AI_HAND_VALUES = { Pássaro: 12, Esquilo: 26, Coelho: 32 };
+    const AI_INVENTORY_VALUES = { Pássaro: 4, Esquilo: 7, Coelho: 9 };
+    const AI_UNIT_VALUES = { Pássaro: 16, Esquilo: 34, Coelho: 46 };
+
+    const countCardTypes = (cards) => {
+      const counts = {};
+      animalTypes.forEach((type) => { counts[type.name] = 0; });
+      cards.forEach((card) => {
+        if (card && Object.prototype.hasOwnProperty.call(counts, card.name)) counts[card.name] += 1;
+      });
+      return counts;
+    };
+
+    const sumCardValue = (counts, values) =>
+      animalTypes.reduce((total, type) => total + (counts[type.name] || 0) * values[type.name], 0);
+
+    const cloneUnit = (unit) => (unit ? { card: unit.card, hp: unit.hp } : null);
+
+    const UNIT_STATES = [null];
+    const UNIT_STATE_IDS = new Map();
+    animalTypes.forEach((type) => {
+      for (let hp = 1; hp <= type.hp; hp++) {
+        UNIT_STATE_IDS.set(`${type.name}:${hp}`, UNIT_STATES.length);
+        UNIT_STATES.push({ card: type, hp });
+      }
+    });
+    const COLUMN_STATE_COUNT = UNIT_STATES.length;
+    const unitStateId = (unit) => {
+      if (!unit) return 0;
+      return UNIT_STATE_IDS.get(`${unit.card.name}:${unit.hp}`) || 0;
+    };
+
+    const readBoardForAI = () => {
+      const readRow = (startIndex, side) => [0, 1, 2, 3].map((col) => {
+        const slot = slots[startIndex + col];
+        const element = slot.querySelector(`.board-card[data-side="${side}"]`);
+        if (!element) return null;
+        const card = side === 'enemy'
+          ? enemyCardsById.get(String(element.dataset.cardId))
+          : cardsById.get(String(element.dataset.cardId));
+        if (!card) return null;
+        return { card, hp: Math.max(0, Number(element.dataset.hp) || 0) };
+      });
+      return {
+        row1: readRow(0, 'enemy'),
+        row2: readRow(4, 'enemy'),
+        row3: readRow(8, 'player')
+      };
+    };
+
+    const generatePlayerTurnOutcomes = (row3, handCounts, baseFaith) => {
+      const freeType = animalTypes.find((type) => type.cost === 0);
+      const occupiedColumns = [];
+      row3.forEach((unit, col) => { if (unit) occupiedColumns.push(col); });
+      const outcomes = [];
+      const seen = new Set();
+      const typeNames = animalTypes.map((type) => type.name);
+      const makeSignature = (units, counts) =>
+        `${units.map((unit) => (unit ? `${unit.card.name}:${unit.hp}` : '-')).join('|')}#${typeNames.map((name) => counts[name]).join(',')}`;
+
+      for (let mask = 0; mask < (1 << occupiedColumns.length); mask++) {
+        const workingRow = row3.map(cloneUnit);
+        let sacrificed = 0;
+        occupiedColumns.forEach((col, bit) => {
+          if (mask & (1 << bit)) {
+            workingRow[col] = null;
+            sacrificed += 1;
+          }
+        });
+        const emptyColumns = [0, 1, 2, 3].filter((col) => !workingRow[col]);
+        const maxBurnedBirds = emptyColumns.length ? handCounts[freeType.name] : 0;
+
+        for (let burnedBirds = 0; burnedBirds <= maxBurnedBirds; burnedBirds++) {
+          const remaining = { ...handCounts };
+          remaining[freeType.name] -= burnedBirds;
+          const faithBudget = baseFaith + sacrificed + burnedBirds;
+
+          const assignCard = (slotIndex, faithLeft) => {
+            if (slotIndex === emptyColumns.length) {
+              const signature = makeSignature(workingRow, remaining);
+              if (seen.has(signature)) return;
+              seen.add(signature);
+              outcomes.push({
+                row3: workingRow.map(cloneUnit),
+                remainingHand: { ...remaining }
+              });
+              return;
+            }
+            const col = emptyColumns[slotIndex];
+            assignCard(slotIndex + 1, faithLeft);
+            animalTypes.forEach((type) => {
+              if (remaining[type.name] <= 0 || type.cost > faithLeft) return;
+              remaining[type.name] -= 1;
+              workingRow[col] = { card: type, hp: type.hp };
+              assignCard(slotIndex + 1, faithLeft - type.cost);
+              workingRow[col] = null;
+              remaining[type.name] += 1;
+            });
+          };
+          assignCard(0, faithBudget);
+        }
+      }
+      return outcomes;
+    };
+
+    const buildPlayerTurnModel = () => {
+      const board = readBoardForAI();
+      const playerHandCards = [...hand.querySelectorAll('.hand-card')]
+        .map((element) => cardsById.get(String(element.dataset.cardId)))
+        .filter(Boolean);
+      const handCounts = countCardTypes(playerHandCards);
+      const crossOutcomes = generatePlayerTurnOutcomes(board.row3, handCounts, 1);
+      const drawGroups = [];
+
+      if (playerHandCards.length < MAX_HAND_SIZE && inventory.length > 0) {
+        const inventoryCounts = countCardTypes(inventory);
+        animalTypes.forEach((type) => {
+          const copies = inventoryCounts[type.name];
+          if (!copies) return;
+          const handAfterDraw = { ...handCounts, [type.name]: handCounts[type.name] + 1 };
+          drawGroups.push({
+            weight: copies / inventory.length,
+            outcomes: generatePlayerTurnOutcomes(board.row3, handAfterDraw, 0)
+          });
+        });
+      }
+      return { crossOutcomes, drawGroups };
+    };
+
+    const simulateColumn = (row1Unit, row2Unit, row3Unit) => {
+      let unit1 = cloneUnit(row1Unit);
+      let unit2 = cloneUnit(row2Unit);
+      let unit3 = cloneUnit(row3Unit);
+      const playerGains = new Array(AI_ROUNDS).fill(0);
+      const enemyGains = new Array(AI_ROUNDS).fill(0);
+
+      for (let round = 0; round < AI_ROUNDS; round++) {
+        if (unit3) {
+          if (!unit2) {
+            playerGains[round] += 1;
+          } else {
+            unit2.hp -= 1;
+            if (unit2.hp <= 0) unit2 = null;
+          }
+        }
+        if (unit1 && !unit2) {
+          unit2 = unit1;
+          unit1 = null;
+        }
+        if (unit2) {
+          if (!unit3) {
+            enemyGains[round] += 1;
+          } else {
+            unit3.hp -= 1;
+            if (unit3.hp <= 0) unit3 = null;
+          }
+        }
+      }
+
+      let finalValue = 0;
+      if (unit2) finalValue += AI_UNIT_VALUES[unit2.card.name] + unit2.hp * 4;
+      if (unit1) finalValue += (AI_UNIT_VALUES[unit1.card.name] + unit1.hp * 4) * 0.55;
+      if (unit3) finalValue -= AI_UNIT_VALUES[unit3.card.name] + unit3.hp * 4;
+      return { playerGains, enemyGains, finalValue };
+    };
+
+    const COLUMN_TRACE_TABLE = new Array(COLUMN_STATE_COUNT ** 3);
+    for (let state1 = 0; state1 < COLUMN_STATE_COUNT; state1++) {
+      for (let state2 = 0; state2 < COLUMN_STATE_COUNT; state2++) {
+        for (let state3 = 0; state3 < COLUMN_STATE_COUNT; state3++) {
+          const index = (state1 * COLUMN_STATE_COUNT + state2) * COLUMN_STATE_COUNT + state3;
+          COLUMN_TRACE_TABLE[index] = simulateColumn(
+            UNIT_STATES[state1],
+            UNIT_STATES[state2],
+            UNIT_STATES[state3]
+          );
+        }
+      }
+    }
+
+    const UNIT_STATE_STRIDE = COLUMN_STATE_COUNT * COLUMN_STATE_COUNT;
+    const evaluateBoardAfterPlayerResponse = (pairBases, outcome) => {
+      const row3Ids = outcome.row3Ids;
+      let p0 = 0, p1 = 0, p2 = 0, p3 = 0;
+      let e0 = 0, e1 = 0, e2 = 0, e3 = 0;
+      let finalUnitsValue = 0;
+
+      for (let col = 0; col < 4; col++) {
+        const trace = COLUMN_TRACE_TABLE[pairBases[col] + row3Ids[col]];
+        const pg = trace.playerGains;
+        const eg = trace.enemyGains;
+        p0 += pg[0]; p1 += pg[1]; p2 += pg[2]; p3 += pg[3];
+        e0 += eg[0]; e1 += eg[1]; e2 += eg[2]; e3 += eg[3];
+        finalUnitsValue += trace.finalValue;
+      }
+
+      let simPlayer = playerScore + p0;
+      if (simPlayer >= WIN_SCORE) return -AI_WIN_VALUE;
+      let simEnemy = enemyScore + e0;
+      if (simEnemy >= WIN_SCORE) return AI_WIN_VALUE;
+      let value = (enemyScore - playerScore) * AI_SCORE_WEIGHT + (e0 - p0) * AI_SCORE_WEIGHT;
+
+      simPlayer += p1;
+      if (simPlayer >= WIN_SCORE) return -AI_WIN_VALUE + 120;
+      simEnemy += e1;
+      if (simEnemy >= WIN_SCORE) return AI_WIN_VALUE - 120;
+      value += (e1 - p1) * AI_SCORE_WEIGHT * AI_ROUND_DECAY;
+      value += (e2 - p2) * AI_SCORE_WEIGHT * (AI_ROUND_DECAY ** 2);
+      value += (e3 - p3) * AI_SCORE_WEIGHT * (AI_ROUND_DECAY ** 3);
+
+      return value + finalUnitsValue - outcome.handValue * 0.9;
+    };
+
+    const unitSignature = (unit) => (unit ? `${unit.card.name}:${unit.hp}` : '-');
+    const enemyBoardSignature = (board) =>
+      `${board.row1.map(unitSignature).join('|')}#${board.row2.map(unitSignature).join('|')}`;
+
+    const preparePlayerOutcomes = (outcomes) => {
+      const compact = new Map();
+      outcomes.forEach((outcome) => {
+        const row3Ids = outcome.row3.map(unitStateId);
+        const signature = row3Ids.join(',');
+        const handValue = sumCardValue(outcome.remainingHand, AI_HAND_VALUES);
+        const previous = compact.get(signature);
+        if (!previous || handValue > previous.handValue) {
+          compact.set(signature, { row3Ids, handValue });
+        }
+      });
+      return [...compact.values()];
+    };
+
+    const compactPlayerModel = (playerModel) => ({
+      crossOutcomes: preparePlayerOutcomes(playerModel.crossOutcomes),
+      drawGroups: playerModel.drawGroups.map((group) => ({
+        weight: group.weight,
+        outcomes: preparePlayerOutcomes(group.outcomes)
+      }))
+    });
+
+    const evaluateEnemyCandidate = (board, additions, enemyHandCounts, enemyInventoryCounts, playerModel, searchContext) => {
+      const row1 = board.row1.map(cloneUnit);
+      const row2 = board.row2.map(cloneUnit);
+      additions.forEach(({ col, type }) => {
+        row1[col] = { card: type, hp: type.hp };
+      });
+
+      const cacheKey = `${row1.map(unitSignature).join('|')}#${row2.map(unitSignature).join('|')}`;
+      let playerBestValue = searchContext.boardCache.get(cacheKey);
+      if (playerBestValue === undefined) {
+        const pairBases = [
+          unitStateId(row1[0]) * UNIT_STATE_STRIDE + unitStateId(row2[0]) * COLUMN_STATE_COUNT,
+          unitStateId(row1[1]) * UNIT_STATE_STRIDE + unitStateId(row2[1]) * COLUMN_STATE_COUNT,
+          unitStateId(row1[2]) * UNIT_STATE_STRIDE + unitStateId(row2[2]) * COLUMN_STATE_COUNT,
+          unitStateId(row1[3]) * UNIT_STATE_STRIDE + unitStateId(row2[3]) * COLUMN_STATE_COUNT
+        ];
+        playerBestValue = Infinity;
+        const crossOutcomes = playerModel.crossOutcomes;
+        for (let i = 0; i < crossOutcomes.length; i++) {
+          const value = evaluateBoardAfterPlayerResponse(pairBases, crossOutcomes[i]);
+          if (value < playerBestValue) playerBestValue = value;
+        }
+
+        if (playerModel.drawGroups.length) {
+          let drawValue = 0;
+          for (const group of playerModel.drawGroups) {
+            let groupBestForPlayer = Infinity;
+            for (let i = 0; i < group.outcomes.length; i++) {
+              const value = evaluateBoardAfterPlayerResponse(pairBases, group.outcomes[i]);
+              if (value < groupBestForPlayer) groupBestForPlayer = value;
+            }
+            drawValue += group.weight * groupBestForPlayer;
+          }
+          if (drawValue < playerBestValue) playerBestValue = drawValue;
+        }
+        searchContext.boardCache.set(cacheKey, playerBestValue);
+      }
+
+      return playerBestValue
+        + sumCardValue(enemyHandCounts, AI_HAND_VALUES)
+        + sumCardValue(enemyInventoryCounts, AI_INVENTORY_VALUES);
+    };
+
+    const generateEnemyPlacementPlans = (board, hand, faith) => {
+      const emptyColumns = [0, 1, 2, 3].filter((col) => !board.row1[col]);
+      const remaining = countCardTypes(hand);
+      const plans = [];
+      const additions = [];
+
+      const assignCard = (slotIndex, faithLeft) => {
+        if (slotIndex === emptyColumns.length) {
+          plans.push({
+            additions: additions.map((addition) => ({ ...addition })),
+            remainingHand: { ...remaining },
+            value: -Infinity
+          });
+          return;
+        }
+        assignCard(slotIndex + 1, faithLeft);
+        const col = emptyColumns[slotIndex];
+        animalTypes.forEach((type) => {
+          if (remaining[type.name] <= 0 || type.cost > faithLeft) return;
+          remaining[type.name] -= 1;
+          additions.push({ col, type });
+          assignCard(slotIndex + 1, faithLeft - type.cost);
+          additions.pop();
+          remaining[type.name] += 1;
+        });
+      };
+      assignCard(0, faith);
+      return plans;
+    };
+
+    const chooseBestEnemyPlacement = (board, hand, faith, enemyInventoryCounts, playerModel, searchContext) => {
+      const plans = generateEnemyPlacementPlans(board, hand, faith);
+      let bestPlan = null;
+      plans.forEach((plan) => {
+        plan.value = evaluateEnemyCandidate(board, plan.additions, plan.remainingHand, enemyInventoryCounts, playerModel, searchContext);
+        if (!bestPlan || plan.value > bestPlan.value) bestPlan = plan;
+      });
+      return bestPlan;
+    };
+
+    const generateEnemySacrificeOptions = (board) => {
+      const units = [];
+      board.row1.forEach((unit, col) => {
+        if (unit) units.push({ rowKey: 'row1', slotStart: 0, col, unit });
+      });
+      board.row2.forEach((unit, col) => {
+        if (unit) units.push({ rowKey: 'row2', slotStart: 4, col, unit });
+      });
+      const options = [];
+      const totalMasks = 1 << units.length;
+      for (let mask = 0; mask < totalMasks; mask++) {
+        const row1 = board.row1.map(cloneUnit);
+        const row2 = board.row2.map(cloneUnit);
+        const sacrificed = [];
+        const sacrificedCounts = {};
+        animalTypes.forEach((type) => { sacrificedCounts[type.name] = 0; });
+        for (let i = 0; i < units.length; i++) {
+          if (!(mask & (1 << i))) continue;
+          const item = units[i];
+          if (item.rowKey === 'row1') row1[item.col] = null;
+          else row2[item.col] = null;
+          sacrificed.push({
+            slotIndex: item.slotStart + item.col,
+            card: item.unit.card,
+            rowKey: item.rowKey,
+            col: item.col
+          });
+          sacrificedCounts[item.unit.card.name] += 1;
+        }
+        options.push({
+          board: { row1, row2, row3: board.row3.map(cloneUnit) },
+          sacrificed,
+          sacrificedCounts
+        });
+      }
+      return options;
+    };
+
+    const planEnemyTurn = () => {
+      const board = readBoardForAI();
+      const playerModel = compactPlayerModel(buildPlayerTurnModel());
+      const searchContext = { boardCache: new Map() };
+      const inventoryCounts = countCardTypes(enemyInventory);
+      const options = generateEnemySacrificeOptions(board);
+      let decision = { action: 'cross', value: -Infinity, plan: null, drawPlans: new Map(), sacrifices: [] };
+
+      options.forEach((option) => {
+        const optionInventory = {};
+        animalTypes.forEach((type) => {
+          optionInventory[type.name] = inventoryCounts[type.name] + option.sacrificedCounts[type.name];
+        });
+        const basisFaith = 1 + option.sacrificed.length;
+        const crossPlan = chooseBestEnemyPlacement(option.board, enemyHand, basisFaith, optionInventory, playerModel, searchContext);
+        if (crossPlan && crossPlan.value > decision.value) {
+          decision = {
+            action: 'cross',
+            value: crossPlan.value,
+            plan: crossPlan,
+            drawPlans: new Map(),
+            sacrifices: option.sacrificed
+          };
+        }
+
+        const totalInventory = animalTypes.reduce((total, type) => total + optionInventory[type.name], 0);
+        if (enemyHand.length >= MAX_HAND_SIZE || totalInventory === 0) return;
+
+        let drawExpectation = 0;
+        const drawPlans = new Map();
+        animalTypes.forEach((type) => {
+          const copies = optionInventory[type.name];
+          if (!copies) return;
+          const handAfterDraw = [...enemyHand, type];
+          const inventoryAfterDraw = { ...optionInventory, [type.name]: copies - 1 };
+          const plan = chooseBestEnemyPlacement(
+            option.board,
+            handAfterDraw,
+            option.sacrificed.length,
+            inventoryAfterDraw,
+            playerModel,
+            searchContext
+          );
+          drawPlans.set(type.name, plan);
+          drawExpectation += (copies / totalInventory) * plan.value;
+        });
+
+        if (drawExpectation > decision.value) {
+          decision = {
+            action: 'draw',
+            value: drawExpectation,
+            plan: crossPlan,
+            drawPlans,
+            sacrifices: option.sacrificed
+          };
+        }
+      });
+
+      return decision;
+    };
+
+    const applyEnemyPlacementPlan = async (plan) => {
+      if (!plan) return;
+      for (const addition of plan.additions) {
+        const cardIndex = enemyHand.findIndex((card) => card.name === addition.type.name);
+        if (cardIndex === -1 || addition.type.cost > enemyFaith) continue;
+        const [card] = enemyHand.splice(cardIndex, 1);
+        enemyFaith -= card.cost;
+        const placed = createBoardCard(card, 'enemy');
+        slots[addition.col].appendChild(placed);
+        pulseCard(placed, ENEMY_ACTION_MS);
+        await wait(ENEMY_ACTION_MS);
+      }
+    };
+
+    const renderInventory = () => {
+      backpackList.replaceChildren();
+      animalTypes.forEach((type) => {
+        const cards = inventory.filter((card) => card.name === type.name);
+        if (!cards.length) return;
+        const stack = document.createElement('div');
+        stack.className = 'animal-stack';
+        const faces = document.createElement('div');
+        faces.className = 'animal-cards';
+        cards.slice(0, 2).forEach(() => {
+          const mini = document.createElement('span');
+          mini.className = 'mini-card';
+          mini.textContent = type.animal;
+          faces.appendChild(mini);
+        });
+        const count = document.createElement('span');
+        count.className = 'animal-count';
+        count.textContent = `${cards.length} ${type.plural}`;
+        stack.append(faces, count);
+        backpackList.appendChild(stack);
+      });
+      if (!inventory.length) backpackList.textContent = 'Mochila vazia';
+    };
+
+    const bindHandCard = (element) => {
+      element.addEventListener('click', (event) => {
+        event.stopPropagation();
+        if (turnPhase !== 'player') return;
+        const card = cardsById.get(element.dataset.cardId);
+        if (!card || faith < card.cost) return;
+        if (element.classList.contains('is-selected')) {
+          element.classList.remove('is-selected');
+          return;
+        }
+        const selected = hand.querySelector('.hand-card.is-selected');
+        if (selected) {
+          selected.classList.remove('is-selected');
+          return;
+        }
+        element.classList.add('is-selected');
+      });
+    };
+
+    const syncHandLayout = () => {
+      hand.dataset.count = hand.querySelectorAll('.hand-card').length;
+    };
+
+    const addToHand = (card) => {
+      if (!card || hand.querySelectorAll('.hand-card').length >= MAX_HAND_SIZE) return false;
+      const element = document.createElement('div');
+      element.className = 'hand-card';
+      element.dataset.cardId = card.id;
+      element.setAttribute('aria-label', `Carta de ${card.name}: ataque 1 para frente, vida ${card.hp}`);
+      element.innerHTML = createCardFace(card);
+      hand.appendChild(element);
+      flashElement(element, 'is-entering', 350);
+      syncHandLayout();
+      bindHandCard(element);
+      return true;
+    };
+
+    const returnToInventory = (card) => {
+      if (!card) return;
+      inventory.push(card);
+      shuffle(inventory);
+      renderInventory();
+    };
+
+    const drawEnemyCard = () => {
+      if (enemyInventory.length === 0 || enemyHand.length >= MAX_HAND_SIZE) return false;
+      shuffle(enemyInventory);
+      enemyHand.push(enemyInventory.pop());
+      return true;
+    };
+
+    const returnEnemyToInventory = (card) => {
+      if (!card) return;
+      enemyInventory.push(card);
+      shuffle(enemyInventory);
+    };
+
+    const updateTurnControls = () => {
+      const playerTurn = turnPhase === 'player';
+      document.body.dataset.turnPhase = turnPhase;
+      turnBell.disabled = !playerTurn;
+      turnBell.classList.toggle('is-disabled', !playerTurn);
+      turnBell.setAttribute('aria-label', playerTurn ? 'Passar turno do jogador' : 'Turno do inimigo em andamento');
+      goldCounter.textContent = String(faith);
+      goldCounter.setAttribute('aria-label', `Contador: ${faith}`);
+
+      const deckDisabled = !playerTurn || boughtThisTurn || usedCrossThisTurn || hand.querySelectorAll('.hand-card').length >= MAX_HAND_SIZE || inventory.length === 0;
+      deck.classList.toggle('is-disabled', deckDisabled);
+      deck.disabled = deckDisabled;
+
+      const crossDisabled = !playerTurn || usedCrossThisTurn || boughtThisTurn;
+      bottomCross.classList.toggle('is-disabled', crossDisabled);
+      bottomCross.disabled = crossDisabled;
+
+      dagger.classList.toggle('is-disabled', !playerTurn);
+      dagger.disabled = !playerTurn;
+      dagger.classList.toggle('is-active', playerTurn && sacrificeMode);
+      dagger.setAttribute('aria-pressed', String(playerTurn && sacrificeMode));
+      dagger.setAttribute('aria-label', playerTurn && sacrificeMode ? 'Desativar modo de sacrifício' : 'Ativar modo de sacrifício');
+
+      hand.querySelectorAll('.hand-card').forEach((element) => {
+        const card = cardsById.get(element.dataset.cardId);
+        const unavailable = !playerTurn || !card || faith < card.cost;
+        if (unavailable) element.classList.remove('is-selected');
+      });
+    };
+
+    const drawToHand = () => {
+      if (turnPhase !== 'player') return;
+      if (hand.querySelectorAll('.hand-card').length >= MAX_HAND_SIZE || inventory.length === 0) return;
+      shuffle(inventory);
+      const card = inventory.pop();
+      if (addToHand(card)) {
+        boughtThisTurn = true;
+        sacrificeMode = false;
+        renderInventory();
+        updateTurnControls();
+      }
+    };
+
+    const setupPlayerLevel = () => {
+      slots.forEach((slot) => slot.replaceChildren());
+      hand.replaceChildren();
+      hand.dataset.count = '0';
+      inventory.length = 0;
+      cardsById.clear();
+      nextCardId = 1;
+      animalTypes.forEach((type) => {
+        for (let i = 0; i < 2; i++) {
+          const card = makeCard(type);
+          inventory.push(card);
+          cardsById.set(String(card.id), card);
+        }
+      });
+
+      // Guarantee one bird, then draw two random cards from the remaining collection.
+      const guaranteedBirdIndex = inventory.findIndex((card) => card.name === 'Pássaro');
+      if (guaranteedBirdIndex !== -1) addToHand(inventory.splice(guaranteedBirdIndex, 1)[0]);
+      shuffle(inventory);
+      for (let i = 0; i < 2 && inventory.length; i++) addToHand(inventory.pop());
+      renderInventory();
+    };
+
+    // The enemy follows the same hand and inventory rules.
+    setupPlayerLevel();
+    setupEnemyLevel(0);
+
+    const toggleBackpack = (event) => {
+      event.stopPropagation();
+      const isOpen = backpackPanel.classList.toggle('is-open');
+      backpackPanel.setAttribute('aria-hidden', String(!isOpen));
+    };
+    backpack.addEventListener('click', toggleBackpack);
+    backpack.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') toggleBackpack(event);
+    });
+    backpackPanel.addEventListener('click', (event) => event.stopPropagation());
+    backpackPanel.querySelector('.backpack-close').addEventListener('click', () => {
+      backpackPanel.classList.remove('is-open');
+      backpackPanel.setAttribute('aria-hidden', 'true');
+    });
+
+    const createBoardCard = (card, side) => {
+      const element = document.createElement('div');
+      element.className = `board-card${side === 'enemy' ? ' is-enemy' : ''}`;
+      element.dataset.cardId = card.id;
+      element.dataset.side = side;
+      element.dataset.hp = String(card.hp);
+      element.innerHTML = createCardFace(card);
+      if (side === 'player') {
+        element.setAttribute('aria-label', `${card.name} em campo; toque para sacrificar e devolver à mochila`);
+        element.addEventListener('click', async (boardEvent) => {
+          boardEvent.stopPropagation();
+          if (turnPhase !== 'player' || !sacrificeMode || element.dataset.leaving === 'true') return;
+          element.dataset.leaving = 'true';
+          playSacrificeEffect(element);
+          await wait();
+          element.remove();
+          returnToInventory(card);
+          faith += 1;
+          sacrificeMode = false;
+          flashElement(goldCounter, 'is-pulsing', 350);
+          updateTurnControls();
+        });
+      } else {
+        element.setAttribute('aria-label', `${card.name} inimigo em campo`);
+      }
+      return element;
+    };
+
+    slots.forEach((slot) => {
+      slot.addEventListener('click', (event) => {
+        event.stopPropagation();
+        if (turnPhase !== 'player') return;
+        const selected = hand.querySelector('.hand-card.is-selected');
+        if (!selected || !slot.classList.contains('is-player-row') || slot.firstElementChild) return;
+        const card = cardsById.get(selected.dataset.cardId);
+        if (!card || faith < card.cost) return;
+        faith -= card.cost;
+        selected.remove();
+        syncHandLayout();
+        const placed = createBoardCard(card, 'player');
+        slot.appendChild(placed);
+        pulseCard(placed);
+        updateTurnControls();
+      });
+    });
+
+    deck.addEventListener('click', (event) => {
+      event.stopPropagation();
+      flashElement(deck, 'is-using', 300);
+      drawToHand();
+    });
+
+    bottomCross.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (turnPhase !== 'player' || boughtThisTurn || usedCrossThisTurn) return;
+      faith += 1;
+      usedCrossThisTurn = true;
+      flashElement(bottomCross, 'is-using', 350);
+      flashElement(goldCounter, 'is-pulsing', 350);
+      updateTurnControls();
+    });
+
+    dagger.addEventListener('click', (event) => {
+      event.stopPropagation();
+      if (turnPhase !== 'player') return;
+      sacrificeMode = !sacrificeMode;
+      flashElement(dagger, 'is-using', 300);
+      updateTurnControls();
+    });
+
+    const resolvePlayerAttack = async () => {
+      const attacks = [];
+      for (let col = 0; col < 4; col++) {
+        const attacker = slots[8 + col].querySelector('.board-card[data-side="player"]');
+        if (!attacker) continue;
+        const target = slots[4 + col].querySelector('.board-card[data-side="enemy"]');
+        const remainingHp = target ? Number(target.dataset.hp) - 1 : null;
+        attacks.push({
+          attacker,
+          target,
+          remainingHp,
+          enemyCard: target ? enemyCardsById.get(String(target.dataset.cardId)) : null
+        });
+      }
+      if (!attacks.length) return;
+      attacks.forEach(({ attacker, target, remainingHp }) => {
+        attackCard(attacker, 'up');
+        if (!target) return;
+        if (remainingHp <= 0) {
+          target.classList.add('is-defeated');
+        } else {
+          updateBoardCardHealth(target, remainingHp);
+          flashElement(target, 'is-hit', 360);
+        }
+      });
+      await wait();
+      attacks.forEach(({ target, enemyCard, remainingHp }) => {
+        if (target) {
+          if (remainingHp <= 0) {
+            target.remove();
+            if (enemyCard) returnEnemyToInventory(enemyCard);
+            silverCoins += 1;
+          }
+        } else {
+          playerScore += 1;
+        }
+      });
+      updateCombatDisplay();
+      if (playerScore >= WIN_SCORE) finishLevel('player');
+    };
+
+    const runEnemyTurn = async () => {
+      enemyFaith = 0;
+      enemyBoughtThisTurn = false;
+      enemyUsedCrossThisTurn = false;
+      const decision = planEnemyTurn();
+
+      for (const sacrifice of decision.sacrifices) {
+        const slot = slots[sacrifice.slotIndex];
+        if (!slot) continue;
+        const element = [...slot.querySelectorAll('.board-card[data-side="enemy"]')]
+          .find((cardEl) => cardEl.dataset.cardId === String(sacrifice.card.id));
+        if (!element || element.dataset.leaving === 'true') continue;
+        element.dataset.leaving = 'true';
+        playSacrificeEffect(element);
+        await wait(ENEMY_ACTION_MS);
+        element.remove();
+        returnEnemyToInventory(sacrifice.card);
+        enemyFaith += 1;
+      }
+
+      if (decision.action === 'draw') {
+        if (drawEnemyCard()) {
+          enemyBoughtThisTurn = true;
+          const drawnCard = enemyHand[enemyHand.length - 1];
+          const plan = decision.drawPlans.get(drawnCard.name);
+          await wait(180);
+          await applyEnemyPlacementPlan(plan);
+          return;
+        }
+        enemyFaith += 1;
+        enemyUsedCrossThisTurn = true;
+        await wait(180);
+        await applyEnemyPlacementPlan(decision.plan);
+        return;
+      }
+
+      enemyFaith += 1;
+      enemyUsedCrossThisTurn = true;
+      await wait(180);
+      await applyEnemyPlacementPlan(decision.plan);
+    };
+
+    const resolveEnemyRound = async () => {
+      for (let col = 0; col < 4; col++) {
+        const destination = slots[4 + col];
+        const mover = slots[col].querySelector('.board-card[data-side="enemy"]');
+        let attacker = destination.querySelector('.board-card[data-side="enemy"]');
+        if (mover && !attacker) {
+          destination.appendChild(mover);
+          attacker = mover;
+          pulseCard(mover, ENEMY_ACTION_MS);
+          await wait(ENEMY_ACTION_MS);
+        }
+        if (!attacker) continue;
+        attackCard(attacker, 'down', ENEMY_ACTION_MS);
+        const defender = slots[8 + col].querySelector('.board-card[data-side="player"]');
+        if (defender) {
+          const remainingHp = Number(defender.dataset.hp) - 1;
+          if (remainingHp <= 0) {
+            defender.classList.add('is-enemy-strike', 'is-defeated');
+            await wait(ENEMY_ACTION_MS);
+            const defenderCard = cardsById.get(String(defender.dataset.cardId));
+            defender.remove();
+            if (defenderCard) returnToInventory(defenderCard);
+          } else {
+            updateBoardCardHealth(defender, remainingHp);
+            flashElement(defender, 'is-hit', 360);
+            await wait(ENEMY_ACTION_MS);
+          }
+        } else {
+          await wait(ENEMY_ACTION_MS);
+          enemyScore += 1;
+          updateCombatDisplay();
+          if (enemyScore >= WIN_SCORE) {
+            finishLevel('enemy');
+            return;
+          }
+        }
+      }
+    };
+
+    const passPlayerTurn = async () => {
+      if (turnPhase !== 'player') return;
+      turnPhase = 'enemy';
+      updateTurnControls();
+      await resolvePlayerAttack();
+      if (turnPhase === 'ended') return;
+      await wait(180);
+      await resolveEnemyRound();
+      if (turnPhase === 'ended') return;
+      await runEnemyTurn();
+      if (turnPhase === 'ended') return;
+      await wait(180);
+      faith = 0;
+      boughtThisTurn = false;
+      usedCrossThisTurn = false;
+      sacrificeMode = false;
+      turnPhase = 'player';
+      shuffle(inventory);
+      renderInventory();
+      updateTurnControls();
+    };
+
+    turnBell.addEventListener('click', (event) => {
+      event.stopPropagation();
+      flashElement(turnBell, 'is-ringing', 450);
+      void passPlayerTurn();
+    });
+
+    const mapScreen = document.querySelector('.map-screen');
+    const mapDots = [...document.querySelectorAll('.map-dot')];
+    const resultScreen = document.querySelector('.result-screen');
+    const resultTitle = resultScreen.querySelector('.result-title');
+    const resultDetail = resultScreen.querySelector('.result-detail');
+    const resultPrimary = resultScreen.querySelector('.result-primary');
+    const resultSecondary = resultScreen.querySelector('.result-secondary');
+    const completedPhases = new Set();
+    let currentPhase = null;
+    let mapStarting = false;
+
+    const hideResultScreen = () => {
+      resultScreen.classList.remove('is-open', 'is-victory', 'is-defeat');
+      resultScreen.setAttribute('aria-hidden', 'true');
+    };
+
+    const showResultScreen = (winner) => {
+      const victory = winner === 'player';
+      const isLastPhase = currentPhase === mapDots.length - 1;
+      resultScreen.classList.toggle('is-victory', victory);
+      resultScreen.classList.toggle('is-defeat', !victory);
+      resultTitle.textContent = victory ? 'Vitória!' : 'Derrota';
+      resultDetail.textContent = victory
+        ? (isLastPhase
+          ? `Você fez ${WIN_SCORE} pontos e concluiu todas as ${mapDots.length} fases da campanha!`
+          : `Você fez ${WIN_SCORE} pontos e concluiu a fase ${currentPhase + 1}.`)
+        : `O inimigo chegou a ${WIN_SCORE} pontos primeiro. Reorganize suas cartas e tente novamente.`;
+      resultPrimary.textContent = victory ? 'Voltar ao mapa' : 'Tentar novamente';
+      resultSecondary.textContent = victory ? 'Jogar novamente' : 'Voltar ao mapa';
+      resultPrimary.dataset.action = victory ? 'map' : 'retry';
+      resultSecondary.dataset.action = victory ? 'retry' : 'map';
+      resultScreen.classList.add('is-open');
+      resultScreen.setAttribute('aria-hidden', 'false');
+      resultPrimary.focus({ preventScroll: true });
+    };
+
+    const finishLevel = (winner) => {
+      if (turnPhase === 'ended') return;
+      turnPhase = 'ended';
+      sacrificeMode = false;
+      hand.querySelectorAll('.hand-card.is-selected').forEach((selected) => selected.classList.remove('is-selected'));
+      if (winner === 'player' && currentPhase !== null) completedPhases.add(currentPhase);
+      updateTurnControls();
+      showResultScreen(winner);
+    };
+
+    const renderMap = () => {
+      const availableIndex = mapDots.findIndex((_, index) =>
+        !completedPhases.has(index) && (index === 0 || completedPhases.has(index - 1))
+      );
+      mapDots.forEach((dot, index) => {
+        const completed = completedPhases.has(index);
+        const available = index === availableIndex;
+        const hasGoldLine = completed
+          && index < mapDots.length - 1
+          && (completedPhases.has(index + 1) || index + 1 === availableIndex);
+        dot.classList.toggle('is-completed', completed);
+        dot.classList.toggle('is-available', available);
+        dot.classList.toggle('is-locked', !completed && !available);
+        dot.classList.toggle('has-gold-line', hasGoldLine);
+        dot.setAttribute('aria-disabled', String(!completed && !available));
+        dot.setAttribute('aria-label', completed ? 'Fase completa' : available ? 'Fase disponível' : 'Fase bloqueada');
+      });
+    };
+
+    const clearBoard = () => {
+      slots.forEach((slot) => slot.replaceChildren());
+    };
+
+    const goToMap = () => {
+      hideResultScreen();
+      clearBoard();
+      hand.querySelectorAll('.hand-card.is-selected').forEach((selected) => selected.classList.remove('is-selected'));
+      backpackPanel.classList.remove('is-open');
+      backpackPanel.setAttribute('aria-hidden', 'true');
+      turnPhase = 'map';
+      updateTurnControls();
+      renderMap();
+      mapScreen.classList.remove('is-hidden');
+      mapScreen.setAttribute('aria-hidden', 'false');
+    };
+
+    const startLevel = (index) => {
+      currentPhase = index;
+      hideResultScreen();
+      clearBoard();
+      setupPlayerLevel();
+      setupEnemyLevel(index);
+      playerScore = 0;
+      enemyScore = 0;
+      faith = 0;
+      boughtThisTurn = false;
+      usedCrossThisTurn = false;
+      sacrificeMode = false;
+      turnPhase = 'player';
+      updateCombatDisplay();
+      updateTurnControls();
+      mapScreen.classList.add('is-hidden');
+      mapScreen.setAttribute('aria-hidden', 'true');
+    };
+
+    const handleResultAction = (event) => {
+      const action = event.currentTarget.dataset.action;
+      if (action === 'retry' && currentPhase !== null) {
+        hideResultScreen();
+        startLevel(currentPhase);
+        return;
+      }
+      goToMap();
+    };
+    resultPrimary.addEventListener('click', handleResultAction);
+    resultSecondary.addEventListener('click', handleResultAction);
+
+    mapDots.forEach((dot, index) => {
+      dot.addEventListener('click', async (event) => {
+        event.stopPropagation();
+        if (mapStarting) return;
+        const unlocked = index === 0 || completedPhases.has(index - 1);
+        if (!unlocked) {
+          flashElement(dot, 'is-denied', 240);
+          return;
+        }
+        mapStarting = true;
+        dot.classList.add('is-selecting');
+        await wait(250);
+        startLevel(index);
+        mapStarting = false;
+      });
+      dot.addEventListener('animationend', (event) => {
+        if (event.animationName === 'map-denied') dot.classList.remove('is-denied');
+      });
+    });
+
+    renderMap();
+    updateCombatDisplay();
+    updateTurnControls();
+
+    document.addEventListener('click', () => {
+      hand.querySelectorAll('.hand-card.is-selected').forEach((selected) => selected.classList.remove('is-selected'));
+      backpackPanel.classList.remove('is-open');
+      backpackPanel.setAttribute('aria-hidden', 'true');
+    });
+  </script>
+</body>
+</html>

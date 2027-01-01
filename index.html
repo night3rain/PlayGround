@@ -2576,7 +2576,9 @@
       mapDots.forEach((dot, index) => {
         const completed = completedPhases.has(index);
         const available = index === availableIndex;
-        const hasGoldLine = completed && index < mapDots.length - 1 && completedPhases.has(index + 1);
+        const hasGoldLine = completed
+          && index < mapDots.length - 1
+          && (completedPhases.has(index + 1) || index + 1 === availableIndex);
         dot.classList.toggle('is-completed', completed);
         dot.classList.toggle('is-available', available);
         dot.classList.toggle('is-locked', !completed && !available);
