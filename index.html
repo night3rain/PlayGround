@@ -1365,25 +1365,20 @@
       if (turnPhase !== 'player') return;
       resolvePlayerAttack();
       runEnemyTurn();
+      resolveEnemyRound();
       faith = 0;
       boughtThisTurn = false;
       usedCrossThisTurn = false;
       sacrificeMode = false;
+      turnPhase = 'player';
       shuffle(inventory);
       renderInventory();
-      turnPhase = 'enemy';
       updateTurnControls();
     };
 
     turnBell.addEventListener('click', (event) => {
       event.stopPropagation();
-      if (turnPhase === 'player') {
-        passPlayerTurn();
-        return;
-      }
-      resolveEnemyRound();
-      turnPhase = 'player';
-      updateTurnControls();
+      passPlayerTurn();
     });
 
     const mapScreen = document.querySelector('.map-screen');
