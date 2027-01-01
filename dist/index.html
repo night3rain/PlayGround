@@ -1711,6 +1711,25 @@
       text-align: center;
     }
 
+    .bestiary-cost {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      margin: 0;
+      color: #e2e7eb;
+      font: 700 13px/1 Georgia, "Times New Roman", serif;
+    }
+
+    .bestiary-coin {
+      width: 13px;
+      height: 13px;
+      border: 1px solid #454c52;
+      border-radius: 50%;
+      background: #b9c2c8;
+      box-shadow: inset 0 0 0 2px rgb(255 255 255 / 34%);
+    }
+
     .exit-panel p {
       margin: 0 0 20px;
       color: #d8c7a2;
@@ -1843,9 +1862,9 @@
 
   <script>
     const animalTypes = [
-      { animal: '🐦', name: 'Pássaro', plural: 'pássaros', cost: 0, hp: 1 },
-      { animal: '🐿️', name: 'Esquilo', plural: 'esquilos', cost: 1, hp: 2 },
-      { animal: '🐇', name: 'Coelho', plural: 'coelhos', cost: 1, hp: 3 }
+      { animal: '🐦', name: 'Pássaro', plural: 'pássaros', cost: 0, silverCost: 8, hp: 1 },
+      { animal: '🐿️', name: 'Esquilo', plural: 'esquilos', cost: 1, silverCost: 10, hp: 2 },
+      { animal: '🐇', name: 'Coelho', plural: 'coelhos', cost: 1, silverCost: 12, hp: 3 }
     ];
     let nextCardId = 1;
     const makeCard = (type) => ({ ...type, id: nextCardId++ });
@@ -3127,13 +3146,17 @@
         const face = document.createElement('div');
         face.className = 'board-card bestiary-card';
         face.setAttribute('role', 'img');
-        face.setAttribute('aria-label', `${type.name}: ataque 1, vida ${type.hp}`);
+        face.setAttribute('aria-label', `${type.name}: ataque 1, vida ${type.hp}, custo ${type.silverCost} moedas de prata`);
         face.innerHTML = createCardFace(type);
         slot.appendChild(face);
         const name = document.createElement('h3');
         name.className = 'bestiary-card-name';
         name.textContent = type.name;
-        item.append(slot, name);
+        const cost = document.createElement('p');
+        cost.className = 'bestiary-cost';
+        cost.setAttribute('aria-label', `Custo: ${type.silverCost} moedas de prata`);
+        cost.innerHTML = `<span class="bestiary-coin" aria-hidden="true"></span><span aria-hidden="true">${type.silverCost}</span>`;
+        item.append(slot, name, cost);
         bestiaryList.appendChild(item);
       });
     };
