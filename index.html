@@ -1343,10 +1343,11 @@
 
     const placeEnemyCards = async () => {
       while (true) {
-        const slot = slots.slice(0, 4).find((candidate) => !candidate.querySelector('.board-card'));
-        if (!slot) return;
+        const emptySlots = slots.slice(0, 4).filter((candidate) => !candidate.querySelector('.board-card'));
+        if (!emptySlots.length) return;
         const cardIndex = enemyHand.findIndex((card) => card.cost <= enemyFaith);
         if (cardIndex === -1) return;
+        const slot = emptySlots[Math.floor(Math.random() * emptySlots.length)];
         const [card] = enemyHand.splice(cardIndex, 1);
         enemyFaith -= card.cost;
         const placed = createBoardCard(card, 'enemy');
@@ -1375,13 +1376,19 @@
 
     const resolveEnemyRound = async () => {
       for (let col = 0; col < 4; col++) {
-        const mover = slots[col].querySelector('.board-card[data-side="enemy"]');
-        if (!mover) continue;
         const destination = slots[4 + col];
-        if (destination.querySelector('.board-card')) continue;
-        destination.appendChild(mover);
-        pulseCard(mover);
-        await wait(420);
+        const mover = slots[col].querySelector('.board-card[data-side="enemy"]');
+        let attacker = destination.querySelector('.board-card[data-side="enemy"]');
+        if (mover && !attacker) {
+          destination.appendChild(mover);
+          attacker = mover;
+          pulseCard(mover);
+          await wait(420);
+        } else if (attacker) {
+          pulseCard(attacker);
+          await wait(320);
+        }
+        if (!attacker) continue;
         const defender = slots[8 + col].querySelector('.board-card[data-side="player"]');
         if (defender) {
           const defenderCard = cardsById.get(String(defender.dataset.cardId));
