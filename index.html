@@ -1017,16 +1017,43 @@
 
     let nextEnemyCardId = 1;
     const makeEnemyCard = (type) => ({ ...type, id: `enemy-${nextEnemyCardId++}` });
-    const enemyInventory = animalTypes.flatMap((type) => [
-      makeEnemyCard(type),
-      makeEnemyCard(type)
-    ]);
-    const enemyCardsById = new Map(enemyInventory.map((card) => [String(card.id), card]));
+    const enemyInventory = [];
+    const enemyCardsById = new Map();
     const enemyHand = [];
     let enemyFaith = 0;
     let enemyBoughtThisTurn = false;
     let enemyUsedCrossThisTurn = false;
     const MAX_HAND_SIZE = 5;
+
+    const getEnemyDeckTypes = (levelIndex) => {
+      if (levelIndex < 3) {
+        const byName = (name) => animalTypes.find((type) => type.name === name);
+        return [
+          byName('Pássaro'), byName('Pássaro'),
+          byName('Coelho'), byName('Coelho'),
+          byName('Esquilo'), byName('Esquilo')
+        ];
+      }
+      return animalTypes.flatMap((type) => [type, type]);
+    };
+
+    const setupEnemyLevel = (levelIndex = 0) => {
+      enemyInventory.length = 0;
+      enemyHand.length = 0;
+      enemyCardsById.clear();
+      enemyFaith = 0;
+      enemyBoughtThisTurn = false;
+      enemyUsedCrossThisTurn = false;
+      getEnemyDeckTypes(levelIndex).forEach((type) => {
+        const card = makeEnemyCard(type);
+        enemyInventory.push(card);
+        enemyCardsById.set(String(card.id), card);
+      });
+      const guaranteedEnemyIndex = enemyInventory.findIndex((card) => card.cost === 0);
+      if (guaranteedEnemyIndex !== -1) enemyHand.push(enemyInventory.splice(guaranteedEnemyIndex, 1)[0]);
+      shuffle(enemyInventory);
+      for (let i = 0; i < 2 && enemyInventory.length; i++) enemyHand.push(enemyInventory.pop());
+    };
     let faith = 0;
     let boughtThisTurn = false;
     let usedCrossThisTurn = false;
@@ -1194,10 +1221,7 @@
     renderInventory();
 
     // The enemy follows the same hand and inventory rules.
-    const guaranteedEnemyIndex = enemyInventory.findIndex((card) => card.cost === 0);
-    if (guaranteedEnemyIndex !== -1) enemyHand.push(enemyInventory.splice(guaranteedEnemyIndex, 1)[0]);
-    shuffle(enemyInventory);
-    for (let i = 0; i < 2 && enemyInventory.length; i++) enemyHand.push(enemyInventory.pop());
+    setupEnemyLevel(0);
 
     const toggleBackpack = (event) => {
       event.stopPropagation();
@@ -1391,6 +1415,7 @@
     const startLevel = (index) => {
       currentPhase = index;
       clearBoard();
+      setupEnemyLevel(index);
       playerScore = 0;
       enemyScore = 0;
       faith = 0;
