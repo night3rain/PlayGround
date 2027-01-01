@@ -1596,10 +1596,12 @@
 
     .bestiary-panel {
       position: relative;
-      width: min(92vw, 420px);
-      max-height: 82dvh;
-      overflow-y: auto;
-      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      width: min(94vw, 600px);
+      height: min(86dvh, 680px);
+      padding: 26px clamp(14px, 4vw, 22px) 18px;
+      overflow: hidden;
     }
 
     .bestiary-close {
@@ -1624,37 +1626,110 @@
       text-shadow: 0 2px 0 #4e3715;
     }
 
+    .bestiary-title {
+      flex: 0 0 auto;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .bestiary-intro {
+      flex: 0 0 auto;
+      margin: 0 0 12px;
+      color: #c9b38a;
+      font: 600 clamp(12px, 3.4vw, 14px)/1.4 Georgia, "Times New Roman", serif;
+      text-align: center;
+    }
+
     .bestiary-list {
+      flex: 1 1 auto;
+      min-height: 0;
       display: grid;
-      gap: 10px;
+      align-content: start;
+      gap: 12px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      padding-right: 6px;
       text-align: left;
+      scrollbar-width: thin;
+      scrollbar-color: #8b6a3c #1c140d;
+    }
+
+    .bestiary-list::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .bestiary-list::-webkit-scrollbar-track {
+      border-radius: 999px;
+      background: #1c140d;
+    }
+
+    .bestiary-list::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: #8b6a3c;
     }
 
     .bestiary-entry {
       display: grid;
       grid-template-columns: auto 1fr;
-      column-gap: 12px;
+      column-gap: 14px;
+      row-gap: 8px;
       align-items: center;
-      padding: 10px 12px;
+      padding: 14px;
       border: 2px solid #5c4529;
       border-radius: 9px;
       background: #261c13;
     }
 
     .bestiary-icon {
-      grid-row: span 2;
-      font-size: 34px;
+      font-size: 46px;
       line-height: 1;
     }
 
+    .bestiary-heading {
+      min-width: 0;
+    }
+
     .bestiary-name {
+      margin: 0 0 6px;
       color: #e9d9b4;
-      font: 700 17px/1.2 Georgia, "Times New Roman", serif;
+      font: 700 clamp(18px, 5vw, 21px)/1.2 Georgia, "Times New Roman", serif;
     }
 
     .bestiary-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .bestiary-stat {
+      padding: 4px 8px;
+      border: 1px solid #5c4529;
+      border-radius: 6px;
+      background: #1c140d;
+      color: #e9d9b4;
+      font: 700 12px/1.2 Georgia, "Times New Roman", serif;
+      white-space: nowrap;
+    }
+
+    .bestiary-description,
+    .bestiary-tip {
+      grid-column: 1 / -1;
+      margin: 0;
+    }
+
+    .bestiary-description {
+      color: #d8c7a2;
+      font: 600 clamp(13px, 3.6vw, 15px)/1.45 Georgia, "Times New Roman", serif;
+    }
+
+    .bestiary-tip {
       color: #c9b38a;
-      font: 600 13px/1.35 Georgia, "Times New Roman", serif;
+      font: 600 clamp(12px, 3.4vw, 13.5px)/1.4 Georgia, "Times New Roman", serif;
+    }
+
+    .bestiary-tip strong {
+      color: #ffdb7f;
     }
 
     .exit-panel p {
@@ -1698,6 +1773,7 @@
     <div class="bestiary-panel">
       <button class="bestiary-close" type="button" aria-label="Fechar bestiário">×</button>
       <h2 class="bestiary-title" id="bestiary-title">Bestiário</h2>
+      <p class="bestiary-intro">Cada animal ataca para frente (↑) com 1 de força. A vida indica quantos golpes ele suporta antes de cair.</p>
       <div class="bestiary-list"></div>
     </div>
   </section>
@@ -3063,15 +3139,38 @@
     const exitScreen = document.querySelector('.exit-screen');
     const exitBack = exitScreen.querySelector('.exit-back');
 
+    const BESTIARY_DETAILS = {
+      'Pássaro': {
+        description: 'Criatura leve e veloz. É a primeira linha de ataque e ajuda a preencher o tabuleiro sem gastar fé.',
+        tip: 'Use como isca ou para garantir pontos quando a coluna inimiga estiver livre.'
+      },
+      'Esquilo': {
+        description: 'Animal ágil e resistente na medida certa. Suporta um golpe antes de cair e mantém a pressão na coluna.',
+        tip: 'Combine com cartas de maior vida para proteger a retaguarda.'
+      },
+      'Coelho': {
+        description: 'O animal mais resistente do bestiário. Aguenta três golpes e segura a linha enquanto os aliados atacam.',
+        tip: 'Posicione na coluna mais ameaçada para ganhar tempo e somar pontos.'
+      }
+    };
+
     const renderBestiary = () => {
       bestiaryList.replaceChildren();
       animalTypes.forEach((type) => {
+        const detail = BESTIARY_DETAILS[type.name] || { description: '', tip: '' };
         const entry = document.createElement('article');
         entry.className = 'bestiary-entry';
         entry.innerHTML = `
           <span class="bestiary-icon" aria-hidden="true">${type.animal}</span>
-          <span class="bestiary-name">${type.name}</span>
-          <span class="bestiary-stats">↑ Ataque 1 · ♥ Vida ${type.hp}</span>
+          <div class="bestiary-heading">
+            <h3 class="bestiary-name">${type.name}</h3>
+            <div class="bestiary-stats">
+              <span class="bestiary-stat">↑ Ataque 1</span>
+              <span class="bestiary-stat">♥ Vida ${type.hp}</span>
+            </div>
+          </div>
+          <p class="bestiary-description">${detail.description}</p>
+          <p class="bestiary-tip"><strong>Dica:</strong> ${detail.tip}</p>
         `;
         bestiaryList.appendChild(entry);
       });
