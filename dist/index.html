@@ -660,6 +660,39 @@
         drop-shadow(0 8px 5px rgb(0 0 0 / 86%));
     }
 
+    .dagger.is-active {
+      filter:
+        drop-shadow(0 0 5px rgb(255 215 105 / 95%))
+        drop-shadow(0 0 12px rgb(255 180 54 / 85%))
+        drop-shadow(0 8px 5px rgb(0 0 0 / 86%));
+    }
+
+    .dagger-status {
+      position: absolute;
+      left: 8%;
+      bottom: calc(100% + 14px);
+      padding: 5px 9px;
+      border: 1px solid #e3be5a;
+      border-radius: 999px;
+      background: rgb(28 22 12 / 94%);
+      color: #ffe39a;
+      font: 700 11px/1.2 system-ui, sans-serif;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      opacity: 0;
+      visibility: hidden;
+      transform: rotate(8deg) translateY(4px);
+      transition: opacity 160ms ease, transform 160ms ease, visibility 160ms ease;
+      pointer-events: none;
+      box-shadow: 0 0 10px rgb(255 190 68 / 50%);
+    }
+
+    .dagger.is-active .dagger-status {
+      opacity: 1;
+      visibility: visible;
+      transform: rotate(8deg) translateY(0);
+    }
+
     .dagger::before {
       content: "";
       position: absolute;
@@ -731,7 +764,7 @@
   <button class="turn-bell" type="button" aria-label="Passar turno">🔔</button>
   <button class="bottom-cross" type="button" aria-label="Ganhar 1 de fé">✝</button>
   <span class="gold-counter" aria-label="Contador: 0">0</span>
-  <button class="dagger" type="button" aria-label="Sacrificar criatura para ganhar fé"></button>
+  <button class="dagger" type="button" aria-label="Ativar modo de sacrifício" aria-pressed="false"><span class="dagger-status" aria-hidden="true">Sacrifício ativo</span></button>
 
   <script>
     const animalTypes = [
@@ -853,11 +886,12 @@
       bottomCross.disabled = usedCrossThisTurn || boughtThisTurn;
 
       dagger.classList.toggle('is-active', sacrificeMode);
+      dagger.setAttribute('aria-pressed', String(sacrificeMode));
+      dagger.setAttribute('aria-label', sacrificeMode ? 'Desativar modo de sacrifício' : 'Ativar modo de sacrifício');
 
       hand.querySelectorAll('.hand-card').forEach((element) => {
         const card = cardsById.get(element.dataset.cardId);
         const unavailable = !card || faith < card.cost;
-        element.classList.toggle('is-disabled', unavailable);
         if (unavailable) element.classList.remove('is-selected');
       });
     };
