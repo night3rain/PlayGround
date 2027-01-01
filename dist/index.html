@@ -378,28 +378,34 @@
 
     .backpack-panel {
       position: fixed;
+      top: env(safe-area-inset-top);
       left: 50%;
-      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 64px);
-      width: min(82vw, 340px);
-      max-height: 58vh;
-      transform: translate(-50%, 18px) scale(.96);
+      width: 100%;
+      height: 100dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      transform: translate(-50%, 18px);
       opacity: 0;
       visibility: hidden;
       z-index: 40;
-      border: 3px solid #0b0906;
-      border-radius: 12px;
+      border: 0;
+      border-radius: 0;
       background:
         repeating-linear-gradient(168deg, transparent 0 9px, rgb(93 69 39 / 9%) 10px 11px, transparent 12px 18px),
         linear-gradient(145deg, #6f5737, #342719 48%, #17130d);
       box-shadow:
         inset 0 0 0 3px rgb(137 107 61 / 72%),
         0 18px 38px rgb(0 0 0 / 92%);
-      padding: 14px;
+      padding:
+        calc(env(safe-area-inset-top) + 28px)
+        max(16px, env(safe-area-inset-right))
+        calc(env(safe-area-inset-bottom) + 28px)
+        max(16px, env(safe-area-inset-left));
       transition: 180ms ease;
     }
 
     .backpack-panel.is-open {
-      transform: translate(-50%, 0) scale(1);
+      transform: translate(-50%, 0);
       opacity: 1;
       visibility: visible;
     }
@@ -414,6 +420,8 @@
     }
 
     .backpack-list {
+      width: min(100%, 420px);
+      margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
