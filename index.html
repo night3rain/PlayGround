@@ -1015,18 +1015,12 @@
       return cards;
     };
 
-    const enemyTypes = [
-      { animal: '🐺', name: 'Lobo', plural: 'lobos', cost: 0 },
-      { animal: '🐗', name: 'Javali', plural: 'javalis', cost: 1 },
-      { animal: '🦊', name: 'Raposa', plural: 'raposas', cost: 1 }
-    ];
     let nextEnemyCardId = 1;
     const makeEnemyCard = (type) => ({ ...type, id: `enemy-${nextEnemyCardId++}` });
-    const enemyInventory = [
-      makeEnemyCard(enemyTypes[0]), makeEnemyCard(enemyTypes[0]),
-      makeEnemyCard(enemyTypes[1]), makeEnemyCard(enemyTypes[1]),
-      makeEnemyCard(enemyTypes[2]), makeEnemyCard(enemyTypes[2])
-    ];
+    const enemyInventory = animalTypes.flatMap((type) => [
+      makeEnemyCard(type),
+      makeEnemyCard(type)
+    ]);
     const enemyCardsById = new Map(enemyInventory.map((card) => [String(card.id), card]));
     const enemyHand = [];
     let enemyFaith = 0;
