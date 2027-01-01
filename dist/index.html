@@ -343,7 +343,9 @@
         inset 0 0 0 2px rgb(209 172 102 / 38%),
         0 3px 7px rgb(0 0 0 / 78%),
         0 1px 0 rgb(176 139 82 / 28%);
-      pointer-events: none;
+      cursor: pointer;
+      pointer-events: auto;
+      -webkit-tap-highlight-color: transparent;
     }
 
     .backpack::before {
@@ -372,6 +374,91 @@
       border-radius: 3px;
       background: rgb(44 32 21 / 38%);
       box-shadow: inset 0 1px 2px rgb(224 184 112 / 20%);
+    }
+
+    .backpack-panel {
+      position: fixed;
+      left: 50%;
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 64px);
+      width: min(82vw, 340px);
+      max-height: 58vh;
+      transform: translate(-50%, 18px) scale(.96);
+      opacity: 0;
+      visibility: hidden;
+      z-index: 40;
+      border: 3px solid #0b0906;
+      border-radius: 12px;
+      background:
+        repeating-linear-gradient(168deg, transparent 0 9px, rgb(93 69 39 / 9%) 10px 11px, transparent 12px 18px),
+        linear-gradient(145deg, #6f5737, #342719 48%, #17130d);
+      box-shadow:
+        inset 0 0 0 3px rgb(137 107 61 / 72%),
+        0 18px 38px rgb(0 0 0 / 92%);
+      padding: 14px;
+      transition: 180ms ease;
+    }
+
+    .backpack-panel.is-open {
+      transform: translate(-50%, 0) scale(1);
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .backpack-title {
+      margin: 0 0 12px;
+      color: #c7a34b;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 17px;
+      text-align: center;
+      text-shadow: 0 2px 0 #4e3715, 0 3px 6px rgb(0 0 0 / 88%);
+    }
+
+    .backpack-list {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      align-items: end;
+    }
+
+    .animal-stack {
+      display: grid;
+      justify-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .animal-cards {
+      position: relative;
+      width: 58px;
+      height: 82px;
+    }
+
+    .animal-cards .mini-card {
+      position: absolute;
+      width: 58px;
+      aspect-ratio: 5 / 7;
+      border: 2px solid #0b0a07;
+      border-radius: 7px;
+      background:
+        radial-gradient(ellipse at 50% 47%, #eee1b9 0, #d4c192 66%, #b39a69 100%),
+        #d4c192;
+      box-shadow: inset 0 0 0 2px rgb(137 107 61 / 72%), 0 5px 8px rgb(0 0 0 / 72%);
+      display: grid;
+      place-items: center;
+      color: #21190f;
+      font-size: 28px;
+    }
+
+    .animal-cards .mini-card:nth-child(2) {
+      transform: translate(4px, 4px);
+    }
+
+    .animal-count {
+      color: #f1e6c8;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 13px;
+      font-weight: 700;
+      text-shadow: 0 2px 3px #000;
     }
 
     .deck {
@@ -559,13 +646,46 @@
     </div>
   </aside>
 
-  <div class="backpack" aria-label="Mochila"></div>
+  <div class="backpack" aria-label="Mochila" role="button" tabindex="0"></div>
+  <section class="backpack-panel" aria-label="Animais do jogador" aria-hidden="true">
+    <h2 class="backpack-title">Mochila</h2>
+    <div class="backpack-list">
+      <div class="animal-stack">
+        <div class="animal-cards"><span class="mini-card">🐦</span><span class="mini-card">🐦</span></div>
+        <span class="animal-count">2 pássaros</span>
+      </div>
+      <div class="animal-stack">
+        <div class="animal-cards"><span class="mini-card">🐿️</span><span class="mini-card">🐿️</span></div>
+        <span class="animal-count">2 esquilos</span>
+      </div>
+      <div class="animal-stack">
+        <div class="animal-cards"><span class="mini-card">🐇</span><span class="mini-card">🐇</span></div>
+        <span class="animal-count">2 coelhos</span>
+      </div>
+    </div>
+  </section>
   <div class="deck" aria-label="Baralho virado para baixo"></div>
   <span class="bottom-cross" aria-label="Cruz">✝</span>
   <span class="gold-counter" aria-label="Contador: 0">0</span>
   <div class="dagger" aria-label="Adaga"></div>
 
   <script>
+    const backpack = document.querySelector('.backpack');
+    const backpackPanel = document.querySelector('.backpack-panel');
+
+    const toggleBackpack = (event) => {
+      event.stopPropagation();
+      const isOpen = backpackPanel.classList.toggle('is-open');
+      backpackPanel.setAttribute('aria-hidden', String(!isOpen));
+    };
+
+    backpack.addEventListener('click', toggleBackpack);
+    backpack.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' || event.key === ' ') toggleBackpack(event);
+    });
+
+    backpackPanel.addEventListener('click', (event) => event.stopPropagation());
+
     document.querySelectorAll('.hand-card').forEach((card) => {
       card.addEventListener('click', (event) => {
         event.stopPropagation();
@@ -589,6 +709,8 @@
       document.querySelectorAll('.hand-card.is-selected').forEach((selected) => {
         selected.classList.remove('is-selected');
       });
+      backpackPanel.classList.remove('is-open');
+      backpackPanel.setAttribute('aria-hidden', 'true');
     });
   </script>
 </body>
