@@ -1364,8 +1364,8 @@
     const passPlayerTurn = () => {
       if (turnPhase !== 'player') return;
       resolvePlayerAttack();
-      runEnemyTurn();
       resolveEnemyRound();
+      runEnemyTurn();
       faith = 0;
       boughtThisTurn = false;
       usedCrossThisTurn = false;
