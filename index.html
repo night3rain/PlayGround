@@ -127,6 +127,11 @@
       overflow: hidden;
     }
 
+    .card-slot.is-player-row {
+      outline: 1px solid rgb(93 134 168 / 68%);
+      outline-offset: 1px;
+    }
+
     .card-slot::before,
     .card-slot::after {
       content: "";
@@ -688,13 +693,13 @@
     <div class="card-slot"></div>
     <div class="card-slot"></div>
     <div class="card-slot"></div>
-    <div class="card-slot"></div>
-    <div class="card-slot"></div>
-    <div class="card-slot"></div>
-    <div class="card-slot"></div>
+    <div class="card-slot is-player-row"></div>
+    <div class="card-slot is-player-row"></div>
+    <div class="card-slot is-player-row"></div>
+    <div class="card-slot is-player-row"></div>
   </main>
 
-  <aside class="hand" aria-label="Mão com 3 cartas">
+  <aside class="hand" aria-label="Mão do jogador, máximo de 5 cartas">
   </aside>
 
   <div class="backpack" aria-label="Mochila" role="button" tabindex="0"></div>
@@ -731,6 +736,7 @@
       return cards;
     };
 
+    const MAX_HAND_SIZE = 5;
     const hand = document.querySelector('.hand');
     const backpack = document.querySelector('.backpack');
     const backpackPanel = document.querySelector('.backpack-panel');
@@ -787,6 +793,7 @@
     };
 
     const addToHand = (card) => {
+      if (!card || hand.querySelectorAll('.hand-card').length >= MAX_HAND_SIZE) return false;
       const element = document.createElement('div');
       element.className = 'hand-card';
       element.dataset.cardId = card.id;
@@ -795,6 +802,7 @@
       hand.appendChild(element);
       syncHandLayout();
       bindHandCard(element);
+      return true;
     };
 
     const returnToInventory = (card) => {
@@ -805,7 +813,7 @@
     };
 
     const drawToHand = () => {
-      if (hand.querySelectorAll('.hand-card').length >= 5 || inventory.length === 0) return;
+      if (hand.querySelectorAll('.hand-card').length >= MAX_HAND_SIZE || inventory.length === 0) return;
       shuffle(inventory);
       const card = inventory.pop();
       addToHand(card);
@@ -838,7 +846,7 @@
       slot.addEventListener('click', (event) => {
         event.stopPropagation();
         const selected = hand.querySelector('.hand-card.is-selected');
-        if (!selected || slot.firstElementChild) return;
+        if (!selected || !slot.classList.contains('is-player-row') || slot.firstElementChild) return;
         const card = cardsById.get(selected.dataset.cardId);
         selected.remove();
         syncHandLayout();
