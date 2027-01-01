@@ -266,11 +266,48 @@
       text-shadow: 0 1px 0 rgb(255 255 255 / 50%);
     }
 
-    .hand-card:nth-child(1) { --rotation: -18deg; --lift: 6px; left: 31%; z-index: 5; }
-    .hand-card:nth-child(2) { --rotation: -9deg; --lift: 13px; left: 40.25%; z-index: 4; }
-    .hand-card:nth-child(3) { --rotation: 0deg; --lift: 17px; left: 49.5%; z-index: 3; }
-    .hand-card:nth-child(4) { --rotation: 9deg; --lift: 13px; left: 58.75%; z-index: 2; }
-    .hand-card:nth-child(5) { --rotation: 18deg; --lift: 6px; left: 68%; z-index: 1; }
+    .hand-card:nth-child(1) { --rotation: -12deg; --lift: 7px; left: 35%; z-index: 5; }
+    .hand-card:nth-child(2) { --rotation: 0deg; --lift: 17px; left: 50%; z-index: 4; }
+    .hand-card:nth-child(3) { --rotation: 12deg; --lift: 7px; left: 65%; z-index: 3; }
+    .hand-card:nth-child(n + 4) { --rotation: 0deg; --lift: 17px; left: 50%; z-index: 2; }
+    .hand[data-count="4"] .hand-card:nth-child(1) { --rotation: -12deg; left: 29%; }
+    .hand[data-count="4"] .hand-card:nth-child(2) { --rotation: -4deg; left: 43%; }
+    .hand[data-count="4"] .hand-card:nth-child(3) { --rotation: 4deg; left: 57%; }
+    .hand[data-count="4"] .hand-card:nth-child(4) { --rotation: 12deg; left: 71%; }
+    .hand[data-count="5"] .hand-card:nth-child(1) { --rotation: -18deg; --lift: 6px; left: 20%; }
+    .hand[data-count="5"] .hand-card:nth-child(2) { --rotation: -9deg; --lift: 13px; left: 35%; }
+    .hand[data-count="5"] .hand-card:nth-child(3) { --rotation: 0deg; --lift: 17px; left: 50%; }
+    .hand[data-count="5"] .hand-card:nth-child(4) { --rotation: 9deg; --lift: 13px; left: 65%; }
+    .hand[data-count="5"] .hand-card:nth-child(5) { --rotation: 18deg; --lift: 6px; left: 80%; }
+
+    .board-card {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 2px solid #0b0a07;
+      border-radius: clamp(5px, 1.4vw, 8px);
+      background: linear-gradient(145deg, #9a7947, #342719 50%, #17130d);
+      box-shadow: inset 0 0 0 2px #17120c, inset 0 0 0 4px rgb(137 107 61 / 72%), 0 3px 7px rgb(0 0 0 / 75%);
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .board-card::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px solid rgb(69 49 25 / 88%);
+      border-radius: 3px;
+      background: radial-gradient(ellipse at 50% 47%, #eee1b9 0, #d4c192 66%, #b39a69 100%);
+      pointer-events: none;
+    }
+
+    .board-card .bird-icon { top: 34%; font-size: clamp(17px, 5vw, 23px); }
+    .board-card .attack-direction { top: 66%; }
+    .board-card .card-stat { top: 5px; transform: scale(.82); }
+    .board-card .attack-stat { left: 1px; }
+    .board-card .life-stat { right: 1px; }
 
     .hand-card.is-selected {
       --lift: 82px;
@@ -378,13 +415,13 @@
 
     .backpack-panel {
       position: fixed;
-      top: calc(env(safe-area-inset-top) + 14px);
+      top: 50%;
       left: 50%;
       width: min(92vw, 420px);
-      height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 28px);
+      height: min(70dvh, 500px);
       overflow-y: auto;
       overscroll-behavior: contain;
-      transform: translate(-50%, 18px);
+      transform: translate(-50%, calc(-50% + 18px));
       opacity: 0;
       visibility: hidden;
       z-index: 40;
@@ -405,7 +442,7 @@
     }
 
     .backpack-panel.is-open {
-      transform: translate(-50%, 0);
+      transform: translate(-50%, -50%);
       opacity: 1;
       visibility: visible;
     }
@@ -492,48 +529,22 @@
       position: fixed;
       right: max(12px, env(safe-area-inset-right));
       top: 50%;
-      width: clamp(64px, 18vw, 82px);
-      height: clamp(64px, 18vw, 82px);
+      width: 36px;
+      height: 42px;
       transform: translateY(-50%);
       z-index: 18;
-      border: 3px solid #0b0906;
-      border-radius: 50%;
-      background:
-        radial-gradient(circle at 50% 43%, #fff4a8 0 8%, #e6c45b 24%, #b48327 48%, #5f3d13 74%, #241707 100%);
-      box-shadow:
-        inset 0 0 0 3px rgb(255 236 132 / 58%),
-        inset 0 -10px 16px rgb(83 48 8 / 72%),
-        0 8px 16px rgb(0 0 0 / 88%),
-        0 0 14px rgb(206 157 62 / 38%);
+      display: grid;
+      place-items: center;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: #e6c45b;
+      font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
+      font-size: 30px;
+      line-height: 1;
+      filter: drop-shadow(0 3px 4px rgb(0 0 0 / 90%));
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
-    }
-
-    .turn-bell::before {
-      content: "";
-      position: absolute;
-      left: 50%;
-      top: -11%;
-      width: 24%;
-      height: 18%;
-      transform: translateX(-50%);
-      border: 2px solid #4b351c;
-      border-radius: 50% 50% 20% 20%;
-      background: linear-gradient(145deg, #fff0a1, #a67820 70%, #4d330f);
-      box-shadow: 0 2px 4px rgb(0 0 0 / 70%);
-    }
-
-    .turn-bell::after {
-      content: "";
-      position: absolute;
-      left: 50%;
-      bottom: 12%;
-      width: 28%;
-      height: 12%;
-      transform: translateX(-50%);
-      border-radius: 50%;
-      background: radial-gradient(circle at 50% 35%, #fff1a4, #815817 68%, #2b1a08);
-      box-shadow: 0 2px 5px rgb(0 0 0 / 78%);
     }
 
     .deck {
@@ -683,79 +694,35 @@
     <div class="card-slot"></div>
   </main>
 
-  <aside class="hand" aria-label="Mão com 5 cartas">
-    <div class="hand-card" aria-label="Carta de pássaro: ataque 1 para frente, vida 1">
-      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
-      <span class="bird-icon" aria-hidden="true">🐦</span>
-      <span class="faith-cost" aria-label="Custo em fé: 0">0</span>
-      <span class="attack-direction" aria-hidden="true">↑</span>
-      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
-    </div>
-    <div class="hand-card" aria-label="Carta de pássaro: ataque 1 para frente, vida 1">
-      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
-      <span class="bird-icon" aria-hidden="true">🐦</span>
-      <span class="faith-cost" aria-label="Custo em fé: 0">0</span>
-      <span class="attack-direction" aria-hidden="true">↑</span>
-      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
-    </div>
-    <div class="hand-card" aria-label="Carta de pássaro: ataque 1 para frente, vida 1">
-      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
-      <span class="bird-icon" aria-hidden="true">🐦</span>
-      <span class="faith-cost" aria-label="Custo em fé: 0">0</span>
-      <span class="attack-direction" aria-hidden="true">↑</span>
-      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
-    </div>
-    <div class="hand-card" aria-label="Carta de pássaro: ataque 1 para frente, vida 1">
-      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
-      <span class="bird-icon" aria-hidden="true">🐦</span>
-      <span class="faith-cost" aria-label="Custo em fé: 0">0</span>
-      <span class="attack-direction" aria-hidden="true">↑</span>
-      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
-    </div>
-    <div class="hand-card" aria-label="Carta de pássaro: ataque 1 para frente, vida 1">
-      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
-      <span class="bird-icon" aria-hidden="true">🐦</span>
-      <span class="faith-cost" aria-label="Custo em fé: 0">0</span>
-      <span class="attack-direction" aria-hidden="true">↑</span>
-      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>
-    </div>
+  <aside class="hand" aria-label="Mão com 3 cartas">
   </aside>
 
   <div class="backpack" aria-label="Mochila" role="button" tabindex="0"></div>
   <section class="backpack-panel" aria-label="Animais do jogador" aria-hidden="true">
     <button class="backpack-close" type="button" aria-label="Fechar mochila">×</button>
     <h2 class="backpack-title">Mochila</h2>
-    <div class="backpack-list">
-      <div class="animal-stack">
-        <div class="animal-cards"><span class="mini-card">🐦</span><span class="mini-card">🐦</span></div>
-        <span class="animal-count">2 pássaros</span>
-      </div>
-      <div class="animal-stack">
-        <div class="animal-cards"><span class="mini-card">🐿️</span><span class="mini-card">🐿️</span></div>
-        <span class="animal-count">2 esquilos</span>
-      </div>
-      <div class="animal-stack">
-        <div class="animal-cards"><span class="mini-card">🐇</span><span class="mini-card">🐇</span></div>
-        <span class="animal-count">2 coelhos</span>
-      </div>
-    </div>
+    <div class="backpack-list"></div>
   </section>
   <button class="deck" type="button" aria-label="Comprar carta do inventário"></button>
-  <button class="turn-bell" type="button" aria-label="Passar turno"></button>
+  <button class="turn-bell" type="button" aria-label="Passar turno">🔔</button>
   <span class="bottom-cross" aria-label="Cruz">✝</span>
   <span class="gold-counter" aria-label="Contador: 0">0</span>
   <div class="dagger" aria-label="Adaga"></div>
 
   <script>
-    const inventory = [
-      { animal: '🐦', name: 'Pássaro' },
-      { animal: '🐦', name: 'Pássaro' },
-      { animal: '🐿️', name: 'Esquilo' },
-      { animal: '🐿️', name: 'Esquilo' },
-      { animal: '🐇', name: 'Coelho' },
-      { animal: '🐇', name: 'Coelho' }
+    const animalTypes = [
+      { animal: '🐦', name: 'Pássaro', plural: 'pássaros' },
+      { animal: '🐿️', name: 'Esquilo', plural: 'esquilos' },
+      { animal: '🐇', name: 'Coelho', plural: 'coelhos' }
     ];
-
+    let nextCardId = 1;
+    const makeCard = (type) => ({ ...type, id: nextCardId++ });
+    const inventory = [
+      makeCard(animalTypes[0]), makeCard(animalTypes[0]),
+      makeCard(animalTypes[1]), makeCard(animalTypes[1]),
+      makeCard(animalTypes[2]), makeCard(animalTypes[2])
+    ];
+    const cardsById = new Map(inventory.map((card) => [String(card.id), card]));
     const shuffle = (cards) => {
       for (let i = cards.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -764,84 +731,144 @@
       return cards;
     };
 
+    const hand = document.querySelector('.hand');
     const backpack = document.querySelector('.backpack');
     const backpackPanel = document.querySelector('.backpack-panel');
+    const backpackList = backpackPanel.querySelector('.backpack-list');
+    const createCardFace = (card) => `
+      <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
+      <span class="bird-icon" aria-hidden="true">${card.animal}</span>
+      <span class="faith-cost" aria-label="Custo em fé: 0">0</span>
+      <span class="attack-direction" aria-hidden="true">↑</span>
+      <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>`;
+
+    const renderInventory = () => {
+      backpackList.replaceChildren();
+      animalTypes.forEach((type) => {
+        const cards = inventory.filter((card) => card.name === type.name);
+        if (!cards.length) return;
+        const stack = document.createElement('div');
+        stack.className = 'animal-stack';
+        const faces = document.createElement('div');
+        faces.className = 'animal-cards';
+        cards.slice(0, 2).forEach(() => {
+          const mini = document.createElement('span');
+          mini.className = 'mini-card';
+          mini.textContent = type.animal;
+          faces.appendChild(mini);
+        });
+        const count = document.createElement('span');
+        count.className = 'animal-count';
+        count.textContent = `${cards.length} ${type.plural}`;
+        stack.append(faces, count);
+        backpackList.appendChild(stack);
+      });
+      if (!inventory.length) backpackList.textContent = 'Mochila vazia';
+    };
+
+    const bindHandCard = (element) => {
+      element.addEventListener('click', (event) => {
+        event.stopPropagation();
+        if (element.classList.contains('is-selected')) {
+          element.classList.remove('is-selected');
+          return;
+        }
+        const selected = hand.querySelector('.hand-card.is-selected');
+        if (selected) {
+          selected.classList.remove('is-selected');
+          return;
+        }
+        element.classList.add('is-selected');
+      });
+    };
+
+    const syncHandLayout = () => {
+      hand.dataset.count = hand.querySelectorAll('.hand-card').length;
+    };
+
+    const addToHand = (card) => {
+      const element = document.createElement('div');
+      element.className = 'hand-card';
+      element.dataset.cardId = card.id;
+      element.setAttribute('aria-label', `Carta de ${card.name}: ataque 1 para frente, vida 1`);
+      element.innerHTML = createCardFace(card);
+      hand.appendChild(element);
+      syncHandLayout();
+      bindHandCard(element);
+    };
+
+    const returnToInventory = (card) => {
+      if (!card) return;
+      inventory.push(card);
+      shuffle(inventory);
+      renderInventory();
+    };
+
+    const drawToHand = () => {
+      if (hand.querySelectorAll('.hand-card').length >= 5 || inventory.length === 0) return;
+      shuffle(inventory);
+      const card = inventory.pop();
+      addToHand(card);
+      renderInventory();
+    };
+
+    // Guarantee one bird, then draw two random cards from the remaining collection.
+    const guaranteedBirdIndex = inventory.findIndex((card) => card.name === 'Pássaro');
+    if (guaranteedBirdIndex !== -1) addToHand(inventory.splice(guaranteedBirdIndex, 1)[0]);
+    shuffle(inventory);
+    for (let i = 0; i < 2 && inventory.length; i++) addToHand(inventory.pop());
+    renderInventory();
 
     const toggleBackpack = (event) => {
       event.stopPropagation();
       const isOpen = backpackPanel.classList.toggle('is-open');
       backpackPanel.setAttribute('aria-hidden', String(!isOpen));
     };
-
     backpack.addEventListener('click', toggleBackpack);
     backpack.addEventListener('keydown', (event) => {
       if (event.key === 'Enter' || event.key === ' ') toggleBackpack(event);
     });
-
     backpackPanel.addEventListener('click', (event) => event.stopPropagation());
-
     backpackPanel.querySelector('.backpack-close').addEventListener('click', () => {
       backpackPanel.classList.remove('is-open');
       backpackPanel.setAttribute('aria-hidden', 'true');
     });
 
-    const bindHandCard = (card) => {
-      card.addEventListener('click', (event) => {
+    document.querySelectorAll('.card-slot').forEach((slot) => {
+      slot.addEventListener('click', (event) => {
         event.stopPropagation();
-
-        if (card.classList.contains('is-selected')) {
-          card.classList.remove('is-selected');
-          return;
-        }
-
-        const selectedCard = document.querySelector('.hand-card.is-selected');
-        if (selectedCard) {
-          selectedCard.classList.remove('is-selected');
-          return;
-        }
-
-        card.classList.add('is-selected');
+        const selected = hand.querySelector('.hand-card.is-selected');
+        if (!selected || slot.firstElementChild) return;
+        const card = cardsById.get(selected.dataset.cardId);
+        selected.remove();
+        syncHandLayout();
+        const deployed = document.createElement('div');
+        deployed.className = 'board-card';
+        deployed.dataset.cardId = card.id;
+        deployed.setAttribute('aria-label', `${card.name} em campo; toque para sacrificar e devolver à mochila`);
+        deployed.innerHTML = createCardFace(card);
+        deployed.addEventListener('click', (boardEvent) => {
+          boardEvent.stopPropagation();
+          deployed.remove();
+          returnToInventory(card);
+        });
+        slot.appendChild(deployed);
       });
-    };
-
-    document.querySelectorAll('.hand-card').forEach(bindHandCard);
+    });
 
     document.querySelector('.deck').addEventListener('click', (event) => {
       event.stopPropagation();
-      const availableCards = document.querySelectorAll('.hand-card').length;
-      if (availableCards >= 5 || inventory.length === 0) return;
-
-      shuffle(inventory);
-      const drawn = inventory.pop();
-
-      const card = document.createElement('div');
-      card.className = 'hand-card';
-      card.setAttribute('aria-label', `Carta de ${drawn.name}: ataque 1 para frente, vida 1`);
-      card.innerHTML = `
-        <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">1</span></span>
-        <span class="bird-icon" aria-hidden="true">${drawn.animal}</span>
-        <span class="faith-cost" aria-label="Custo em fé: 0">0</span>
-        <span class="attack-direction" aria-hidden="true">↑</span>
-        <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">1</span></span>`;
-
-      document.querySelector('.hand').appendChild(card);
-      bindHandCard(card);
-
-      if (document.querySelectorAll('.hand-card').length > 5) {
-        card.remove();
-        inventory.push(drawn);
-      }
+      drawToHand();
     });
 
     document.querySelector('.turn-bell').addEventListener('click', (event) => {
       event.stopPropagation();
       shuffle(inventory);
+      renderInventory();
     });
 
     document.addEventListener('click', () => {
-      document.querySelectorAll('.hand-card.is-selected').forEach((selected) => {
-        selected.classList.remove('is-selected');
-      });
+      hand.querySelectorAll('.hand-card.is-selected').forEach((selected) => selected.classList.remove('is-selected'));
       backpackPanel.classList.remove('is-open');
       backpackPanel.setAttribute('aria-hidden', 'true');
     });
