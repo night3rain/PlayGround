@@ -768,15 +768,60 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      gap: var(--map-step);
+      padding: 0 46px;
+    }
+
+    .map-lines {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .map-edge-shadow {
+      fill: none;
+      stroke: #020201;
+      stroke-width: 9;
+      stroke-linecap: round;
+    }
+
+    .map-edge {
+      fill: none;
+      stroke: #020201;
+      stroke-width: 4;
+      stroke-linecap: round;
+      transition: stroke 180ms ease;
+    }
+
+    .map-edge.is-gold {
+      stroke: #d8a94c;
+      filter: drop-shadow(0 0 4px rgb(255 202 85 / 65%));
+    }
+
+    .map-row {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 24px 24px;
+      column-gap: clamp(68px, 21vw, 108px);
+      align-items: center;
+      justify-content: center;
+      min-height: 24px;
+    }
+
+    .map-row.is-single .map-dot {
+      grid-column: 1 / -1;
+      justify-self: center;
     }
 
     .map-dot {
       position: relative;
-      z-index: 1;
       width: 24px;
       height: 24px;
-      flex: 0 0 24px;
-      margin: 0 0 var(--map-step);
       padding: 0;
       appearance: none;
       border: 3px solid #17110a;
@@ -788,35 +833,6 @@
         0 4px 8px rgb(0 0 0 / 78%);
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
-    }
-
-    .map-dot:last-child {
-      margin-bottom: 0;
-    }
-
-    .map-dot::after {
-      content: "";
-      position: absolute;
-      z-index: -1;
-      top: calc(100% + 3px);
-      left: 50%;
-      width: 4px;
-      height: var(--map-step);
-      transform: translateX(-50%);
-      border-radius: 999px;
-      background: #020201;
-      box-shadow: 0 0 0 2px rgb(0 0 0 / 80%);
-    }
-
-    .map-dot:last-child::after {
-      display: none;
-    }
-
-    .map-dot.has-gold-line::after {
-      background: linear-gradient(180deg, #f2d17b 0%, #c08a35 55%, #8b5c20 100%);
-      box-shadow:
-        0 0 0 2px rgb(48 29 7 / 88%),
-        0 0 10px rgb(255 202 85 / 58%);
     }
 
     .map-dot.is-locked {
@@ -1789,28 +1805,7 @@
       <span class="silver-count">0</span>
     </div>
     <div class="map-scroll">
-      <div class="map-track" role="group" aria-label="Mapa vertical com 20 pontos">
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-        <button class="map-dot" type="button"></button>
-      </div>
+      <div class="map-track" role="group" aria-label="Mapa da floresta"></div>
     </div>
   </section>
 
@@ -2988,15 +2983,64 @@
     });
 
     const mapScreen = document.querySelector('.map-screen');
-    const mapDots = [...document.querySelectorAll('.map-dot')];
+    const mapTrack = mapScreen.querySelector('.map-track');
     const resultScreen = document.querySelector('.result-screen');
     const resultTitle = resultScreen.querySelector('.result-title');
     const resultDetail = resultScreen.querySelector('.result-detail');
     const resultPrimary = resultScreen.querySelector('.result-primary');
     const resultSecondary = resultScreen.querySelector('.result-secondary');
-    const completedPhases = new Set();
-    let currentPhase = null;
+
+    const MAP_ROWS = 20;
+    const FORK_LENGTH = 2 + Math.floor(Math.random() * 3);
+    const FORK_START_ROW = 2 + Math.floor(Math.random() * (MAP_ROWS - FORK_LENGTH - 4));
+    const FORK_MERGE_ROW = FORK_START_ROW + FORK_LENGTH + 1;
+
+    const mapRows = [];
+    const mapNodes = [];
+    const mapEdges = [];
+
+    for (let row = 0; row < MAP_ROWS; row++) {
+      const isBranch = row > FORK_START_ROW && row < FORK_MERGE_ROW;
+      const lanes = isBranch ? ['left', 'right'] : [null];
+      const nodes = lanes.map((lane) => {
+        const node = {
+          id: lane ? `r${row}${lane}` : `r${row}`,
+          row,
+          lane,
+          predecessors: [],
+          successors: []
+        };
+        mapNodes.push(node);
+        return node;
+      });
+      mapRows.push(nodes);
+    }
+
+    for (let row = 1; row < mapRows.length; row++) {
+      const previousRow = mapRows[row - 1];
+      const currentRow = mapRows[row];
+      currentRow.forEach((node) => {
+        const predecessors = previousRow.filter((previous) => {
+          if (previousRow.length === 1 || currentRow.length === 1) return true;
+          return previous.lane === node.lane;
+        });
+        predecessors.forEach((previous) => {
+          node.predecessors.push(previous.id);
+          previous.successors.push(node.id);
+          mapEdges.push({ from: previous.id, to: node.id });
+        });
+      });
+    }
+
+    const mapNodeById = new Map(mapNodes.map((node) => [node.id, node]));
+    const completedNodes = new Set();
+    let currentNode = null;
     let mapStarting = false;
+    let mapLines = null;
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    const isNodeAvailable = (node) => !completedNodes.has(node.id)
+      && (node.predecessors.length === 0 || node.predecessors.some((id) => completedNodes.has(id)));
 
     const hideResultScreen = () => {
       resultScreen.classList.remove('is-open', 'is-victory', 'is-defeat');
@@ -3005,14 +3049,14 @@
 
     const showResultScreen = (winner) => {
       const victory = winner === 'player';
-      const isLastPhase = currentPhase === mapDots.length - 1;
+      const isLastPhase = currentNode && currentNode.row === MAP_ROWS - 1;
       resultScreen.classList.toggle('is-victory', victory);
       resultScreen.classList.toggle('is-defeat', !victory);
       resultTitle.textContent = victory ? 'Vitória!' : 'Derrota';
       resultDetail.textContent = victory
         ? (isLastPhase
-          ? `Você fez ${WIN_SCORE} pontos e concluiu todas as ${mapDots.length} fases da campanha!`
-          : `Você fez ${WIN_SCORE} pontos e concluiu a fase ${currentPhase + 1}.`)
+          ? `Você fez ${WIN_SCORE} pontos e concluiu todas as ${MAP_ROWS} fases da campanha!`
+          : `Você fez ${WIN_SCORE} pontos e concluiu a fase ${currentNode.row + 1}.`)
         : `O inimigo chegou a ${WIN_SCORE} pontos primeiro. Reorganize suas cartas e tente novamente.`;
       resultPrimary.textContent = victory ? 'Continuar' : 'Tentar novamente';
       resultSecondary.textContent = victory ? '' : 'Voltar para a floresta';
@@ -3030,27 +3074,103 @@
       sacrificeMode = false;
       sacrificeBusy = false;
       hand.querySelectorAll('.hand-card.is-selected').forEach((selected) => selected.classList.remove('is-selected'));
-      if (winner === 'player' && currentPhase !== null) completedPhases.add(currentPhase);
+      if (winner === 'player' && currentNode) completedNodes.add(currentNode.id);
       updateTurnControls();
       showResultScreen(winner);
     };
 
-    const renderMap = () => {
-      const availableIndex = mapDots.findIndex((_, index) =>
-        !completedPhases.has(index) && (index === 0 || completedPhases.has(index - 1))
+    const drawMapLines = () => {
+      if (!mapLines || mapScreen.classList.contains('is-hidden')) return;
+      const trackRect = mapTrack.getBoundingClientRect();
+      if (!trackRect.width || !trackRect.height) return;
+      mapLines.setAttribute('viewBox', `0 0 ${trackRect.width} ${trackRect.height}`);
+      mapLines.setAttribute('width', String(trackRect.width));
+      mapLines.setAttribute('height', String(trackRect.height));
+      mapLines.replaceChildren();
+      const nodeElements = new Map(
+        [...mapTrack.querySelectorAll('.map-dot')].map((dot) => [dot.dataset.nodeId, dot])
       );
-      mapDots.forEach((dot, index) => {
-        const completed = completedPhases.has(index);
-        const available = index === availableIndex;
-        const hasGoldLine = completed
-          && index < mapDots.length - 1
-          && (completedPhases.has(index + 1) || index + 1 === availableIndex);
+      mapEdges.forEach((edge) => {
+        const fromElement = nodeElements.get(edge.from);
+        const toElement = nodeElements.get(edge.to);
+        if (!fromElement || !toElement) return;
+        const fromRect = fromElement.getBoundingClientRect();
+        const toRect = toElement.getBoundingClientRect();
+        const x1 = fromRect.left + fromRect.width / 2 - trackRect.left;
+        const y1 = fromRect.bottom - trackRect.top + 2;
+        const x2 = toRect.left + toRect.width / 2 - trackRect.left;
+        const y2 = toRect.top - trackRect.top - 2;
+        const middleY = y1 + (y2 - y1) * 0.5;
+        const pathData = `M ${x1} ${y1} C ${x1} ${middleY}, ${x2} ${middleY}, ${x2} ${y2}`;
+        const shadow = document.createElementNS(SVG_NS, 'path');
+        shadow.setAttribute('class', 'map-edge-shadow');
+        shadow.setAttribute('d', pathData);
+        mapLines.appendChild(shadow);
+        const line = document.createElementNS(SVG_NS, 'path');
+        const isGold = completedNodes.has(edge.from)
+          && (completedNodes.has(edge.to) || isNodeAvailable(mapNodeById.get(edge.to)));
+        line.setAttribute('class', isGold ? 'map-edge is-gold' : 'map-edge');
+        line.setAttribute('d', pathData);
+        mapLines.appendChild(line);
+      });
+    };
+
+    const renderMap = () => {
+      const nodeElements = new Map(
+        [...mapTrack.querySelectorAll('.map-dot')].map((dot) => [dot.dataset.nodeId, dot])
+      );
+      mapNodes.forEach((node) => {
+        const dot = nodeElements.get(node.id);
+        if (!dot) return;
+        const completed = completedNodes.has(node.id);
+        const available = isNodeAvailable(node);
         dot.classList.toggle('is-completed', completed);
         dot.classList.toggle('is-available', available);
         dot.classList.toggle('is-locked', !completed && !available);
-        dot.classList.toggle('has-gold-line', hasGoldLine);
         dot.setAttribute('aria-disabled', String(!completed && !available));
-        dot.setAttribute('aria-label', completed ? 'Fase completa' : available ? 'Fase disponível' : 'Fase bloqueada');
+        dot.setAttribute(
+          'aria-label',
+          `fase ${node.row + 1}, ${completed ? 'completa' : available ? 'disponível' : 'bloqueada'}`
+        );
+      });
+      drawMapLines();
+    };
+
+    const renderMapStructure = () => {
+      mapTrack.replaceChildren();
+      mapLines = document.createElementNS(SVG_NS, 'svg');
+      mapLines.setAttribute('class', 'map-lines');
+      mapLines.setAttribute('aria-hidden', 'true');
+      mapLines.setAttribute('preserveAspectRatio', 'none');
+      mapTrack.appendChild(mapLines);
+      mapRows.forEach((rowNodes) => {
+        const rowElement = document.createElement('div');
+        rowElement.className = `map-row ${rowNodes.length === 1 ? 'is-single' : 'is-branch'}`;
+        rowNodes.forEach((node) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'map-dot';
+          dot.dataset.nodeId = node.id;
+          if (node.lane) dot.classList.add(`is-${node.lane}`);
+          dot.addEventListener('click', async (event) => {
+            event.stopPropagation();
+            if (mapStarting) return;
+            if (!completedNodes.has(node.id) && !isNodeAvailable(node)) {
+              flashElement(dot, 'is-denied', 240);
+              return;
+            }
+            mapStarting = true;
+            dot.classList.add('is-selecting');
+            await wait(250);
+            startLevel(node);
+            mapStarting = false;
+          });
+          dot.addEventListener('animationend', (event) => {
+            if (event.animationName === 'map-denied') dot.classList.remove('is-denied');
+          });
+          rowElement.appendChild(dot);
+        });
+        mapTrack.appendChild(rowElement);
       });
     };
 
@@ -3068,19 +3188,20 @@
       backpackPanel.setAttribute('aria-hidden', 'true');
       turnPhase = 'map';
       updateTurnControls();
-      renderMap();
       mapScreen.classList.remove('is-hidden');
       mapScreen.setAttribute('aria-hidden', 'false');
+      renderMap();
+      requestAnimationFrame(drawMapLines);
     };
 
-    const startLevel = (index) => {
-      currentPhase = index;
+    const startLevel = (node) => {
+      currentNode = node;
       levelSession += 1;
       sacrificeBusy = false;
       hideResultScreen();
       clearBoard();
       setupPlayerLevel();
-      setupEnemyLevel(index);
+      setupEnemyLevel(node.row);
       playerScore = 0;
       enemyScore = 0;
       faith = 0;
@@ -3096,9 +3217,9 @@
 
     const handleResultAction = (event) => {
       const action = event.currentTarget.dataset.action;
-      if (action === 'retry' && currentPhase !== null) {
+      if (action === 'retry' && currentNode) {
         hideResultScreen();
-        startLevel(currentPhase);
+        startLevel(currentNode);
         return;
       }
       goToMap();
@@ -3106,24 +3227,9 @@
     resultPrimary.addEventListener('click', handleResultAction);
     resultSecondary.addEventListener('click', handleResultAction);
 
-    mapDots.forEach((dot, index) => {
-      dot.addEventListener('click', async (event) => {
-        event.stopPropagation();
-        if (mapStarting) return;
-        const unlocked = index === 0 || completedPhases.has(index - 1);
-        if (!unlocked) {
-          flashElement(dot, 'is-denied', 240);
-          return;
-        }
-        mapStarting = true;
-        dot.classList.add('is-selecting');
-        await wait(250);
-        startLevel(index);
-        mapStarting = false;
-      });
-      dot.addEventListener('animationend', (event) => {
-        if (event.animationName === 'map-denied') dot.classList.remove('is-denied');
-      });
+    renderMapStructure();
+    window.addEventListener('resize', () => {
+      if (!mapScreen.classList.contains('is-hidden')) requestAnimationFrame(drawMapLines);
     });
 
     const mainMenu = document.querySelector('.main-menu');
