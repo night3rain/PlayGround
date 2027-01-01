@@ -151,7 +151,7 @@
     .hand {
       position: fixed;
       left: 50%;
-      bottom: max(12px, env(safe-area-inset-bottom));
+      bottom: calc(max(12px, env(safe-area-inset-bottom)) + 20px);
       width: min(78vw, 330px);
       height: clamp(90px, 26vw, 118px);
       transform: translateX(-50%);
