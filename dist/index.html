@@ -1773,6 +1773,7 @@
       gain.setAttribute('aria-hidden', 'true');
       gain.textContent = '+1 fé';
       gain.addEventListener('animationend', () => gain.remove(), { once: true });
+      setTimeout(() => gain.remove(), 900);
       slot.appendChild(gain);
     };
 
@@ -2368,7 +2369,9 @@
       document.body.dataset.turnPhase = turnPhase;
       turnBell.disabled = !playerIdle;
       turnBell.classList.toggle('is-disabled', !playerIdle);
-      turnBell.setAttribute('aria-label', playerIdle ? 'Passar turno do jogador' : 'Ação do jogador em andamento');
+      turnBell.setAttribute('aria-label', playerTurn
+        ? (sacrificeBusy ? 'Ação do jogador em andamento' : 'Passar turno do jogador')
+        : 'Turno do inimigo em andamento');
       goldCounter.textContent = String(faith);
       goldCounter.setAttribute('aria-label', `Contador: ${faith}`);
 
@@ -2509,7 +2512,7 @@
         event.stopPropagation();
         if (turnPhase !== 'player' || sacrificeBusy) return;
         const selected = hand.querySelector('.hand-card.is-selected');
-        if (!selected || !slot.classList.contains('is-player-row') || slot.firstElementChild) return;
+        if (!selected || !slot.classList.contains('is-player-row') || slot.querySelector('.board-card')) return;
         const card = cardsById.get(selected.dataset.cardId);
         if (!card || faith < card.cost) return;
         faith -= card.cost;
