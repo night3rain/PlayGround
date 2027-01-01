@@ -733,9 +733,104 @@
       clip-path: polygon(0 28%, 72% 28%, 72% 0, 100% 0, 100% 100%, 72% 100%, 72% 72%, 0 72%, 12% 50%);
     }
 
+    .map-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      height: 100dvh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior-y: contain;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+      background-color: #17120c;
+      background-image:
+        radial-gradient(ellipse at 50% 8%, rgb(168 126 63 / 16%), transparent 38%),
+        radial-gradient(ellipse at 50% 90%, rgb(9 7 4 / 82%), transparent 46%),
+        repeating-linear-gradient(92deg, transparent 0 74px, rgb(5 5 3 / 20%) 75px 78px, transparent 79px 118px),
+        linear-gradient(90deg, #100d09 0%, #2c2115 22%, #1b150e 50%, #2c2115 78%, #100d09 100%);
+      box-shadow:
+        inset 0 0 90px rgb(0 0 0 / 78%),
+        inset 0 0 220px rgb(0 0 0 / 88%);
+    }
+
+    .map-scroll {
+      min-height: 100%;
+      display: flex;
+      justify-content: center;
+      padding: 12vh 0 18vh;
+    }
+
+    .map-track {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: clamp(76px, 13.5vh, 112px);
+    }
+
+    .map-track::before {
+      content: "";
+      position: absolute;
+      z-index: 0;
+      top: 12px;
+      bottom: 12px;
+      left: 50%;
+      width: 4px;
+      transform: translateX(-50%);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #d4ad5e 0%, #8b6532 38%, #59401f 78%, #2b1e0e 100%);
+      box-shadow:
+        0 0 0 2px rgb(10 8 5 / 88%),
+        0 0 12px rgb(202 150 65 / 34%);
+    }
+
+    .map-dot {
+      position: relative;
+      z-index: 1;
+      width: 24px;
+      height: 24px;
+      flex: 0 0 24px;
+      border: 3px solid #17110a;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #ffe4a2 0%, #c19144 42%, #62411d 72%, #2c1d0e 100%);
+      box-shadow:
+        0 0 0 3px #9d7840,
+        0 0 0 6px #17120c,
+        0 4px 8px rgb(0 0 0 / 78%),
+        0 0 14px rgb(232 180 76 / 38%);
+    }
+
   </style>
 </head>
 <body>
+  <section class="map-screen" aria-label="Mapa">
+    <div class="map-scroll">
+      <div class="map-track" role="img" aria-label="Mapa vertical com 20 pontos">
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+        <span class="map-dot"></span>
+      </div>
+    </div>
+  </section>
+
   <div class="top-status enemy-score" aria-label="Pontos do inimigo">0</div>
   <div class="top-status biome-name" aria-label="Bioma atual">Planície</div>
   <div class="top-status player-score" aria-label="Pontos do jogador">0</div>
