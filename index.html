@@ -124,7 +124,7 @@
         0 5px 10px rgb(0 0 0 / 78%),
         0 1px 0 rgb(176 139 82 / 32%);
       position: relative;
-      overflow: hidden;
+      overflow: visible;
     }
 
     .card-slot.is-player-row {
@@ -941,6 +941,49 @@
       }
     }
 
+    .board-card.is-attacking-up,
+    .board-card.is-attacking-down {
+      z-index: 30;
+    }
+
+    .board-card.is-attacking-up {
+      animation: card-attack-up 1000ms cubic-bezier(.25,.75,.25,1);
+    }
+
+    .board-card.is-attacking-down {
+      animation: card-attack-down 1000ms cubic-bezier(.25,.75,.25,1);
+    }
+
+    @keyframes card-attack-up {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+      }
+      42% {
+        transform: translateY(-58%) scale(1.08);
+        filter: brightness(1.35);
+      }
+      58% {
+        transform: translateY(-58%) scale(1.08);
+        filter: brightness(1.35);
+      }
+    }
+
+    @keyframes card-attack-down {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+        filter: brightness(1);
+      }
+      42% {
+        transform: translateY(58%) scale(1.08);
+        filter: brightness(1.35);
+      }
+      58% {
+        transform: translateY(58%) scale(1.08);
+        filter: brightness(1.35);
+      }
+    }
+
     .hand-card.is-entering {
       animation: card-enter 350ms cubic-bezier(.2,.75,.25,1);
     }
@@ -1287,6 +1330,11 @@
       flashElement(element, 'is-acting');
     };
 
+    const attackCard = (element, direction) => {
+      element.classList.remove('is-acting');
+      flashElement(element, direction === 'up' ? 'is-attacking-up' : 'is-attacking-down');
+    };
+
     const renderInventory = () => {
       backpackList.replaceChildren();
       animalTypes.forEach((type) => {
@@ -1519,7 +1567,7 @@
       }
       if (!attacks.length) return;
       attacks.forEach(({ attacker, target }) => {
-        pulseCard(attacker);
+        attackCard(attacker, 'up');
         if (target) target.classList.add('is-defeated');
       });
       await wait();
@@ -1580,7 +1628,7 @@
           await wait();
         }
         if (!attacker) continue;
-        pulseCard(attacker);
+        attackCard(attacker, 'down');
         const defender = slots[8 + col].querySelector('.board-card[data-side="player"]');
         if (defender) {
           defender.classList.add('is-defeated');
