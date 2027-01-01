@@ -29,6 +29,39 @@
       padding: env(safe-area-inset-top) env(safe-area-inset-right)
         env(safe-area-inset-bottom) env(safe-area-inset-left);
       background-color: #1b160e;
+      background-image:
+        repeating-linear-gradient(184deg, transparent 0 42px, rgb(8 7 5 / 82%) 43px 48px, rgb(102 78 45 / 36%) 49px 52px, transparent 53px 84px),
+        radial-gradient(ellipse at 12% 18%, transparent 0 4%, rgb(10 8 5 / 90%) 5% 8%, transparent 9%),
+        radial-gradient(ellipse at 73% 66%, transparent 0 6%, rgb(12 8 4 / 92%) 7% 12%, transparent 13%),
+        radial-gradient(ellipse at 48% 39%, transparent 0 13%, rgb(61 70 42 / 42%) 14% 16%, transparent 18%),
+        repeating-linear-gradient(8deg, transparent 0 17px, rgb(198 154 94 / 7%) 18px 20px, rgb(12 10 7 / 48%) 21px 24px, transparent 25px 38px),
+        repeating-linear-gradient(91deg, transparent 0 56px, rgb(5 5 3 / 27%) 57px 60px, transparent 61px 93px),
+        linear-gradient(96deg, #17120c 0 4%, #42301f 12%, #1d1810 23%, #59422b 37%, #282016 49%, #60472e 64%, #1a140e 78%, #493820 92%, #120f09 100%),
+        radial-gradient(ellipse at 50% 43%, transparent 8%, rgb(4 4 2 / 58%) 72%, rgb(3 3 2 / 96%) 100%);
+      background-size:
+        100% 86px,
+        240px 140px,
+        310px 190px,
+        420px 260px,
+        100% 41px,
+        110px 100%,
+        100% 100%,
+        100% 100%;
+      background-repeat:
+        repeat,
+        repeat,
+        repeat,
+        no-repeat,
+        repeat,
+        repeat,
+        no-repeat,
+        no-repeat;
+      background-blend-mode:
+        multiply, multiply, multiply, screen, multiply, multiply, normal, multiply;
+      box-shadow:
+        inset 0 0 120px rgb(0 0 0 / 74%),
+        inset 0 0 260px rgb(0 0 0 / 96%),
+        inset 0 25px 70px rgb(24 18 10 / 72%);
     }
 
     .top-status {
@@ -40,7 +73,9 @@
       font-family: Georgia, "Times New Roman", serif;
       line-height: 1;
       text-align: center;
-      text-shadow: 0 1px 2px rgb(0 0 0 / 70%);
+      text-shadow:
+        0 2px 0 #4e3715,
+        0 4px 7px rgb(0 0 0 / 88%);
       pointer-events: none;
     }
 
@@ -80,8 +115,16 @@
       aspect-ratio: 5 / 7;
       border: 2px solid #0b0a07;
       border-radius: clamp(5px, 1.4vw, 8px);
-      background: #1c221b;
-      box-shadow: inset 0 0 0 1px rgb(137 107 61 / 48%);
+      background:
+        radial-gradient(circle at 50% 38%, rgb(134 116 68 / 18%), transparent 24%),
+        repeating-linear-gradient(168deg, transparent 0 6px, rgb(0 0 0 / 22%) 7px 8px, transparent 9px 15px),
+        linear-gradient(145deg, #263229 0 22%, #121812 48%, #31372b 78%, #0a0d09 100%);
+      box-shadow:
+        inset 0 0 0 3px #1a1a12,
+        inset 0 0 0 5px rgb(137 107 61 / 48%),
+        inset 0 0 13px rgb(0 0 0 / 88%),
+        0 5px 10px rgb(0 0 0 / 78%),
+        0 1px 0 rgb(176 139 82 / 32%);
       position: relative;
       overflow: visible;
     }
@@ -89,6 +132,27 @@
     .card-slot.is-player-row {
       outline: 1px solid rgb(93 134 168 / 68%);
       outline-offset: 1px;
+    }
+
+    .card-slot::before,
+    .card-slot::after {
+      content: "";
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .card-slot::before {
+      inset: 10%;
+      border: 1px solid rgb(137 107 61 / 46%);
+      border-radius: 42% 38% 46% 40%;
+      box-shadow: inset 0 0 10px rgb(0 0 0 / 70%);
+    }
+
+    .card-slot::after {
+      inset: 25%;
+      border: 1px solid rgb(137 107 61 / 30%);
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgb(0 0 0 / 70%);
     }
 
     .hand {
@@ -119,13 +183,20 @@
       border-radius: clamp(5px, 1.4vw, 8px);
       transform-origin: 50% 130%;
       transform: translateX(-50%) translateY(calc(-1 * var(--lift))) rotate(var(--rotation)) scale(var(--scale));
-      background: #3d2e1a;
+      background: linear-gradient(145deg, #9a7947, #342719 50%, #17130d);
       cursor: pointer;
       pointer-events: auto;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
-      transition: transform 300ms cubic-bezier(.2,.75,.25,1);
-      box-shadow: 0 3px 6px rgb(0 0 0 / 70%);
+      transition:
+        transform 300ms cubic-bezier(.2,.75,.25,1),
+        filter 300ms ease,
+        box-shadow 300ms ease;
+      box-shadow:
+        inset 0 0 0 2px #17120c,
+        inset 0 0 0 4px rgb(137 107 61 / 72%),
+        0 7px 14px rgb(0 0 0 / 82%),
+        0 1px 0 rgb(176 139 82 / 32%);
       overflow: hidden;
       isolation: isolate;
     }
@@ -137,7 +208,10 @@
       inset: 4px;
       border: 1px solid rgb(69 49 25 / 88%);
       border-radius: 3px;
-      background: #d4c192;
+      background:
+        repeating-linear-gradient(165deg, transparent 0 7px, rgb(93 69 39 / 9%) 8px 9px, transparent 10px 15px),
+        radial-gradient(ellipse at 50% 47%, #eee1b9 0, #d4c192 66%, #b39a69 100%);
+      box-shadow: inset 0 0 7px rgb(54 37 18 / 48%);
       pointer-events: none;
     }
 
@@ -155,6 +229,8 @@
       border-radius: 6px;
       background: #f1e6c8;
       color: #15120d;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 65%), inset 0 0 0 1px rgb(255 255 255 / 55%);
+      text-shadow: none;
     }
 
     .attack-stat { left: 5px; }
@@ -183,6 +259,7 @@
       transform: translateX(-50%);
       font-size: clamp(20px, 6vw, 25px);
       line-height: 1;
+      filter: drop-shadow(0 1px 1px rgb(0 0 0 / 48%));
     }
 
     .attack-direction {
@@ -196,6 +273,7 @@
       font-size: 15px;
       font-weight: 900;
       line-height: 1;
+      text-shadow: 0 1px 0 rgb(255 255 255 / 50%);
     }
 
     .hand-card:nth-child(1) { --rotation: -12deg; --lift: 7px; left: 35%; z-index: 5; }
@@ -219,8 +297,8 @@
       height: 100%;
       border: 2px solid #0b0a07;
       border-radius: clamp(5px, 1.4vw, 8px);
-      background: #3d2e1a;
-      box-shadow: 0 2px 5px rgb(0 0 0 / 70%);
+      background: linear-gradient(145deg, #9a7947, #342719 50%, #17130d);
+      box-shadow: inset 0 0 0 2px #17120c, inset 0 0 0 4px rgb(137 107 61 / 72%), 0 3px 7px rgb(0 0 0 / 75%);
       overflow: hidden;
       cursor: pointer;
     }
@@ -231,7 +309,7 @@
       inset: 4px;
       border: 1px solid rgb(69 49 25 / 88%);
       border-radius: 3px;
-      background: #d4c192;
+      background: radial-gradient(ellipse at 50% 47%, #eee1b9 0, #d4c192 66%, #b39a69 100%);
       pointer-events: none;
     }
 
@@ -246,7 +324,14 @@
       --scale: 1.20;
       --rotation: 0deg;
       z-index: 80;
-      box-shadow: 0 0 0 3px #ffd15a, 0 8px 14px rgb(0 0 0 / 70%);
+      filter: brightness(1.08);
+      box-shadow:
+        inset 0 0 0 2px #17120c,
+        inset 0 0 0 4px rgb(137 107 61 / 72%),
+        0 18px 28px rgb(0 0 0 / 92%),
+        0 0 0 3px rgb(255 208 74 / 92%),
+        0 0 18px rgb(255 183 39 / 78%),
+        0 0 34px rgb(255 190 45 / 38%);
     }
 
     .faith-cost {
@@ -260,7 +345,9 @@
       display: grid;
       place-items: center;
       border-radius: 4px;
-      background: rgb(40 30 14 / 78%);
+      background:
+        radial-gradient(circle, rgb(255 233 132 / 72%) 0 12%, rgb(226 174 52 / 52%) 38%, rgb(181 121 20 / 30%) 65%, rgb(94 58 13 / 12%) 100%),
+        rgba(196, 144, 36, .18);
       color: #fff5b0;
       font-family: Georgia, "Times New Roman", serif;
       font-size: clamp(52px, 16vw, 88px);
@@ -268,7 +355,22 @@
       line-height: 1;
       text-align: center;
       -webkit-text-stroke: 2px #8b5d12;
+      text-shadow:
+        0 3px 0 #6f460d,
+        0 0 8px #fff4a8,
+        0 0 18px #ffd32e,
+        0 0 30px rgb(255 183 28 / 90%);
+      box-shadow:
+        inset 0 0 8px rgb(255 248 187 / 68%),
+        inset 0 0 18px rgb(134 78 8 / 42%),
+        0 0 18px rgb(255 205 54 / 70%);
+      animation: faith-pulse 900ms ease-in-out infinite alternate;
       pointer-events: none;
+    }
+
+    @keyframes faith-pulse {
+      from { filter: brightness(1); }
+      to { filter: brightness(1.18); }
     }
 
     .backpack {
@@ -281,8 +383,13 @@
       z-index: 11;
       border: 2px solid #4b351c;
       border-radius: 7px 7px 5px 5px;
-      background: #705136;
-      box-shadow: 0 2px 4px rgb(0 0 0 / 60%);
+      background:
+        linear-gradient(90deg, rgb(0 0 0 / 20%) 0 16%, transparent 17% 83%, rgb(0 0 0 / 20%) 84%),
+        linear-gradient(145deg, #9a7947 0 18%, #705136 52%, #3b2a1b 100%);
+      box-shadow:
+        inset 0 0 0 2px rgb(209 172 102 / 38%),
+        0 3px 7px rgb(0 0 0 / 78%),
+        0 1px 0 rgb(176 139 82 / 28%);
       cursor: pointer;
       pointer-events: auto;
       -webkit-tap-highlight-color: transparent;
@@ -313,6 +420,7 @@
       border: 1px solid #3e2b1b;
       border-radius: 3px;
       background: rgb(44 32 21 / 38%);
+      box-shadow: inset 0 1px 2px rgb(224 184 112 / 20%);
     }
 
     .backpack-panel {
@@ -329,8 +437,12 @@
       z-index: 40;
       border: 3px solid #0b0906;
       border-radius: 12px;
-      background: #2c2216;
-      box-shadow: 0 8px 18px rgb(0 0 0 / 70%);
+      background:
+        repeating-linear-gradient(168deg, transparent 0 9px, rgb(93 69 39 / 9%) 10px 11px, transparent 12px 18px),
+        linear-gradient(145deg, #6f5737, #342719 48%, #17130d);
+      box-shadow:
+        inset 0 0 0 3px rgb(137 107 61 / 72%),
+        0 18px 38px rgb(0 0 0 / 92%);
       padding:
         calc(env(safe-area-inset-top) + 28px)
         max(16px, env(safe-area-inset-right))
@@ -353,12 +465,13 @@
       height: 34px;
       border: 2px solid #4b351c;
       border-radius: 50%;
-      background: #5e4428;
+      background: linear-gradient(145deg, #9a7947, #342719 65%, #17130d);
       color: #f1e6c8;
       font-family: Arial, sans-serif;
       font-size: 25px;
       line-height: 28px;
       text-align: center;
+      box-shadow: 0 3px 8px rgb(0 0 0 / 72%), inset 0 0 0 1px rgb(209 172 102 / 38%);
       cursor: pointer;
       z-index: 2;
     }
@@ -369,6 +482,7 @@
       font-family: Georgia, "Times New Roman", serif;
       font-size: 17px;
       text-align: center;
+      text-shadow: 0 2px 0 #4e3715, 0 3px 6px rgb(0 0 0 / 88%);
     }
 
     .backpack-list {
@@ -399,7 +513,10 @@
       aspect-ratio: 5 / 7;
       border: 2px solid #0b0a07;
       border-radius: 7px;
-      background: #d4c192;
+      background:
+        radial-gradient(ellipse at 50% 47%, #eee1b9 0, #d4c192 66%, #b39a69 100%),
+        #d4c192;
+      box-shadow: inset 0 0 0 2px rgb(137 107 61 / 72%), 0 5px 8px rgb(0 0 0 / 72%);
       display: grid;
       place-items: center;
       color: #21190f;
@@ -415,6 +532,7 @@
       font-family: Georgia, "Times New Roman", serif;
       font-size: 13px;
       font-weight: 700;
+      text-shadow: 0 2px 3px #000;
     }
 
     .turn-bell {
@@ -434,6 +552,7 @@
       font-family: "Apple Color Emoji", "Segoe UI Emoji", sans-serif;
       font-size: 30px;
       line-height: 1;
+      filter: drop-shadow(0 3px 4px rgb(0 0 0 / 90%));
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
     }
@@ -448,14 +567,43 @@
       border-radius: clamp(5px, 1.4vw, 9px);
       transform: rotate(-4deg);
       z-index: 9;
-      background: #1c221b;
-      box-shadow: 0 3px 6px rgb(0 0 0 / 70%);
+      background:
+        repeating-linear-gradient(45deg, transparent 0 7px, rgb(0 0 0 / 38%) 8px 9px),
+        radial-gradient(circle at 50% 44%, rgb(134 116 68 / 15%) 0 13%, transparent 14%),
+        linear-gradient(145deg, #263229 0 22%, #121812 48%, #31372b 78%, #0a0d09 100%);
+      box-shadow:
+        -4px 3px 0 #11130f,
+        -7px 6px 0 #090a07,
+        inset 0 0 0 3px #1a1a12,
+        inset 0 0 0 5px rgb(137 107 61 / 48%),
+        inset 0 0 14px rgb(0 0 0 / 88%),
+        0 8px 16px rgb(0 0 0 / 86%);
+    }
+
+    .deck::before,
+    .deck::after {
+      content: "";
+      position: absolute;
+      border: 1px solid rgb(137 107 61 / 46%);
+      inset: 12%;
+      border-radius: 42% 38% 46% 40%;
     }
 
     .is-disabled {
       opacity: 0.28;
+      filter: grayscale(1) brightness(0.65);
       cursor: not-allowed;
       pointer-events: none;
+    }
+
+    .is-active {
+      filter: drop-shadow(0 0 8px rgb(227 190 90 / 95%)) brightness(1.18);
+    }
+
+    .deck::after {
+      inset: 25%;
+      border-radius: 50%;
+      box-shadow: 0 0 10px rgb(0 0 0 / 70%);
     }
 
     .bottom-cross {
@@ -469,13 +617,16 @@
       font-family: Georgia, "Times New Roman", serif;
       font-size: clamp(71.76px, 20.28vw, 112.32px);
       line-height: 1;
-      text-shadow: 0 2px 0 #4e3715;
+      text-shadow:
+        0 2px 0 #4e3715,
+        0 5px 8px rgb(0 0 0 / 90%),
+        0 0 8px rgb(206 157 62 / 35%);
       transform: rotate(8deg);
       padding: 0;
       border: 0;
       background: transparent;
       cursor: pointer;
-      transition: opacity 180ms ease;
+      transition: opacity 180ms ease, filter 180ms ease;
     }
 
     .gold-counter {
@@ -491,7 +642,7 @@
       line-height: 1;
       text-align: center;
       -webkit-text-stroke: 0.4px rgb(255 255 255 / 45%);
-      text-shadow: 0 2px 0 #4e3715;
+      text-shadow: 0 2px 0 #4e3715, 0 4px 7px rgb(0 0 0 / 88%);
       pointer-events: none;
     }
 
@@ -508,7 +659,17 @@
       border: 0;
       background: transparent;
       cursor: pointer;
-      transition: opacity 180ms ease;
+      transition: opacity 180ms ease, filter 180ms ease;
+      filter:
+        drop-shadow(0 0 1px rgb(255 255 255 / 62%))
+        drop-shadow(0 8px 5px rgb(0 0 0 / 86%));
+    }
+
+    .dagger.is-active {
+      filter:
+        drop-shadow(0 0 5px rgb(255 215 105 / 95%))
+        drop-shadow(0 0 12px rgb(255 180 54 / 85%))
+        drop-shadow(0 8px 5px rgb(0 0 0 / 86%));
     }
 
     .dagger-status {
@@ -526,14 +687,15 @@
       opacity: 0;
       visibility: hidden;
       transform: rotate(8deg) translateY(4px);
-      transition: opacity 200ms ease, visibility 200ms ease;
+      transition: opacity 200ms ease, transform 200ms ease, visibility 200ms ease;
       pointer-events: none;
+      box-shadow: 0 0 10px rgb(255 190 68 / 50%);
     }
 
     .dagger.is-active .dagger-status {
       opacity: 1;
       visibility: visible;
-      transform: rotate(8deg);
+      transform: rotate(8deg) translateY(0);
     }
 
     .dagger::before {
@@ -544,8 +706,14 @@
       width: 72%;
       height: 64%;
       clip-path: polygon(0 18%, 72% 18%, 100% 50%, 72% 82%, 0 82%);
-      background: #b9b9ad;
+      background:
+        linear-gradient(170deg, rgb(220 224 214 / 95%) 0 12%, transparent 13%),
+        linear-gradient(90deg, #3b3d38 0 8%, #9c9d91 26%, #e1dfd1 48%, #777969 68%, #252822 100%);
       border-radius: 70% 100% 100% 70%;
+      box-shadow:
+        inset 0 2px 2px rgb(255 255 255 / 30%),
+        inset 0 -2px 2px rgb(18 20 17 / 78%),
+        0 0 0 1px #090a08;
     }
 
     .dagger::after {
@@ -556,7 +724,13 @@
       width: 24%;
       height: 116%;
       border-radius: 50% 20% 20% 50%;
-      background: #8a6a3c;
+      background:
+        linear-gradient(90deg, #17130d 0 15%, #76572e 30%, #c09a58 48%, #3b2a15 72%, #0d0c09 100%);
+      box-shadow:
+        -7px 50% 0 -4px #1a160f,
+        8px 50% 0 -5px #1a160f,
+        0 0 0 1px #080706,
+        0 4px 5px rgb(0 0 0 / 88%);
       clip-path: polygon(0 28%, 72% 28%, 72% 0, 100% 0, 100% 100%, 72% 100%, 72% 72%, 0 72%, 12% 50%);
     }
 
@@ -571,6 +745,14 @@
       -webkit-overflow-scrolling: touch;
       touch-action: pan-y;
       background-color: #17120c;
+      background-image:
+        radial-gradient(ellipse at 50% 8%, rgb(168 126 63 / 16%), transparent 38%),
+        radial-gradient(ellipse at 50% 90%, rgb(9 7 4 / 82%), transparent 46%),
+        repeating-linear-gradient(92deg, transparent 0 74px, rgb(5 5 3 / 20%) 75px 78px, transparent 79px 118px),
+        linear-gradient(90deg, #100d09 0%, #2c2115 22%, #1b150e 50%, #2c2115 78%, #100d09 100%);
+      box-shadow:
+        inset 0 0 90px rgb(0 0 0 / 78%),
+        inset 0 0 220px rgb(0 0 0 / 88%);
     }
 
     .map-scroll {
@@ -599,8 +781,11 @@
       appearance: none;
       border: 3px solid #17110a;
       border-radius: 50%;
-      background: #2a2117;
-      box-shadow: 0 0 0 3px #3c3022, 0 2px 4px rgb(0 0 0 / 70%);
+      background: radial-gradient(circle at 35% 30%, #514536 0%, #2a2117 48%, #0f0c08 100%);
+      box-shadow:
+        0 0 0 3px #3c3022,
+        0 0 0 6px #0d0a07,
+        0 4px 8px rgb(0 0 0 / 78%);
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
     }
@@ -620,6 +805,7 @@
       transform: translateX(-50%);
       border-radius: 999px;
       background: #020201;
+      box-shadow: 0 0 0 2px rgb(0 0 0 / 80%);
     }
 
     .map-dot:last-child::after {
@@ -627,7 +813,10 @@
     }
 
     .map-dot.has-gold-line::after {
-      background: #d6a64d;
+      background: linear-gradient(180deg, #f2d17b 0%, #c08a35 55%, #8b5c20 100%);
+      box-shadow:
+        0 0 0 2px rgb(48 29 7 / 88%),
+        0 0 10px rgb(255 202 85 / 58%);
     }
 
     .map-dot.is-locked {
@@ -635,17 +824,38 @@
     }
 
     .map-dot.is-completed {
-      background: #c19144;
-      box-shadow: 0 0 0 3px #9d7840, 0 2px 4px rgb(0 0 0 / 70%);
+      background: radial-gradient(circle at 35% 30%, #ffe4a2 0%, #c19144 42%, #62411d 72%, #2c1d0e 100%);
+      box-shadow:
+        0 0 0 3px #9d7840,
+        0 0 0 6px #17120c,
+        0 4px 8px rgb(0 0 0 / 78%),
+        0 0 14px rgb(232 180 76 / 38%);
     }
 
     .map-dot.is-available {
-      background: #e2b34d;
-      box-shadow: 0 0 0 3px #c9a052, 0 2px 4px rgb(0 0 0 / 70%);
+      background: radial-gradient(circle at 35% 30%, #fff3c4 0%, #e2b34d 38%, #94601f 70%, #3a250d 100%);
+      animation: map-node-glow 900ms ease-in-out infinite alternate;
     }
 
     .map-dot.is-denied {
       animation: map-denied 240ms ease;
+    }
+
+    @keyframes map-node-glow {
+      from {
+        box-shadow:
+          0 0 0 3px #c9a052,
+          0 0 0 6px #17120c,
+          0 0 10px 2px rgb(255 211 105 / 68%),
+          0 0 20px 4px rgb(255 176 42 / 42%);
+      }
+      to {
+        box-shadow:
+          0 0 0 3px #ffe7a6,
+          0 0 0 6px #17120c,
+          0 0 18px 6px rgb(255 218 111 / 96%),
+          0 0 34px 12px rgb(255 165 26 / 76%);
+      }
     }
 
     @keyframes map-denied {
@@ -674,7 +884,10 @@
       height: 28px;
       border: 2px solid #454c52;
       border-radius: 50%;
-      background: #b9c2c8;
+      background: radial-gradient(circle at 35% 30%, #ffffff 0%, #d6dde2 28%, #909aa2 58%, #454c52 100%);
+      box-shadow:
+        inset 0 0 0 2px rgb(255 255 255 / 34%),
+        0 3px 6px rgb(0 0 0 / 78%);
     }
 
     .silver-coin::after {
@@ -689,20 +902,29 @@
       min-width: 1ch;
       color: #e2e7eb;
       font: 700 20px/1 Georgia, "Times New Roman", serif;
+      text-shadow: 0 2px 0 #3f474d, 0 4px 7px rgb(0 0 0 / 90%);
     }
 
     .board-card.is-enemy {
       border-color: #260a08;
-      background: #5a211c;
+      background: linear-gradient(145deg, #7d342c, #3b1511 50%, #160807);
+      box-shadow:
+        inset 0 0 0 2px #1c0907,
+        inset 0 0 0 4px rgb(161 90 68 / 72%),
+        0 3px 7px rgb(0 0 0 / 75%);
     }
 
     .board-card.is-enemy::before {
       border-color: rgb(83 29 22 / 88%);
-      background: #d9ad99;
+      background: radial-gradient(ellipse at 50% 47%, #f3d8c8 0, #cc9d88 66%, #8d5848 100%);
+      box-shadow: inset 0 0 7px rgb(71 24 17 / 48%);
     }
 
     body[data-turn-phase="enemy"] .turn-bell {
       opacity: 0.38;
+      filter:
+        drop-shadow(0 0 7px rgb(218 72 58 / 90%))
+        drop-shadow(0 3px 4px rgb(0 0 0 / 90%));
     }
 
     .board-card.is-acting {
@@ -716,9 +938,11 @@
     @keyframes board-card-act {
       from {
         transform: scale(0.82);
+        filter: brightness(1.4);
       }
       to {
         transform: scale(1);
+        filter: brightness(1);
       }
     }
 
@@ -738,24 +962,30 @@
     @keyframes card-attack-up {
       0%, 100% {
         transform: translateY(0) scale(1);
+        filter: brightness(1);
       }
       42% {
         transform: translateY(-58%) scale(1.08);
+        filter: brightness(1.35);
       }
       58% {
         transform: translateY(-58%) scale(1.08);
+        filter: brightness(1.35);
       }
     }
 
     @keyframes card-attack-down {
       0%, 100% {
         transform: translateY(0) scale(1);
+        filter: brightness(1);
       }
       42% {
         transform: translateY(58%) scale(1.08);
+        filter: brightness(1.35);
       }
       58% {
         transform: translateY(58%) scale(1.08);
+        filter: brightness(1.35);
       }
     }
 
@@ -808,58 +1038,306 @@
       100% {
         opacity: 0;
         transform: scale(0.68) rotate(10deg);
+        filter: brightness(1.8) grayscale(1);
       }
     }
 
     .card-grid.is-sacrifice-mode .card-slot.is-player-row .board-card[data-side="player"]:not(.is-sacrificed) {
       cursor: crosshair;
-      outline: 3px solid #ffd15a;
-      outline-offset: 2px;
+      box-shadow:
+        inset 0 0 0 2px #17120c,
+        inset 0 0 0 4px rgb(255 214 95 / 78%),
+        0 0 0 2px #ffd15a,
+        0 0 0 4px #6b430d,
+        0 0 16px rgb(255 190 60 / 86%);
+      animation: sacrifice-ready 760ms ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    @keyframes sacrifice-ready {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
     }
 
     .board-card.is-sacrificed {
       --sacrifice-ms: 1000ms;
       z-index: 40;
+      overflow: visible;
       pointer-events: none;
-      animation: card-sacrificed var(--sacrifice-ms) ease forwards;
+      will-change: transform, opacity;
+      animation: card-sacrificed var(--sacrifice-ms) cubic-bezier(.22,.7,.28,1) forwards;
     }
 
     .board-card.is-sacrificed.is-enemy {
       --sacrifice-ms: var(--enemy-action-ms);
     }
 
+    .board-card.is-sacrificed.is-enemy .sacrifice-sparks i {
+      animation-duration: 380ms;
+    }
+
+    .board-card.is-sacrificed::after {
+      content: "";
+      position: absolute;
+      z-index: 7;
+      top: 50%;
+      left: -35%;
+      width: 170%;
+      height: 13%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent 0%, #fff8db 18%, #ffe38a 40%, #ffc64a 50%, #fff8db 62%, transparent 100%);
+      box-shadow:
+        0 0 10px #fff4c4,
+        0 0 22px rgb(255 201 80 / 95%),
+        0 0 38px rgb(255 157 28 / 70%);
+      opacity: 0;
+      transform: translateY(-50%) rotate(-36deg) scaleX(0);
+      transform-origin: center;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: sacrifice-slash var(--sacrifice-ms) ease-out forwards;
+    }
+
+    .sacrifice-glow {
+      position: absolute;
+      inset: -3px;
+      z-index: 6;
+      border-radius: inherit;
+      background: radial-gradient(circle at 50% 46%, #fffbe6 0 10%, #ffe38a 26%, rgb(255 190 70 / 78%) 52%, rgb(255 150 20 / 0%) 76%);
+      opacity: 0;
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: sacrifice-glow var(--sacrifice-ms) ease-out forwards;
+    }
+
+    .sacrifice-sparks {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+    }
+
+    .sacrifice-sparks i {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      background: radial-gradient(circle, #fffbe6 0 20%, #ffd667 46%, #ff9f1c 100%);
+      clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+      filter: drop-shadow(0 0 5px #ffd15a);
+      opacity: 0;
+      will-change: transform, opacity;
+      animation: sacrifice-spark 560ms ease-out forwards;
+      animation-delay: var(--delay, 260ms);
+    }
+
+    .sacrifice-gain {
+      position: absolute;
+      z-index: 60;
+      left: 50%;
+      top: 6%;
+      color: #ffe9a3;
+      font: 800 clamp(14px, 4vw, 19px)/1 Georgia, "Times New Roman", serif;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      text-shadow: 0 2px 0 #6d450c, 0 0 8px rgb(255 208 92 / 95%), 0 3px 8px rgb(0 0 0 / 85%);
+      transform: translate(-50%, 0);
+      pointer-events: none;
+      will-change: transform, opacity;
+      animation: faith-gain 820ms cubic-bezier(.2,.7,.3,1) forwards;
+    }
+
     @keyframes card-sacrificed {
       0% {
         opacity: 1;
-        transform: scale(1);
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+      12% {
+        opacity: 1;
+        transform: translate(0, -5px) rotate(-2deg) scale(1.05);
+      }
+      22% {
+        transform: translate(-3px, -6px) rotate(-2.6deg) scale(1.05);
       }
       30% {
+        transform: translate(3px, -7px) rotate(2.6deg) scale(1.06);
+      }
+      38% {
+        transform: translate(-2px, -8px) rotate(-1.6deg) scale(1.07);
+      }
+      46% {
+        transform: translate(0, -10px) rotate(0deg) scale(1.1);
+      }
+      62% {
         opacity: 1;
-        transform: translateY(-4px) scale(1.03);
+        transform: translate(0, -7px) rotate(5deg) scale(.96);
+      }
+      82% {
+        opacity: .75;
+        transform: translate(0, 22px) rotate(-8deg) scale(.6);
       }
       100% {
         opacity: 0;
-        transform: translateY(18px) scale(.7);
+        transform: translate(0, 54px) rotate(-18deg) scale(.22);
       }
     }
 
-    .deck.is-using,
-    .bottom-cross.is-using,
-    .dagger.is-using,
-    .gold-counter.is-pulsing,
-    .turn-bell.is-ringing,
-    .enemy-score.is-flashing,
-    .player-score.is-flashing,
-    .silver-count.is-flashing {
-      animation: simple-pulse 300ms ease;
+    @keyframes sacrifice-glow {
+      0% {
+        opacity: 0;
+        transform: scale(.72);
+      }
+      16% {
+        opacity: .4;
+        transform: scale(1.01);
+      }
+      48% {
+        opacity: .95;
+        transform: scale(1.12);
+      }
+      68% {
+        opacity: .7;
+        transform: scale(.92);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(.45);
+      }
     }
 
-    @keyframes simple-pulse {
-      0%, 100% {
+    @keyframes faith-gain {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 14px) scale(.7);
+      }
+      18% {
         opacity: 1;
+        transform: translate(-50%, 0) scale(1.08);
+      }
+      30% {
+        transform: translate(-50%, -2px) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -36px) scale(1);
+      }
+    }
+
+    @keyframes sacrifice-slash {
+      0%, 28% {
+        opacity: 0;
+        transform: translate(-18%, -50%) rotate(-36deg) scaleX(.1);
+      }
+      38% {
+        opacity: 1;
+        transform: translate(0, -50%) rotate(-36deg) scaleX(1.15);
       }
       50% {
-        opacity: 0.55;
+        opacity: 1;
+        transform: translate(0, -50%) rotate(-36deg) scaleX(1.15);
+      }
+      64% {
+        opacity: 0;
+        transform: translate(18%, -50%) rotate(-36deg) scaleX(.55);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(24%, -50%) rotate(-36deg) scaleX(0);
+      }
+    }
+
+    @keyframes sacrifice-spark {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translate(0, 0) scale(.4) rotate(0deg);
+      }
+      18% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) translate(var(--x), var(--y)) scale(0) rotate(160deg);
+      }
+    }
+
+    .deck.is-using {
+      animation: deck-use 300ms ease;
+    }
+
+    @keyframes deck-use {
+      0%, 100% {
+        transform: rotate(-4deg) scale(1);
+        filter: brightness(1);
+      }
+      50% {
+        transform: rotate(-4deg) scale(1.14);
+        filter: brightness(1.4) drop-shadow(0 0 12px rgb(255 205 90 / 78%));
+      }
+    }
+
+    .bottom-cross.is-using {
+      animation: cross-use 350ms ease;
+    }
+
+    @keyframes cross-use {
+      0%, 100% {
+        transform: rotate(8deg) scale(1);
+        filter: brightness(1);
+      }
+      50% {
+        transform: rotate(8deg) scale(1.2);
+        filter: brightness(1.5) drop-shadow(0 0 18px rgb(255 218 105 / 95%));
+      }
+    }
+
+    .dagger.is-using {
+      animation: dagger-use 300ms ease;
+    }
+
+    @keyframes dagger-use {
+      0%, 100% {
+        transform: rotate(-8deg) scale(1) translateY(0);
+      }
+      50% {
+        transform: rotate(-8deg) scale(1.16) translateY(-5px);
+      }
+    }
+
+    .gold-counter.is-pulsing {
+      animation: gold-pop 350ms ease;
+    }
+
+    @keyframes gold-pop {
+      0%, 100% {
+        transform: scale(1);
+        filter: brightness(1);
+      }
+      50% {
+        transform: scale(1.35);
+        filter: brightness(1.6) drop-shadow(0 0 14px rgb(255 214 95 / 95%));
+      }
+    }
+
+    .turn-bell.is-ringing {
+      animation: bell-ring 450ms ease;
+    }
+
+    @keyframes bell-ring {
+      0%, 100% {
+        transform: translateY(-50%) rotate(0deg) scale(1);
+      }
+      20% {
+        transform: translateY(-50%) rotate(20deg) scale(1.12);
+      }
+      40% {
+        transform: translateY(-50%) rotate(-18deg) scale(1.12);
+      }
+      60% {
+        transform: translateY(-50%) rotate(14deg) scale(1.08);
+      }
+      80% {
+        transform: translateY(-50%) rotate(-10deg) scale(1.04);
       }
     }
 
@@ -872,7 +1350,27 @@
         transform: scale(1);
       }
       50% {
-        transform: scale(1.3);
+        transform: scale(1.45);
+        box-shadow:
+          0 0 0 4px #ffe7a6,
+          0 0 0 8px #17120c,
+          0 0 24px 10px rgb(255 218 111 / 96%),
+          0 0 44px 18px rgb(255 165 26 / 78%);
+      }
+    }
+
+    .enemy-score.is-flashing,
+    .player-score.is-flashing,
+    .silver-count.is-flashing {
+      animation: score-flash 300ms ease;
+    }
+
+    @keyframes score-flash {
+      0%, 100% {
+        filter: brightness(1);
+      }
+      50% {
+        filter: brightness(1.85) drop-shadow(0 0 10px currentColor);
       }
     }
 
@@ -887,7 +1385,9 @@
         max(18px, env(safe-area-inset-right))
         max(20px, env(safe-area-inset-bottom))
         max(18px, env(safe-area-inset-left));
-      background: rgb(5 4 3 / 86%);
+      background:
+        radial-gradient(circle at 50% 42%, rgb(64 46 24 / 42%), transparent 46%),
+        rgb(5 4 3 / 86%);
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -905,10 +1405,31 @@
       padding: clamp(22px, 6vw, 30px) clamp(18px, 5vw, 24px) clamp(18px, 5vw, 24px);
       border: 3px solid #c59a49;
       border-radius: 14px;
-      background: #2a1f13;
-      box-shadow: 0 10px 24px rgb(0 0 0 / 70%);
+      background:
+        repeating-linear-gradient(165deg, transparent 0 9px, rgb(255 255 255 / 2%) 10px 11px, transparent 12px 18px),
+        linear-gradient(160deg, #4a3520, #21180f 46%, #0d0b08);
+      box-shadow:
+        inset 0 0 0 2px #17120c,
+        inset 0 0 0 5px rgb(177 138 77 / 42%),
+        0 22px 48px rgb(0 0 0 / 88%),
+        0 0 34px rgb(198 150 62 / 22%);
       color: #e9d9b4;
       text-align: center;
+    }
+
+    .result-screen.is-open .result-panel {
+      animation: result-panel-in 420ms cubic-bezier(.2,.8,.25,1.08);
+    }
+
+    @keyframes result-panel-in {
+      from {
+        opacity: 0;
+        transform: translateY(18px) scale(0.94);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
     }
 
     .result-kicker {
@@ -923,11 +1444,14 @@
       margin: 0;
       font: 700 clamp(32px, 10vw, 44px)/1 Georgia, "Times New Roman", serif;
       letter-spacing: 0.02em;
-      text-shadow: 0 2px 0 #4e3715;
+      text-shadow:
+        0 2px 0 #4e3715,
+        0 5px 10px rgb(0 0 0 / 88%);
     }
 
     .result-screen.is-victory .result-title {
       color: #ffdb7f;
+      filter: drop-shadow(0 0 12px rgb(255 196 76 / 42%));
     }
 
     .result-screen.is-defeat .result-title {
@@ -953,7 +1477,7 @@
       font: 700 clamp(15px, 4.2vw, 17px)/1.2 Georgia, "Times New Roman", serif;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
-      transition: transform 180ms ease;
+      transition: transform 180ms ease, filter 180ms ease;
     }
 
     .result-button:active {
@@ -962,18 +1486,20 @@
 
     .result-primary {
       border: 2px solid #ffe09a;
-      background: #b98635;
+      background: linear-gradient(180deg, #d8ad57, #9b6c25 55%, #603f12);
       color: #25170a;
+      box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 42%),
+        0 5px 12px rgb(0 0 0 / 68%),
+        0 0 16px rgb(244 178 58 / 26%);
+      text-shadow: 0 1px 0 rgb(255 236 184 / 38%);
     }
 
     .result-secondary {
       border: 2px solid #5c4529;
-      background: #261c13;
+      background: linear-gradient(180deg, #33261a, #17110c);
       color: #d9c59d;
-    }
-
-    .result-secondary[hidden] {
-      display: none;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 4px 9px rgb(0 0 0 / 56%);
     }
 
     .result-button:focus-visible {
@@ -1204,8 +1730,51 @@
       flashElement(element, direction === 'up' ? 'is-attacking-up' : 'is-attacking-down', duration);
     };
 
+    const SACRIFICE_PARTICLES = [
+      { x: '-34px', y: '-30px', delay: '200ms' },
+      { x: '30px', y: '-34px', delay: '220ms' },
+      { x: '-42px', y: '10px', delay: '240ms' },
+      { x: '38px', y: '18px', delay: '260ms' },
+      { x: '-18px', y: '40px', delay: '280ms' },
+      { x: '24px', y: '42px', delay: '300ms' },
+      { x: '0px', y: '-46px', delay: '240ms' },
+      { x: '4px', y: '46px', delay: '320ms' }
+    ];
+
+    const spawnSacrificeEffect = (element) => {
+      const fragment = document.createDocumentFragment();
+      const glow = document.createElement('span');
+      glow.className = 'sacrifice-glow';
+      glow.setAttribute('aria-hidden', 'true');
+      fragment.appendChild(glow);
+      const sparks = document.createElement('span');
+      sparks.className = 'sacrifice-sparks';
+      sparks.setAttribute('aria-hidden', 'true');
+      SACRIFICE_PARTICLES.forEach(({ x, y, delay }) => {
+        const spark = document.createElement('i');
+        spark.style.setProperty('--x', x);
+        spark.style.setProperty('--y', y);
+        spark.style.setProperty('--delay', delay);
+        sparks.appendChild(spark);
+      });
+      fragment.appendChild(sparks);
+      element.appendChild(fragment);
+    };
+
     const playSacrificeEffect = (element) => {
       element.classList.add('is-sacrificed');
+      spawnSacrificeEffect(element);
+    };
+
+    const spawnFaithGain = (slot) => {
+      if (!slot) return;
+      const gain = document.createElement('span');
+      gain.className = 'sacrifice-gain';
+      gain.setAttribute('aria-hidden', 'true');
+      gain.textContent = '+1 fé';
+      gain.addEventListener('animationend', () => gain.remove(), { once: true });
+      setTimeout(() => gain.remove(), 900);
+      slot.appendChild(gain);
     };
 
     // The enemy plans around every legal response available to the player next turn.
@@ -1912,11 +2481,13 @@
             updateTurnControls();
             return;
           }
+          const slot = element.parentElement;
           element.remove();
           returnToInventory(card);
           faith += 1;
           sacrificeMode = false;
           sacrificeBusy = false;
+          spawnFaithGain(slot);
           flashElement(goldCounter, 'is-pulsing', 350);
           updateTurnControls();
         };
@@ -2045,10 +2616,11 @@
         sacrificeEntries.forEach(({ element }) => playSacrificeEffect(element));
         await wait(ENEMY_ACTION_MS);
         if (session !== levelSession) return;
-        sacrificeEntries.forEach(({ element, card }) => {
+        sacrificeEntries.forEach(({ element, slot, card }) => {
           element.remove();
           enemyInventory.push(card);
           enemyFaith += 1;
+          spawnFaithGain(slot);
         });
         shuffle(enemyInventory);
       }
@@ -2169,11 +2741,10 @@
           ? `Você fez ${WIN_SCORE} pontos e concluiu todas as ${mapDots.length} fases da campanha!`
           : `Você fez ${WIN_SCORE} pontos e concluiu a fase ${currentPhase + 1}.`)
         : `O inimigo chegou a ${WIN_SCORE} pontos primeiro. Reorganize suas cartas e tente novamente.`;
-      resultPrimary.textContent = victory ? 'Continuar' : 'Tentar novamente';
-      resultSecondary.textContent = victory ? '' : 'Voltar ao mapa';
+      resultPrimary.textContent = victory ? 'Voltar ao mapa' : 'Tentar novamente';
+      resultSecondary.textContent = victory ? 'Jogar novamente' : 'Voltar ao mapa';
       resultPrimary.dataset.action = victory ? 'map' : 'retry';
-      resultSecondary.dataset.action = victory ? 'map' : 'map';
-      resultSecondary.hidden = victory;
+      resultSecondary.dataset.action = victory ? 'retry' : 'map';
       resultScreen.classList.add('is-open');
       resultScreen.setAttribute('aria-hidden', 'false');
       resultPrimary.focus({ preventScroll: true });
