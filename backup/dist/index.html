@@ -315,8 +315,8 @@
       pointer-events: none;
     }
 
-    .board-card .bird-icon { top: 25%; font-size: clamp(16px, 4.6vw, 21px); }
-    .board-card .attack-direction { top: 70%; }
+    .board-card .bird-icon { top: 34%; font-size: clamp(17px, 5vw, 23px); }
+    .board-card .attack-direction { top: 66%; }
     .board-card .card-stat { top: 5px; transform: scale(.82); }
     .board-card .attack-stat { left: 1px; }
     .board-card .life-stat { right: 1px; }
@@ -1744,12 +1744,12 @@
     }
 
     .bestiary-card.board-card .bird-icon {
-      top: 25%;
-      font-size: clamp(21px, 6.2vw, 28px);
+      top: 34%;
+      font-size: clamp(22px, 6.5vw, 30px);
     }
 
     .bestiary-card.board-card .attack-direction {
-      top: 71%;
+      top: 68%;
       font-size: clamp(13px, 3.8vw, 16px);
     }
 
@@ -1945,12 +1945,12 @@
     }
 
     .shop-card.board-card .bird-icon {
-      top: 25%;
-      font-size: clamp(25px, 7.6vw, 36px);
+      top: 34%;
+      font-size: clamp(26px, 8vw, 38px);
     }
 
     .shop-card.board-card .attack-direction {
-      top: 71%;
+      top: 66%;
       font-size: clamp(15px, 4.5vw, 20px);
     }
 
@@ -2585,7 +2585,7 @@
       { id: 'apple', icon: '🍎', name: 'Maçã', effect: '+1 de ataque' },
       { id: 'tomato', icon: '🍅', name: 'Tomate', effect: '25% de chance de desviar quando estiver com 50% ou menos de vida' },
       { id: 'peach', icon: '🍑', name: 'Pêssego', effect: 'Com 40% ou menos de vida, causa o dobro de dano' },
-      { id: 'potato', icon: '🥔', name: 'Batata', effect: 'Efeito ainda não definido', available: false },
+      { id: 'orange', icon: '🍊', name: 'Laranja', effect: 'Ao morrer, se torna um esquilo' },
       { id: 'carrot', icon: '🥕', name: 'Cenoura', effect: '1 movimento lateral por turno (clique na carta e num espaço adjacente vazio). Se for um coelho, também ganha +1 de ataque' },
       { id: 'mango', icon: '🥭', name: 'Manga', effect: '50% de chance de causar o dobro de dano em uma criatura ainda não ferida' },
       { id: 'pineapple', icon: '🍍', name: 'Abacaxi', effect: '50% de chance de causar 1 de dano na criatura que o atacou' },
@@ -3942,15 +3942,25 @@
         return { died: false, revived: true };
       }
       const side = element.dataset.side;
+      const turnsIntoSquirrel = side === 'player' && hasFood(card, 'orange');
+      const cardAbility = card.ability;
       element.remove();
-      if (card.ability === 'healOnDeath') healWeakestAlly(side, element);
+      if (cardAbility === 'healOnDeath') healWeakestAlly(side, element);
       if (side === 'player') {
+        if (turnsIntoSquirrel) {
+          const squirrelType = animalTypes.find((type) => type.name === 'Esquilo');
+          if (squirrelType) {
+            const cardId = card.id;
+            Object.keys(card).forEach((key) => delete card[key]);
+            Object.assign(card, { ...squirrelType, id: cardId, foods: [] });
+          }
+        }
         returnToInventory(card);
       } else {
         returnEnemyToInventory(card);
         silverCoins += 1;
       }
-      return { died: true, revived: false };
+      return { died: true, revived: false, transformed: turnsIntoSquirrel };
     };
 
     const updateTurnControls = () => {
@@ -4495,6 +4505,7 @@
     }
     const branchRows = new Set();
     const forkBoundaryRows = new Set();
+    const rowForkIndex = new Map();
     let rowCursor = 0;
     for (let index = 0; index < mapForkCount; index++) {
       rowCursor += forkGaps[index];
@@ -4502,7 +4513,10 @@
       const mergeRow = rowCursor + forkLengths[index] + 1;
       forkBoundaryRows.add(splitRow);
       forkBoundaryRows.add(mergeRow);
-      for (let row = splitRow + 1; row < mergeRow; row++) branchRows.add(row);
+      for (let row = splitRow + 1; row < mergeRow; row++) {
+        branchRows.add(row);
+        rowForkIndex.set(row, index);
+      }
       rowCursor = mergeRow + 1;
     }
 
@@ -4575,6 +4589,7 @@
           id: lane ? `r${row}${lane}` : `r${row}`,
           row,
           lane,
+          forkIndex: rowForkIndex.has(row) ? rowForkIndex.get(row) : null,
           isShop,
           isFoodShop,
           shopStock: isShop
@@ -4610,13 +4625,30 @@
 
     const mapNodeById = new Map(mapNodes.map((node) => [node.id, node]));
     const completedNodes = new Set();
+    // Once a lane is chosen at a fork, the opposite lane stays locked.
+    const selectedForkLanes = new Map();
     let currentNode = null;
     let mapStarting = false;
     let mapLines = null;
     const SVG_NS = 'http://www.w3.org/2000/svg';
 
-    const isNodeAvailable = (node) => !completedNodes.has(node.id)
-      && (node.predecessors.length === 0 || node.predecessors.some((id) => completedNodes.has(id)));
+    const getChosenForkLane = (forkIndex) => {
+      if (selectedForkLanes.has(forkIndex)) return selectedForkLanes.get(forkIndex);
+      const completedBranch = mapNodes.find(
+        (node) => node.forkIndex === forkIndex && completedNodes.has(node.id)
+      );
+      return completedBranch ? completedBranch.lane : null;
+    };
+
+    const isNodeAvailable = (node) => {
+      if (completedNodes.has(node.id)) return false;
+      if (node.forkIndex !== null && node.forkIndex !== undefined) {
+        const chosenLane = getChosenForkLane(node.forkIndex);
+        if (chosenLane && chosenLane !== node.lane) return false;
+      }
+      return node.predecessors.length === 0
+        || node.predecessors.some((id) => completedNodes.has(id));
+    };
 
     const hideResultScreen = () => {
       resultScreen.classList.remove('is-open', 'is-victory', 'is-defeat');
@@ -4759,6 +4791,9 @@
             mapStarting = true;
             dot.classList.add('is-selecting');
             await wait(250);
+            if (node.forkIndex !== null && node.forkIndex !== undefined && node.lane) {
+              selectedForkLanes.set(node.forkIndex, node.lane);
+            }
             if (node.isShop) {
               completedNodes.add(node.id);
               dot.classList.remove('is-selecting');
