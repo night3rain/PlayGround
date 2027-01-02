@@ -2055,6 +2055,302 @@
       transform: scale(0.97);
     }
 
+
+    .map-dot.is-food-shop {
+      display: grid;
+      place-items: center;
+    }
+
+    .map-food-icon {
+      font-size: 12px;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .food-badges {
+      position: absolute;
+      z-index: 3;
+      left: 3px;
+      bottom: 3px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1px;
+      max-width: 72%;
+      pointer-events: none;
+    }
+
+    .food-badge {
+      font-size: clamp(8px, 2.2vw, 11px);
+      line-height: 1;
+      filter: drop-shadow(0 1px 1px #000);
+    }
+
+    .mini-card .mini-food {
+      position: absolute;
+      right: 2px;
+      bottom: 1px;
+      font-size: 9px;
+      line-height: 1;
+    }
+
+    .board-card.is-carrot-selected {
+      filter: drop-shadow(0 0 8px rgb(255 224 122 / 95%)) brightness(1.14);
+      outline: 2px solid #ffe28a;
+      outline-offset: 2px;
+    }
+
+    .card-grid.is-carrot-moving .card-slot.is-player-row {
+      box-shadow: inset 0 0 0 1px rgb(255 224 122 / 35%);
+    }
+
+    .food-overlay,
+    .food-buff-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      display: grid;
+      place-items: center;
+      padding:
+        max(12px, env(safe-area-inset-top))
+        max(10px, env(safe-area-inset-right))
+        max(12px, env(safe-area-inset-bottom))
+        max(10px, env(safe-area-inset-left));
+      background: rgb(5 4 3 / 78%);
+      overflow-y: auto;
+    }
+
+    .food-buff-overlay {
+      z-index: 7;
+    }
+
+    .food-overlay.is-hidden,
+    .food-buff-overlay.is-hidden {
+      display: none;
+    }
+
+    .food-panel {
+      max-height: 94dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
+    .food-offers {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      margin: 10px auto 0;
+      width: 100%;
+      max-width: 350px;
+    }
+
+    .food-offer {
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      gap: 5px;
+      min-height: 172px;
+      padding: 10px 8px;
+      border: 2px solid #8b6a3d;
+      border-radius: 10px;
+      background: linear-gradient(160deg, #4a3823, #241a10);
+      color: #f1e3c2;
+      font-family: Georgia, "Times New Roman", serif;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      box-shadow: inset 0 1px 0 rgb(255 255 255 / 8%), 0 4px 10px rgb(0 0 0 / 45%);
+    }
+
+    .food-offer:active {
+      transform: scale(.97);
+    }
+
+    .food-offer-emoji {
+      font-size: clamp(34px, 11vw, 48px);
+      line-height: 1;
+      filter: drop-shadow(0 3px 3px rgb(0 0 0 / 65%));
+    }
+
+    .food-offer-name {
+      color: #ffdb7f;
+      font-size: clamp(14px, 4vw, 17px);
+      font-weight: 700;
+    }
+
+    .food-offer-effect {
+      color: #d7c6a3;
+      font-size: clamp(10px, 2.8vw, 12px);
+      line-height: 1.28;
+    }
+
+    .food-offer-price {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-top: auto;
+      padding: 4px 9px;
+      border: 1px solid #c59a49;
+      border-radius: 999px;
+      background: #2f2214;
+      color: #f1e3c2;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .food-offer-price .silver-coin {
+      width: 15px;
+      height: 15px;
+      border-width: 1px;
+    }
+
+    .food-buff-chosen {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      margin: 4px auto 10px;
+      padding: 8px 12px;
+      max-width: 360px;
+      border: 1px solid #8b6a3d;
+      border-radius: 10px;
+      background: rgb(16 12 8 / 55%);
+      text-align: left;
+    }
+
+    .food-buff-chosen-icon {
+      font-size: clamp(30px, 9vw, 40px);
+      line-height: 1;
+      flex: 0 0 auto;
+    }
+
+    .food-buff-chosen-copy {
+      display: grid;
+      gap: 2px;
+    }
+
+    .food-buff-chosen-name {
+      color: #ffdb7f;
+      font: 700 15px/1.1 Georgia, "Times New Roman", serif;
+    }
+
+    .food-buff-chosen-effect {
+      color: #d7c6a3;
+      font: 600 11px/1.3 Georgia, "Times New Roman", serif;
+    }
+
+    .food-animals {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+      gap: 8px;
+      width: 100%;
+      max-height: 50dvh;
+      overflow-y: auto;
+      padding: 2px;
+    }
+
+    .food-animal {
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      gap: 4px;
+      padding: 9px 5px;
+      border: 2px solid #8b6a3d;
+      border-radius: 9px;
+      background: linear-gradient(160deg, #4a3823, #241a10);
+      color: #f1e3c2;
+      font-family: Georgia, "Times New Roman", serif;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .food-animal:active {
+      transform: scale(.96);
+    }
+
+    .food-animal:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      filter: grayscale(.5);
+    }
+
+    .food-animal-icon {
+      font-size: 30px;
+      line-height: 1;
+    }
+
+    .food-animal-name {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .food-animal-count {
+      color: #c9b38a;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .food-animal-foods {
+      min-height: 13px;
+      color: #e8d6aa;
+      font-size: 11px;
+      line-height: 1;
+    }
+
+    .food-buff-title {
+      margin-bottom: 4px;
+    }
+
+    .food-buff-note {
+      position: relative;
+      z-index: 1;
+      margin: 10px 0 0;
+      color: #c9b38a;
+      font: 600 clamp(11px, 3vw, 12.5px)/1.35 Georgia, "Times New Roman", serif;
+    }
+
+    .card-flash-label {
+      position: absolute;
+      z-index: 35;
+      top: 48%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      padding: 2px 4px;
+      border: 1px solid #ffe09a;
+      border-radius: 6px;
+      background: rgb(22 15 8 / 94%);
+      color: #ffe9b0;
+      font: 700 clamp(8px, 2.4vw, 11px)/1.1 Georgia, "Times New Roman", serif;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px #000;
+      pointer-events: none;
+      animation: card-flash-label 850ms ease forwards;
+    }
+
+    @keyframes card-flash-label {
+      0% { opacity: 0; transform: translate(-50%, -30%) scale(.8); }
+      18% { opacity: 1; transform: translate(-50%, -55%) scale(1.05); }
+      75% { opacity: 1; transform: translate(-50%, -60%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -85%) scale(.95); }
+    }
+
+    .board-card.is-dodging {
+      animation: card-dodge 520ms ease;
+    }
+
+    @keyframes card-dodge {
+      0%, 100% { transform: translateX(0); opacity: 1; }
+      35% { transform: translateX(14px) rotate(4deg); opacity: .55; }
+      65% { transform: translateX(-8px) rotate(-2deg); opacity: .8; }
+    }
+
+    .card-grid.is-carrot-moving .card-slot.is-player-row:empty {
+      box-shadow: inset 0 0 0 2px rgb(255 224 122 / 72%), 0 0 10px rgb(255 210 96 / 28%);
+    }
   </style>
 </head>
 <body>
@@ -2127,6 +2423,29 @@
         <p class="shop-message" role="status" aria-live="polite"></p>
       </div>
     </div>
+
+    <div class="food-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="food-title" aria-hidden="true">
+      <div class="shop-panel food-panel">
+        <button class="shop-close food-close" type="button" aria-label="Fechar loja de alimentos">×</button>
+        <h2 class="shop-title" id="food-title">Loja de Alimentos</h2>
+        <p class="shop-subtitle">Escolha 1 alimento por 20 moedas de prata</p>
+        <div class="shop-silver food-silver" aria-label="Moedas de prata: 0" aria-live="polite">
+          <span class="silver-coin" aria-hidden="true"></span>
+          <span class="shop-silver-count food-silver-count">0</span>
+        </div>
+        <div class="food-offers"></div>
+        <p class="shop-message food-message" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="food-buff-overlay is-hidden" role="dialog" aria-modal="true" aria-labelledby="food-buff-title" aria-hidden="true">
+      <div class="shop-panel food-panel">
+        <h2 class="shop-title food-buff-title" id="food-buff-title">Escolha o animal</h2>
+        <p class="shop-subtitle">Uma cópia do animal escolhido ganhará o alimento</p>
+        <div class="food-buff-chosen"></div>
+        <div class="food-animals"></div>
+        <p class="food-buff-note">O buff é permanente para uma cópia dessa criatura.</p>
+      </div>
+    </div>
   </section>
 
   <div class="top-status enemy-score" aria-label="Pontos do inimigo">0</div>
@@ -2195,15 +2514,36 @@
       name: 'Planície',
       animals: animalTypes.filter((type) => type.biome === 'Planície')
     };
+    const FOOD_PRICE = 20;
+    const foodTypes = [
+      { id: 'strawberry', icon: '🍓', name: 'Morango', effect: '+1 de vida máxima' },
+      { id: 'cherry', icon: '🍒', name: 'Cereja', effect: 'A cada 2 turnos, ataca com +1 de dano' },
+      { id: 'apple', icon: '🍎', name: 'Maçã', effect: '+1 de ataque' },
+      { id: 'tomato', icon: '🍅', name: 'Tomate', effect: '25% de chance de desviar quando estiver com 50% ou menos de vida' },
+      { id: 'peach', icon: '🍑', name: 'Pêssego', effect: 'Com 40% ou menos de vida, causa o dobro de dano' },
+      { id: 'potato', icon: '🥔', name: 'Batata', effect: 'Efeito ainda não definido', available: false },
+      { id: 'carrot', icon: '🥕', name: 'Cenoura', effect: '1 movimento lateral por turno (clique na carta e num espaço adjacente vazio). Se for um coelho, também ganha +1 de ataque' },
+      { id: 'mango', icon: '🥭', name: 'Manga', effect: '50% de chance de causar o dobro de dano em uma criatura ainda não ferida' },
+      { id: 'pineapple', icon: '🍍', name: 'Abacaxi', effect: '50% de chance de causar 1 de dano na criatura que o atacou' },
+      { id: 'banana', icon: '🍌', name: 'Banana', effect: 'Ao atacar, 20% de chance de causar náusea no oponente: o próximo ataque dele é direcionado a um aliado' }
+    ];
+    const foodById = new Map(foodTypes.map((food) => [food.id, food]));
+    const shopFoodTypes = foodTypes.filter((food) => food.available !== false);
+    const hasFood = (card, foodId) => !!(card && Array.isArray(card.foods) && card.foods.includes(foodId));
     const STARTER_TYPE_NAMES = new Set(['Pássaro', 'Esquilo', 'Coelho']);
     let nextCardId = 1;
-    const makeCard = (type) => ({ ...type, id: nextCardId++ });
-    const inventory = [
-      makeCard(animalTypes[0]), makeCard(animalTypes[0]),
-      makeCard(animalTypes[1]), makeCard(animalTypes[1]),
-      makeCard(animalTypes[2]), makeCard(animalTypes[2])
-    ];
-    const cardsById = new Map(inventory.map((card) => [String(card.id), card]));
+    const makeCard = (type) => ({ ...type, id: nextCardId++, foods: [] });
+    const playerCollection = [];
+    const makePlayerCard = (type) => {
+      const card = makeCard(type);
+      playerCollection.push(card);
+      return card;
+    };
+    animalTypes.filter((type) => STARTER_TYPE_NAMES.has(type.name)).forEach((type) => {
+      for (let index = 0; index < 2; index++) makePlayerCard(type);
+    });
+    const inventory = [];
+    const cardsById = new Map();
     const shuffle = (cards) => {
       for (let i = cards.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -2272,7 +2612,6 @@
     let sacrificeBusy = false;
     let levelSession = 0;
     let silverCoins = 0;
-    const purchasedCardTypes = [];
     let playerScore = 0;
     let enemyScore = 0;
     let turnPhase = 'player';
@@ -2292,12 +2631,23 @@
     const mapSilver = document.querySelector('.map-silver');
     const silverCount = document.querySelector('.silver-count');
     const slots = [...document.querySelectorAll('.card-slot')];
+    const describeCardFoods = (card) => {
+      if (!card || !Array.isArray(card.foods) || !card.foods.length) return '';
+      return `, alimentos: ${card.foods.map((id) => {
+        const food = foodById.get(id);
+        return food ? `${food.icon} ${food.name} (${food.effect})` : id;
+      }).join('; ')}`;
+    };
     const createCardFace = (card, hp = card.hp, attack = card.attack ?? 1) => `
       <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">${attack}</span></span>
       <span class="bird-icon" aria-hidden="true">${card.animal}</span>
       <span class="faith-cost" aria-label="Custo em fé: ${card.cost}">${card.cost}</span>
       <span class="attack-direction" aria-hidden="true">↑</span>
       <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">${hp}</span></span>
+      <span class="food-badges" aria-hidden="true">${(card.foods || []).map((id) => {
+        const food = foodById.get(id);
+        return food ? `<span class="food-badge" title="${food.name}">${food.icon}</span>` : '';
+      }).join('')}</span>
       <span class="status-badges" aria-hidden="true"></span>`;
 
     const renderBiome = () => {
@@ -2318,6 +2668,7 @@
       let html = '';
       if (slow > 0) html += `<span class="status-badge slow-badge" title="Lentidão">🕸️<span class="status-badge-count">${slow}</span></span>`;
       if (element.dataset.revived === 'true') html += `<span class="status-badge revived-badge" title="Já reviveu">💀</span>`;
+      if (element.dataset.nausea === 'true') html += `<span class="status-badge nausea-badge" title="Náusea: o próximo ataque atinge um aliado">🤢</span>`;
       if (badges.innerHTML !== html) badges.innerHTML = html;
     };
 
@@ -2367,6 +2718,70 @@
         if (attackValue) attackValue.textContent = String(getUnitAttack(element));
         updateBoardCardBadges(element);
       });
+    };
+
+    const showCardFlashLabel = (element, text) => {
+      if (!element || !element.isConnected) return;
+      const label = document.createElement('span');
+      label.className = 'card-flash-label';
+      label.setAttribute('aria-hidden', 'true');
+      label.textContent = text;
+      element.appendChild(label);
+      setTimeout(() => label.remove(), 900);
+    };
+
+    const getCardCurrentHp = (element) => Number(element?.dataset.hp ?? 0);
+    const getCardMaxHp = (element) => {
+      const card = getCardByElement(element);
+      return Number(card?.hp ?? 0);
+    };
+    const rollChance = (percent) => Math.random() * 100 < percent;
+
+    let carrotSelected = null;
+    const clearCarrotSelection = () => {
+      if (carrotSelected) {
+        carrotSelected.classList.remove('is-carrot-selected');
+        carrotSelected = null;
+      }
+      cardGrid.querySelectorAll('.board-card.is-carrot-selected').forEach((element) => {
+        element.classList.remove('is-carrot-selected');
+      });
+      cardGrid.classList.remove('is-carrot-moving');
+    };
+
+    const selectCarrotElement = (element) => {
+      clearCarrotSelection();
+      const card = getCardByElement(element);
+      if (!card || !hasFood(card, 'carrot') || element.dataset.carrotMoved === 'true') return;
+      hand.querySelectorAll('.hand-card.is-selected').forEach((selected) => selected.classList.remove('is-selected'));
+      carrotSelected = element;
+      element.classList.add('is-carrot-selected');
+      cardGrid.classList.add('is-carrot-moving');
+    };
+
+    const tryMoveCarrotToSlot = (slot) => {
+      if (!carrotSelected || !carrotSelected.isConnected) {
+        clearCarrotSelection();
+        return false;
+      }
+      const fromSlot = carrotSelected.closest('.card-slot');
+      const fromIndex = slots.indexOf(fromSlot);
+      const toIndex = slots.indexOf(slot);
+      const sameRow = fromIndex >= 0 && toIndex >= 0 && Math.floor(fromIndex / 4) === Math.floor(toIndex / 4);
+      const adjacent = sameRow && Math.abs((fromIndex % 4) - (toIndex % 4)) === 1;
+      if (!slot.classList.contains('is-player-row') || slot.querySelector('.board-card') || !adjacent) {
+        clearCarrotSelection();
+        return false;
+      }
+      slot.appendChild(carrotSelected);
+      carrotSelected.dataset.carrotMoved = 'true';
+      const moved = carrotSelected;
+      clearCarrotSelection();
+      pulseCard(moved);
+      showCardFlashLabel(moved, '🥕 Moveu');
+      refreshBoardCardStats();
+      updateTurnControls();
+      return true;
     };
 
     const MIN_ANIMATION_MS = 1000;
@@ -3256,10 +3671,17 @@
         stack.className = 'animal-stack';
         const faces = document.createElement('div');
         faces.className = 'animal-cards';
-        cards.slice(0, 2).forEach(() => {
+        cards.slice(0, 2).forEach((card) => {
           const mini = document.createElement('span');
           mini.className = 'mini-card';
           mini.textContent = type.animal;
+          const foodIcons = (card.foods || []).map((id) => foodById.get(id)?.icon || '').join('');
+          if (foodIcons) {
+            const foodMark = document.createElement('span');
+            foodMark.className = 'mini-food';
+            foodMark.textContent = foodIcons;
+            mini.appendChild(foodMark);
+          }
           faces.appendChild(mini);
         });
         const count = document.createElement('span');
@@ -3286,6 +3708,7 @@
           selected.classList.remove('is-selected');
           return;
         }
+        clearCarrotSelection();
         element.classList.add('is-selected');
         if (sacrificeMode) {
           sacrificeMode = false;
@@ -3303,7 +3726,7 @@
       const element = document.createElement('div');
       element.className = 'hand-card';
       element.dataset.cardId = card.id;
-      element.setAttribute('aria-label', `Carta de ${card.name}: ataque ${card.attack ?? 1}, vida ${card.hp}, fé ${card.cost}${card.effect ? `, ${card.effect}` : ''}`);
+      element.setAttribute('aria-label', `Carta de ${card.name}: ataque ${card.attack ?? 1}, vida ${card.hp}, fé ${card.cost}${card.effect ? `, ${card.effect}` : ''}${describeCardFoods(card)}`);
       element.innerHTML = createCardFace(card, card.hp, card.attack ?? 1);
       hand.appendChild(element);
       flashElement(element, 'is-entering', 350);
@@ -3474,18 +3897,7 @@
       hand.dataset.count = '0';
       inventory.length = 0;
       cardsById.clear();
-      nextCardId = 1;
-      animalTypes.filter((type) => STARTER_TYPE_NAMES.has(type.name)).forEach((type) => {
-        for (let i = 0; i < 2; i++) {
-          const card = makeCard(type);
-          inventory.push(card);
-          cardsById.set(String(card.id), card);
-        }
-      });
-      purchasedCardTypes.forEach((name) => {
-        const type = animalTypes.find((animal) => animal.name === name);
-        if (!type) return;
-        const card = makeCard(type);
+      playerCollection.forEach((card) => {
         inventory.push(card);
         cardsById.set(String(card.id), card);
       });
@@ -3525,11 +3937,14 @@
       element.dataset.hp = String(card.hp);
       element.dataset.slow = '0';
       element.dataset.revived = 'false';
+      element.dataset.nausea = 'false';
+      element.dataset.carrotMoved = 'false';
+      element.dataset.cherryAttacks = '0';
       element.innerHTML = createCardFace(card, card.hp, card.attack ?? 1);
       if (side === 'player') {
         element.setAttribute('role', 'button');
         element.tabIndex = 0;
-        element.setAttribute('aria-label', `${card.name} em campo; toque para sacrificar e devolver à mochila`);
+        element.setAttribute('aria-label', `${card.name} em campo; toque para sacrificar e devolver à mochila${describeCardFoods(card)}`);
         const requestPlayerSacrifice = async () => {
           if (turnPhase !== 'player' || !sacrificeMode || sacrificeBusy || element.dataset.leaving === 'true') return;
           sacrificeBusy = true;
@@ -3560,18 +3975,35 @@
           flashElement(goldCounter, 'is-pulsing', 350);
           updateTurnControls();
         };
+        const activateBoardCard = () => {
+          if (turnPhase !== 'player' || sacrificeBusy) return;
+          if (sacrificeMode) {
+            void requestPlayerSacrifice();
+            return;
+          }
+          if (element.classList.contains('is-carrot-selected')) {
+            clearCarrotSelection();
+            return;
+          }
+          const activeCard = getCardByElement(element);
+          if (hasFood(activeCard, 'carrot') && element.dataset.carrotMoved !== 'true') {
+            selectCarrotElement(element);
+            return;
+          }
+          clearCarrotSelection();
+        };
         element.addEventListener('click', (boardEvent) => {
           boardEvent.stopPropagation();
-          void requestPlayerSacrifice();
+          activateBoardCard();
         });
         element.addEventListener('keydown', (event) => {
           if (event.key !== 'Enter' && event.key !== ' ') return;
           event.preventDefault();
           event.stopPropagation();
-          void requestPlayerSacrifice();
+          activateBoardCard();
         });
       } else {
-        element.setAttribute('aria-label', `${card.name} inimigo em campo`);
+        element.setAttribute('aria-label', `${card.name} inimigo em campo${describeCardFoods(card)}`);
       }
       return element;
     };
@@ -3580,6 +4012,10 @@
       slot.addEventListener('click', (event) => {
         event.stopPropagation();
         if (turnPhase !== 'player' || sacrificeBusy) return;
+        if (carrotSelected) {
+          tryMoveCarrotToSlot(slot);
+          return;
+        }
         const selected = hand.querySelector('.hand-card.is-selected');
         if (!selected || !slot.classList.contains('is-player-row') || slot.querySelector('.board-card')) return;
         const card = cardsById.get(selected.dataset.cardId);
@@ -3618,6 +4054,7 @@
       sacrificeMode = !sacrificeMode;
       if (sacrificeMode) {
         hand.querySelectorAll('.hand-card.is-selected').forEach((selected) => selected.classList.remove('is-selected'));
+        clearCarrotSelection();
       }
       flashElement(dagger, 'is-using', 300);
       updateTurnControls();
@@ -3629,22 +4066,56 @@
         const attacker = slots[8 + col].querySelector('.board-card[data-side="player"]');
         if (!attacker) continue;
         const target = slots[4 + col].querySelector('.board-card[data-side="enemy"]');
+        const attackerCard = getCardByElement(attacker);
+        const targetCard = target ? getCardByElement(target) : null;
+        let attackValue = getUnitAttack(attacker);
+        const procLabels = [];
+
+        if (hasFood(attackerCard, 'cherry')) {
+          const cherryAttacks = Number(attacker.dataset.cherryAttacks || 0) + 1;
+          attacker.dataset.cherryAttacks = String(cherryAttacks);
+          if (cherryAttacks % 2 === 0) {
+            attackValue += 1;
+            procLabels.push('🍒 +1');
+          }
+        }
+        if (hasFood(attackerCard, 'peach')) {
+          const maxHp = Number(attackerCard.hp || 0);
+          if (maxHp > 0 && getCardCurrentHp(attacker) <= maxHp * 0.4) {
+            attackValue *= 2;
+            procLabels.push('🍑 x2');
+          }
+        }
+        if (target && hasFood(attackerCard, 'mango')) {
+          const targetMaxHp = Number(targetCard?.hp || 0);
+          if (targetMaxHp > 0 && getCardCurrentHp(target) >= targetMaxHp && rollChance(50)) {
+            attackValue *= 2;
+            procLabels.push('🥭 x2');
+          }
+        }
+        const bananaProc = !!(target && hasFood(attackerCard, 'banana') && rollChance(20));
+
         attacks.push({
           attacker,
           target,
-          attackValue: getUnitAttack(attacker),
-          ability: getCardByElement(attacker)?.ability || ''
+          attackValue,
+          ability: attackerCard?.ability || '',
+          procLabels,
+          bananaProc
         });
       }
       if (!attacks.length) return;
-      attacks.forEach(({ attacker, target, attackValue }) => {
+      attacks.forEach(({ attacker, target, attackValue, procLabels }) => {
         attackCard(attacker, 'up');
+        procLabels.forEach((label, index) => {
+          setTimeout(() => showCardFlashLabel(attacker, label), index * 170);
+        });
         if (!target || attackValue <= 0) return;
         const remainingHp = Number(target.dataset.hp) - attackValue;
         if (remainingHp <= 0) target.classList.add('is-defeated');
       });
       await wait();
-      attacks.forEach(({ attacker, target, attackValue, ability }) => {
+      attacks.forEach(({ attacker, target, attackValue, ability, bananaProc }) => {
         if (!attacker.isConnected) return;
         if (!target) {
           if (attackValue > 0) playerScore += 1;
@@ -3661,6 +4132,11 @@
           }
         }
         if (ability === 'slow' && target.isConnected) applySlow(target, 2);
+        if (bananaProc && target.isConnected) {
+          target.dataset.nausea = 'true';
+          updateBoardCardBadges(target);
+          showCardFlashLabel(target, '🤢 Náusea!');
+        }
       });
       // Slow wears off after the slowed unit has attacked.
       getBoardElements('player').forEach((element) => {
@@ -3743,9 +4219,36 @@
           await wait(ENEMY_ACTION_MS);
         }
         if (!attacker) continue;
+        const attackerCard = getCardByElement(attacker);
         attackCard(attacker, 'down', ENEMY_ACTION_MS);
         const attackValue = getUnitAttack(attacker);
-        const ability = getCardByElement(attacker)?.ability || '';
+        const ability = attackerCard?.ability || '';
+
+        if (attacker.dataset.nausea === 'true') {
+          attacker.dataset.nausea = 'false';
+          updateBoardCardBadges(attacker);
+          showCardFlashLabel(attacker, '🤢 Ataque aliado!');
+          const allies = getBoardElements('enemy').filter((element) => element !== attacker && element.isConnected);
+          if (allies.length && attackValue > 0) {
+            const ally = allies[Math.floor(Math.random() * allies.length)];
+            const remaining = getCardCurrentHp(ally) - attackValue;
+            if (remaining <= 0) {
+              ally.classList.add('is-defeated');
+              await wait(ENEMY_ACTION_MS);
+              defeatBoardUnit(ally);
+            } else {
+              updateBoardCardHealth(ally, remaining);
+              flashElement(ally, 'is-hit', 360);
+              await wait(ENEMY_ACTION_MS);
+            }
+          } else {
+            await wait(ENEMY_ACTION_MS);
+          }
+          refreshBoardCardStats();
+          updateCombatDisplay();
+          continue;
+        }
+
         const defender = slots[8 + col].querySelector('.board-card[data-side="player"]');
         if (!defender) {
           if (attackValue > 0) enemyScore += 1;
@@ -3757,21 +4260,50 @@
           }
           continue;
         }
-        if (attackValue > 0) {
-          const remainingHp = Number(defender.dataset.hp) - attackValue;
-          if (remainingHp <= 0) {
-            defender.classList.add('is-enemy-strike', 'is-defeated');
-            await wait(ENEMY_ACTION_MS);
-            defeatBoardUnit(defender);
-          } else {
-            updateBoardCardHealth(defender, remainingHp);
-            flashElement(defender, 'is-hit', 360);
+        const defenderCard = getCardByElement(defender);
+        let dodged = false;
+        if (attackValue > 0 && hasFood(defenderCard, 'tomato')) {
+          const maxHp = Number(defenderCard.hp || 0);
+          if (maxHp > 0 && getCardCurrentHp(defender) <= maxHp * 0.5 && rollChance(25)) {
+            dodged = true;
+            showCardFlashLabel(defender, '🍅 Desviou!');
+            flashElement(defender, 'is-dodging', 520);
             await wait(ENEMY_ACTION_MS);
           }
-        } else {
-          await wait(ENEMY_ACTION_MS);
         }
-        if (ability === 'slow' && defender.isConnected) applySlow(defender, 2);
+        if (!dodged) {
+          if (attackValue > 0) {
+            const remainingHp = Number(defender.dataset.hp) - attackValue;
+            if (remainingHp <= 0) {
+              defender.classList.add('is-enemy-strike', 'is-defeated');
+              await wait(ENEMY_ACTION_MS);
+              defeatBoardUnit(defender);
+            } else {
+              updateBoardCardHealth(defender, remainingHp);
+              flashElement(defender, 'is-hit', 360);
+              await wait(ENEMY_ACTION_MS);
+            }
+          } else {
+            await wait(ENEMY_ACTION_MS);
+          }
+          if (hasFood(defenderCard, 'pineapple') && attacker.isConnected && rollChance(50)) {
+            showCardFlashLabel(attacker, '🍍 -1');
+            const attackerHp = getCardCurrentHp(attacker) - 1;
+            if (attackerHp <= 0) {
+              attacker.classList.add('is-defeated');
+              await wait(ENEMY_ACTION_MS);
+              defeatBoardUnit(attacker);
+            } else {
+              updateBoardCardHealth(attacker, attackerHp);
+              flashElement(attacker, 'is-hit', 360);
+            }
+          }
+          if (ability === 'slow' && defender.isConnected && attacker.isConnected) applySlow(defender, 2);
+          if (hasFood(attackerCard, 'banana') && defender.isConnected && rollChance(20)) {
+            defender.dataset.nausea = 'true';
+            updateBoardCardBadges(defender);
+          }
+        }
         refreshBoardCardStats();
         updateCombatDisplay();
       }
@@ -3798,6 +4330,10 @@
       boughtThisTurn = false;
       usedCrossThisTurn = false;
       sacrificeMode = false;
+      clearCarrotSelection();
+      getBoardElements('player').forEach((element) => {
+        element.dataset.carrotMoved = 'false';
+      });
       turnPhase = 'player';
       shuffle(inventory);
       renderInventory();
@@ -3859,6 +4395,14 @@
       const candidate = shopCandidates[index];
       shopPositions.add(nodeKey(candidate.row, candidate.lane));
     }
+    const foodShopCandidates = shopCandidates.filter((candidate) => !shopPositions.has(nodeKey(candidate.row, candidate.lane)));
+    shuffle(foodShopCandidates);
+    const foodShopCount = Math.min(1 + Math.floor(Math.random() * 2), foodShopCandidates.length);
+    const foodShopPositions = new Set();
+    for (let index = 0; index < foodShopCount; index++) {
+      const candidate = foodShopCandidates[index];
+      foodShopPositions.add(nodeKey(candidate.row, candidate.lane));
+    }
 
     const mapRows = [];
     const mapNodes = [];
@@ -3867,14 +4411,20 @@
     for (let row = 0; row < MAP_ROWS; row++) {
       const lanes = rowLanes[row];
       const nodes = lanes.map((lane) => {
-        const isShop = shopPositions.has(nodeKey(row, lane));
+        const key = nodeKey(row, lane);
+        const isShop = shopPositions.has(key);
+        const isFoodShop = !isShop && foodShopPositions.has(key);
         const node = {
           id: lane ? `r${row}${lane}` : `r${row}`,
           row,
           lane,
           isShop,
+          isFoodShop,
           shopStock: isShop
             ? shuffle([...currentBiome.animals]).slice(0, Math.min(3, currentBiome.animals.length))
+            : null,
+          foodStock: isFoodShop
+            ? shuffle([...shopFoodTypes]).slice(0, 2)
             : null,
           predecessors: [],
           successors: []
@@ -4001,7 +4551,7 @@
         dot.classList.toggle('is-available', available);
         dot.classList.toggle('is-locked', !completed && !available);
         dot.setAttribute('aria-disabled', String(!completed && !available));
-        const shopLabel = node.isShop ? 'Loja do Briarn, ' : '';
+        const shopLabel = node.isShop ? 'Loja do Briarn, ' : node.isFoodShop ? 'Loja de alimentos, ' : '';
         dot.setAttribute(
           'aria-label',
           `${shopLabel}fase ${node.row + 1}, ${completed ? 'completa' : available ? 'disponível' : 'bloqueada'}`
@@ -4034,6 +4584,14 @@
             icon.textContent = '🛒';
             dot.appendChild(icon);
           }
+          if (node.isFoodShop) {
+            dot.classList.add('is-food-shop');
+            const icon = document.createElement('span');
+            icon.className = 'map-food-icon';
+            icon.setAttribute('aria-hidden', 'true');
+            icon.textContent = '🧺';
+            dot.appendChild(icon);
+          }
           dot.addEventListener('click', async (event) => {
             event.stopPropagation();
             if (mapStarting) return;
@@ -4050,6 +4608,12 @@
               renderMap();
               lastShopTrigger = dot;
               openShop(node);
+            } else if (node.isFoodShop) {
+              completedNodes.add(node.id);
+              dot.classList.remove('is-selecting');
+              renderMap();
+              lastShopTrigger = dot;
+              openFoodShop(node);
             } else {
               startLevel(node);
             }
@@ -4102,7 +4666,7 @@
         return;
       }
       silverCoins -= type.silverCost;
-      purchasedCardTypes.push(type.name);
+      makePlayerCard(type);
       updateSilverDisplays();
       flashElement(silverCount, 'is-flashing', 300);
       flashElement(button, 'is-bought', 280);
@@ -4180,11 +4744,196 @@
     shopOverlay.addEventListener('click', (event) => {
       if (event.target === shopOverlay) closeShop();
     });
+
+    const foodOverlay = mapScreen.querySelector('.food-overlay');
+    const foodOffers = foodOverlay.querySelector('.food-offers');
+    const foodClose = foodOverlay.querySelector('.food-close');
+    const foodSilver = foodOverlay.querySelector('.food-silver');
+    const foodSilverCount = foodOverlay.querySelector('.food-silver-count');
+    const foodMessage = foodOverlay.querySelector('.food-message');
+    const foodBuffOverlay = mapScreen.querySelector('.food-buff-overlay');
+    const foodBuffChosen = foodBuffOverlay.querySelector('.food-buff-chosen');
+    const foodAnimals = foodBuffOverlay.querySelector('.food-animals');
+    let foodMessageTimer = null;
+    let pendingFood = null;
+
+    const updateFoodSilver = () => {
+      foodSilverCount.textContent = String(silverCoins);
+      foodSilver.setAttribute('aria-label', `Moedas de prata: ${silverCoins}`);
+    };
+
+    const showFoodMessage = (text, tone = '') => {
+      foodMessage.textContent = text;
+      foodMessage.classList.toggle('is-error', tone === 'error');
+      foodMessage.classList.toggle('is-success', tone === 'success');
+      if (foodMessageTimer) clearTimeout(foodMessageTimer);
+      foodMessageTimer = setTimeout(() => {
+        foodMessage.textContent = '';
+        foodMessage.classList.remove('is-error', 'is-success');
+      }, 3500);
+    };
+
+    const applyFoodBuff = (food, typeName) => {
+      const candidates = playerCollection.filter((card) => card.name === typeName);
+      if (!candidates.length) return false;
+      const target = candidates.find((card) => !hasFood(card, food.id));
+      if (!target) return false;
+      target.foods = target.foods || [];
+      target.foods.push(food.id);
+      if (food.id === 'strawberry') target.hp = (target.hp ?? 0) + 1;
+      if (food.id === 'apple') target.attack = (target.attack ?? 1) + 1;
+      if (food.id === 'carrot' && target.name === 'Coelho') target.attack = (target.attack ?? 1) + 1;
+      renderInventory();
+      return true;
+    };
+
+    const closeFoodBuffHud = () => {
+      foodBuffOverlay.classList.add('is-hidden');
+      foodBuffOverlay.setAttribute('aria-hidden', 'true');
+      pendingFood = null;
+      foodBuffChosen.replaceChildren();
+      foodAnimals.replaceChildren();
+      if (lastShopTrigger && document.contains(lastShopTrigger)) {
+        lastShopTrigger.focus({ preventScroll: true });
+      }
+    };
+
+    const renderFoodBuffHud = (food) => {
+      foodBuffChosen.replaceChildren();
+      const icon = document.createElement('span');
+      icon.className = 'food-buff-chosen-icon';
+      icon.textContent = food.icon;
+      const copy = document.createElement('span');
+      copy.className = 'food-buff-chosen-copy';
+      const name = document.createElement('span');
+      name.className = 'food-buff-chosen-name';
+      name.textContent = food.name;
+      const effect = document.createElement('span');
+      effect.className = 'food-buff-chosen-effect';
+      effect.textContent = food.effect;
+      copy.append(name, effect);
+      foodBuffChosen.append(icon, copy);
+
+      foodAnimals.replaceChildren();
+      animalTypes.forEach((type) => {
+        const owned = playerCollection.filter((card) => card.name === type.name);
+        if (!owned.length) return;
+        const eligible = owned.filter((card) => !hasFood(card, food.id));
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'food-animal';
+        button.disabled = eligible.length === 0;
+        button.innerHTML = `
+          <span class="food-animal-icon" aria-hidden="true">${type.animal}</span>
+          <span class="food-animal-name">${type.name}</span>
+          <span class="food-animal-count">${owned.length}x ${eligible.length < owned.length ? `(${owned.length - eligible.length} já tem)` : ''}</span>
+          <span class="food-animal-foods" aria-hidden="true">${owned.map((card) => (card.foods || []).map((id) => foodById.get(id)?.icon || '').join('')).join(' ')}</span>`;
+        button.setAttribute(
+          'aria-label',
+          eligible.length
+            ? `Dar ${food.name} para ${type.name} (${owned.length} ${type.plural})`
+            : `Todos os ${type.plural} já têm ${food.name}`
+        );
+        button.addEventListener('click', () => {
+          if (!pendingFood || button.disabled) return;
+          if (applyFoodBuff(pendingFood, type.name)) {
+            closeFoodBuffHud();
+          }
+        });
+        foodAnimals.appendChild(button);
+      });
+      foodBuffOverlay.classList.remove('is-hidden');
+      foodBuffOverlay.setAttribute('aria-hidden', 'false');
+      const first = foodAnimals.querySelector('button:not(:disabled)');
+      if (first) first.focus({ preventScroll: true });
+    };
+
+    const openFoodBuffHud = (food) => {
+      pendingFood = food;
+      renderFoodBuffHud(food);
+    };
+
+    const chooseFood = (food, button) => {
+      if (silverCoins < FOOD_PRICE) {
+        flashElement(button, 'is-denied', 240);
+        showFoodMessage(`Prata insuficiente: faltam ${FOOD_PRICE - silverCoins}.`, 'error');
+        return;
+      }
+      if (!playerCollection.some((card) => !hasFood(card, food.id))) {
+        flashElement(button, 'is-denied', 240);
+        showFoodMessage(`Todos os seus animais já têm ${food.name}.`, 'error');
+        return;
+      }
+      silverCoins -= FOOD_PRICE;
+      updateSilverDisplays();
+      updateFoodSilver();
+      flashElement(silverCount, 'is-flashing', 300);
+      closeFoodShop(false);
+      openFoodBuffHud(food);
+    };
+
+    const renderFoodShop = (node) => {
+      updateFoodSilver();
+      foodOffers.replaceChildren();
+      const stock = node.foodStock || shuffle([...shopFoodTypes]).slice(0, 2);
+      stock.forEach((food) => {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'food-offer';
+        button.setAttribute(
+          'aria-label',
+          `${food.name}: ${food.effect}. Comprar por ${FOOD_PRICE} moedas de prata`
+        );
+        button.innerHTML = `
+          <span class="food-offer-emoji" aria-hidden="true">${food.icon}</span>
+          <span class="food-offer-name">${food.name}</span>
+          <span class="food-offer-effect">${food.effect}</span>
+          <span class="food-offer-price"><span class="silver-coin" aria-hidden="true"></span><span aria-hidden="true">${FOOD_PRICE}</span></span>`;
+        button.addEventListener('click', () => chooseFood(food, button));
+        foodOffers.appendChild(button);
+      });
+    };
+
+    const openFoodShop = (node) => {
+      foodMessage.textContent = '';
+      foodMessage.classList.remove('is-error', 'is-success');
+      if (foodMessageTimer) {
+        clearTimeout(foodMessageTimer);
+        foodMessageTimer = null;
+      }
+      renderFoodShop(node);
+      foodOverlay.classList.remove('is-hidden');
+      foodOverlay.setAttribute('aria-hidden', 'false');
+      foodClose.focus({ preventScroll: true });
+    };
+
+    const closeFoodShop = (restoreFocus = true) => {
+      if (foodOverlay.classList.contains('is-hidden')) return;
+      foodOverlay.classList.add('is-hidden');
+      foodOverlay.setAttribute('aria-hidden', 'true');
+      if (foodMessageTimer) {
+        clearTimeout(foodMessageTimer);
+        foodMessageTimer = null;
+      }
+      foodMessage.textContent = '';
+      foodMessage.classList.remove('is-error', 'is-success');
+      if (restoreFocus && lastShopTrigger && document.contains(lastShopTrigger)) {
+        lastShopTrigger.focus({ preventScroll: true });
+      }
+    };
+
+    foodClose.addEventListener('click', () => closeFoodShop());
+    foodOverlay.addEventListener('click', (event) => {
+      if (event.target === foodOverlay) closeFoodShop();
+    });
     document.addEventListener('keydown', (event) => {
-      if (event.key === 'Escape' && !shopOverlay.classList.contains('is-hidden')) closeShop();
+      if (event.key !== 'Escape') return;
+      if (!shopOverlay.classList.contains('is-hidden')) closeShop();
+      else if (!foodOverlay.classList.contains('is-hidden')) closeFoodShop();
     });
 
     const clearBoard = () => {
+      clearCarrotSelection();
       slots.forEach((slot) => slot.replaceChildren());
     };
 
