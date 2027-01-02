@@ -218,7 +218,7 @@
 
     .card-stat {
       position: absolute;
-      z-index: 1;
+      z-index: 4;
       top: 6px;
       display: flex;
       width: 17px;
@@ -254,7 +254,7 @@
 
     .bird-icon {
       position: absolute;
-      z-index: 1;
+      z-index: 2;
       top: 29px;
       left: 50%;
       transform: translateX(-50%);
@@ -265,7 +265,7 @@
 
     .attack-direction {
       position: absolute;
-      z-index: 1;
+      z-index: 3;
       top: 54px;
       left: 50%;
       transform: translateX(-50%);
@@ -307,6 +307,7 @@
     .board-card::before {
       content: "";
       position: absolute;
+      z-index: 0;
       inset: 4px;
       border: 1px solid rgb(69 49 25 / 88%);
       border-radius: 3px;
@@ -924,7 +925,7 @@
 
     .status-badges {
       position: absolute;
-      z-index: 2;
+      z-index: 4;
       bottom: 3px;
       left: 50%;
       display: flex;
@@ -2069,7 +2070,7 @@
 
     .food-badges {
       position: absolute;
-      z-index: 3;
+      z-index: 4;
       left: 3px;
       bottom: 3px;
       display: flex;
@@ -2314,38 +2315,66 @@
     }
 
     .attack-direction.is-special {
-      color: #7a4d12;
-      font-size: 15px;
-      filter: drop-shadow(0 1px 0 rgb(255 255 255 / 55%));
+      display: grid;
+      place-items: center;
+      width: clamp(17px, 4.8vw, 21px);
+      height: clamp(17px, 4.8vw, 21px);
+      color: #000;
+      font-size: 0;
+      filter: none;
+      text-shadow: none;
+    }
+
+    .attack-direction.is-special .special-attack-icon {
+      display: block;
+      width: 100%;
+      height: 100%;
+      color: #000;
+      fill: currentColor;
+      stroke: currentColor;
+      filter: none;
     }
 
     .board-card .attack-direction.is-special {
-      font-size: 14px;
+      width: clamp(15px, 4.4vw, 19px);
+      height: clamp(15px, 4.4vw, 19px);
+    }
+
+    .bestiary-card.board-card .attack-direction.is-special,
+    .shop-card.board-card .attack-direction.is-special {
+      width: clamp(17px, 4.8vw, 21px);
+      height: clamp(17px, 4.8vw, 21px);
     }
 
     .effect-icon {
       position: absolute;
-      z-index: 2;
+      z-index: 1;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
       display: grid;
       place-items: center;
-      width: clamp(12px, 3.6vw, 15px);
-      height: clamp(12px, 3.6vw, 15px);
-      border: 1px solid rgb(82 57 28 / 62%);
-      border-radius: 50%;
-      background: rgb(243 232 204 / 90%);
-      box-shadow: 0 1px 2px rgb(0 0 0 / 38%);
-      font-size: clamp(8px, 2.3vw, 10px);
+      width: auto;
+      height: auto;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      box-shadow: none;
+      font-size: clamp(30px, 10vw, 44px);
       line-height: 1;
+      opacity: 0.3;
+      filter: saturate(0.85);
       pointer-events: none;
+      user-select: none;
     }
 
     .hand-card .effect-icon {
-      width: clamp(11px, 3.3vw, 14px);
-      height: clamp(11px, 3.3vw, 14px);
-      font-size: clamp(7px, 2.1vw, 9px);
+      font-size: clamp(28px, 9vw, 40px);
+      opacity: 0.27;
+    }
+
+    .board-card .effect-icon {
+      font-size: clamp(30px, 9.5vw, 42px);
     }
 
     .card-flash-label {
@@ -2535,14 +2564,14 @@
       { animal: '🐦', name: 'Pássaro', plural: 'pássaros', biome: 'Planície', cost: 0, silverCost: 8, attack: 1, hp: 1, effect: '' },
       { animal: '🐿️', name: 'Esquilo', plural: 'esquilos', biome: 'Planície', cost: 1, silverCost: 10, attack: 1, hp: 2, effect: '' },
       { animal: '🐇', name: 'Coelho', plural: 'coelhos', biome: 'Planície', cost: 1, silverCost: 12, attack: 1, hp: 3, effect: '' },
-      { animal: '🕊️', name: 'Pomba', plural: 'pombas', biome: 'Planície', cost: 0, silverCost: 20, attack: 0, hp: 1, ability: 'healOnDeath', specialAttack: true, effectIcon: '💚', effect: 'Ao morrer, cura o aliado com menos vida em +2.' },
+      { animal: '🕊️', name: 'Pomba', plural: 'pombas', biome: 'Planície', cost: 0, silverCost: 20, attack: 0, hp: 1, ability: 'healOnDeath', specialAttack: true, attackIcon: 'wing', effectIcon: '💚', effect: 'Ao morrer, cura o aliado com menos vida em +2.' },
       { animal: '🦆', name: 'Pato', plural: 'patos', biome: 'Planície', cost: 1, silverCost: 17, attack: 1, hp: 4, effect: '' },
       { animal: '🪿', name: 'Ganso', plural: 'gansos', biome: 'Planície', cost: 1, silverCost: 21, attack: 2, hp: 4, effect: '' },
       { animal: '🦎', name: 'Lagarto', plural: 'lagartos', biome: 'Planície', cost: 0, silverCost: 25, attack: 1, hp: 2, ability: 'revive', effectIcon: '💀', effect: 'Revive uma vez, move-se 1 espaço lateralmente e ganha 💀.' },
-      { animal: '🕷️', name: 'Aranha', plural: 'aranhas', biome: 'Planície', cost: 0, silverCost: 21, attack: 1, hp: 2, ability: 'slow', specialAttack: true, effectIcon: '🕸️', effect: 'Aplica lentidão 🕸️ por 2 turnos: sem movimento lateral e −1 de ataque.' },
-      { animal: '🐝', name: 'Abelha', plural: 'abelhas', biome: 'Planície', cost: 0, silverCost: 16, attack: 1, attackType: 'bee', specialAttack: true, hp: 1, effectIcon: '🐝', effect: 'Ataque igual ao número de abelhas aliadas no tabuleiro.' },
+      { animal: '🕷️', name: 'Aranha', plural: 'aranhas', biome: 'Planície', cost: 0, silverCost: 21, attack: 1, hp: 2, ability: 'slow', specialAttack: true, attackIcon: 'web', effectIcon: '🕸️', effect: 'Aplica lentidão 🕸️ por 2 turnos: sem movimento lateral e −1 de ataque.' },
+      { animal: '🐝', name: 'Abelha', plural: 'abelhas', biome: 'Planície', cost: 0, silverCost: 16, attack: 1, attackType: 'bee', specialAttack: true, attackIcon: 'bee', hp: 1, effectIcon: '🐝', effect: 'Ataque igual ao número de abelhas aliadas no tabuleiro.' },
       { animal: '🐢', name: 'Tartaruga', plural: 'tartarugas', biome: 'Planície', cost: 1, silverCost: 19, attack: 1, hp: 7, effect: '' },
-      { animal: '🦜', name: 'Papagaio', plural: 'papagaios', biome: 'Planície', cost: 0, silverCost: 18, attack: 1, attackType: 'parrot', specialAttack: true, hp: 2, effectIcon: '🔁', effect: 'Copia o ataque do inimigo à sua frente.' },
+      { animal: '🦜', name: 'Papagaio', plural: 'papagaios', biome: 'Planície', cost: 0, silverCost: 18, attack: 1, attackType: 'parrot', specialAttack: true, attackIcon: 'mirror', hp: 2, effectIcon: '🔁', effect: 'Copia o ataque do inimigo à sua frente.' },
       { animal: '🦊', name: 'Raposa', plural: 'raposas', biome: 'Planície', cost: 1, silverCost: 22, attack: 3, hp: 2, effect: '' }
     ];
     const currentBiome = {
@@ -2673,10 +2702,25 @@
         return food ? `${food.icon} ${food.name} (${food.effect})` : id;
       }).join('; ')}`;
     };
+    const SPECIAL_ATTACK_ICONS = {
+      web: `<svg class="special-attack-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 2v20M2.7 6.2l18.6 11.6M21.3 6.2L2.7 17.8"/><path d="M8 4.5L12 6l4-1.5M6 10l6-2 6 2M8 17l4-2 4 2"/></g></svg>`,
+      bee: `<svg class="special-attack-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7C6 2 2 6 5 9c1.3.9 2.7.6 4 .1M15 7c3-5 7-1 4 2-1.3.9-2.7.6-4 .1"/><ellipse cx="12" cy="14" rx="5.5" ry="6.5"/><path d="M7 12h10M7 16h10"/></g></svg>`,
+      mirror: `<svg class="special-attack-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="9" rx="6.5" ry="7.5"/><path d="M12 16.5V22M9 22h6"/><path d="M9 8c.4-1.8 1.6-3 3.4-3.4"/></g></svg>`,
+      wing: `<svg class="special-attack-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18c4.8-.5 8.8-2.6 11.5-6.2 1-1.3 1.8-2.8 2.5-4.6.6 4.8-.9 8.4-4 10.7-2.8 2-6 2.4-10 .1z"/><path d="M6.4 16.6c2.8-.9 5.1-2.5 7-5M9.6 13.4c1.2-.5 2.3-1.2 3.3-2.2"/></g></svg>`,
+      special: `<svg class="special-attack-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2l2.6 6.8L22 12l-7.4 3.2L12 22l-2.6-6.8L2 12l7.4-3.2z"/></svg>`
+    };
+    const getSpecialAttackKey = (card) => {
+      if (!card) return '';
+      if (card.attackIcon && SPECIAL_ATTACK_ICONS[card.attackIcon]) return card.attackIcon;
+      if (card.attackType === 'parrot') return 'mirror';
+      if (card.attackType === 'bee') return 'bee';
+      if (card.ability === 'slow' || card.name === 'Aranha') return 'web';
+      if (card.ability === 'healOnDeath' || card.name === 'Pomba') return 'wing';
+      return card.specialAttack || card.name === 'Galo' ? 'special' : '';
+    };
     const getCardAttackIcon = (card) => {
-      if (card?.attackIcon) return card.attackIcon;
-      const special = Boolean(card?.specialAttack || card?.name === 'Galo');
-      return special ? '✦' : '↑';
+      const specialKey = getSpecialAttackKey(card);
+      return specialKey ? SPECIAL_ATTACK_ICONS[specialKey] : '↑';
     };
     const getCardEffectIcon = (card) => {
       if (card?.effectIcon) return card.effectIcon;
@@ -2804,6 +2848,10 @@
       clearCarrotSelection();
       const card = getCardByElement(element);
       if (!card || !hasFood(card, 'carrot') || element.dataset.carrotMoved === 'true') return;
+      if (Number(element.dataset.slow || 0) > 0) {
+        showCardFlashLabel(element, '🕸️ Sem movimento');
+        return;
+      }
       hand.querySelectorAll('.hand-card.is-selected').forEach((selected) => selected.classList.remove('is-selected'));
       carrotSelected = element;
       element.classList.add('is-carrot-selected');
@@ -2812,6 +2860,11 @@
 
     const tryMoveCarrotToSlot = (slot) => {
       if (!carrotSelected || !carrotSelected.isConnected) {
+        clearCarrotSelection();
+        return false;
+      }
+      if (Number(carrotSelected.dataset.slow || 0) > 0) {
+        showCardFlashLabel(carrotSelected, '🕸️ Sem movimento');
         clearCarrotSelection();
         return false;
       }
@@ -2968,7 +3021,9 @@
       card: unit.card,
       hp: unit.hp,
       slow: unit.slow || 0,
-      revived: !!unit.revived
+      revived: !!unit.revived,
+      actedThisRound: !!unit.actedThisRound,
+      movedFromRow1: !!unit.movedFromRow1
     } : null);
 
     const makeUnit = (type) => ({ card: type, hp: type.hp, slow: 0, revived: false });
@@ -3015,7 +3070,9 @@
           card,
           hp: Math.max(0, Number(element.dataset.hp) || 0),
           slow: Math.max(0, Number(element.dataset.slow) || 0),
-          revived: element.dataset.revived === 'true'
+          revived: element.dataset.revived === 'true',
+          actedThisRound: element.dataset.actedThisRound === 'true',
+          movedFromRow1: element.dataset.movedFromRow1 === 'true'
         };
       });
       return {
@@ -3043,7 +3100,7 @@
         if (unit.slow > 0) attack = Math.max(0, attack - 1);
         const front = board.row2[col];
         if (!front) {
-          if (attack > 0) score += AI_SCORE_WEIGHT;
+          score += AI_SCORE_WEIGHT;
         } else if (attack > 0) {
           score += Math.min(attack, front.hp) * 20;
           if (attack >= front.hp) score += unitBoardValue(front) * 0.45;
@@ -3080,7 +3137,7 @@
           score += damage * AI_SCORE_WEIGHT * 0.8;
           if (type.ability === 'slow' && damage >= 0) score += 25;
           if (damage >= target.hp) score += unitBoardValue(target) * 0.8;
-        } else if (attack > 0) {
+        } else {
           score += AI_SCORE_WEIGHT;
         }
       });
@@ -3088,8 +3145,8 @@
     };
 
     const scoreSacrificeOption = (option) => {
-      let score = option.sacrificed.length * 26
-        + sumCardValue(option.sacrificedCounts, AI_INVENTORY_VALUES);
+      let score = sumCardValue(option.sacrificedCounts, AI_INVENTORY_VALUES)
+        + option.sacrificed.length * 18;
       option.board.row1.forEach((unit) => { if (unit) score += unitBoardValue(unit); });
       option.board.row2.forEach((unit) => { if (unit) score += unitBoardValue(unit); });
       return score;
@@ -3249,7 +3306,7 @@
         if (unit3) {
           const dmg = attackOf(unit3, 'player', unit2);
           if (!unit2) {
-            if (dmg > 0) playerGains[round] += 1;
+            playerGains[round] += 1;
           } else if (dmg > 0) {
             unit2.hp -= dmg;
             if (unit2.hp <= 0) handleDeath(unit2, 'enemy', () => { unit2 = null; });
@@ -3264,7 +3321,7 @@
         if (unit2) {
           const dmg = attackOf(unit2, 'enemy', unit3);
           if (!unit3) {
-            if (dmg > 0) enemyGains[round] += 1;
+            enemyGains[round] += 1;
           } else if (dmg > 0) {
             unit3.hp -= dmg;
             if (unit3.hp <= 0) handleDeath(unit3, 'player', () => { unit3 = null; });
@@ -3539,11 +3596,17 @@
 
     const generateEnemySacrificeOptions = (board) => {
       const units = [];
+      // A creature that already attacked or moved out of row 1 this round
+      // cannot be sacrificed until a later turn.
       board.row1.forEach((unit, col) => {
-        if (unit) units.push({ rowKey: 'row1', slotStart: 0, col, unit });
+        if (unit && !unit.actedThisRound && !unit.movedFromRow1) {
+          units.push({ rowKey: 'row1', slotStart: 0, col, unit });
+        }
       });
       board.row2.forEach((unit, col) => {
-        if (unit) units.push({ rowKey: 'row2', slotStart: 4, col, unit });
+        if (unit && !unit.actedThisRound && !unit.movedFromRow1) {
+          units.push({ rowKey: 'row2', slotStart: 4, col, unit });
+        }
       });
       const options = [];
       const totalMasks = 1 << units.length;
@@ -3991,6 +4054,8 @@
       element.dataset.nausea = 'false';
       element.dataset.carrotMoved = 'false';
       element.dataset.cherryAttacks = '0';
+      element.dataset.actedThisRound = 'false';
+      element.dataset.movedFromRow1 = 'false';
       element.innerHTML = createCardFace(card, card.hp, card.attack ?? 1);
       if (side === 'player') {
         element.setAttribute('role', 'button');
@@ -4169,7 +4234,7 @@
       attacks.forEach(({ attacker, target, attackValue, ability, bananaProc }) => {
         if (!attacker.isConnected) return;
         if (!target) {
-          if (attackValue > 0) playerScore += 1;
+          playerScore += 1;
           return;
         }
         if (!target.isConnected) return;
@@ -4204,15 +4269,19 @@
       enemyBoughtThisTurn = false;
       enemyUsedCrossThisTurn = false;
       const session = levelSession;
-      const decision = planEnemyTurn();
+      const decision = planEnemyTurn() || { action: 'cross', plan: null, drawPlans: new Map(), sacrifices: [] };
+      const plannedSacrifices = Array.isArray(decision.sacrifices) ? decision.sacrifices : [];
+      const drawPlans = decision.drawPlans instanceof Map ? decision.drawPlans : new Map();
       const sacrificeEntries = [];
 
-      for (const sacrifice of decision.sacrifices) {
+      for (const sacrifice of plannedSacrifices) {
         const slot = slots[sacrifice.slotIndex];
         if (!slot) continue;
         const element = [...slot.querySelectorAll('.board-card[data-side="enemy"]')]
           .find((cardEl) => cardEl.dataset.cardId === String(sacrifice.card.id));
-        if (!element || element.dataset.leaving === 'true') continue;
+        if (!element || element.dataset.leaving === 'true'
+          || element.dataset.actedThisRound === 'true'
+          || element.dataset.movedFromRow1 === 'true') continue;
         element.dataset.leaving = 'true';
         sacrificeEntries.push({ element, slot, card: sacrifice.card });
       }
@@ -4239,7 +4308,7 @@
         if (drawEnemyCard()) {
           enemyBoughtThisTurn = true;
           const drawnCard = enemyHand[enemyHand.length - 1];
-          const plan = decision.drawPlans.get(drawnCard.name);
+          const plan = drawPlans.get(drawnCard.name);
           await wait(180);
           await applyEnemyPlacementPlan(plan);
           return;
@@ -4258,12 +4327,17 @@
     };
 
     const resolveEnemyRound = async () => {
+      getBoardElements('enemy').forEach((element) => {
+        element.dataset.actedThisRound = 'false';
+        element.dataset.movedFromRow1 = 'false';
+      });
       for (let col = 0; col < 4; col++) {
         const destination = slots[4 + col];
         const mover = slots[col].querySelector('.board-card[data-side="enemy"]');
         let attacker = destination.querySelector('.board-card[data-side="enemy"]');
         if (mover && !attacker) {
           destination.appendChild(mover);
+          mover.dataset.movedFromRow1 = 'true';
           attacker = mover;
           pulseCard(mover, ENEMY_ACTION_MS);
           refreshBoardCardStats();
@@ -4271,6 +4345,7 @@
         }
         if (!attacker) continue;
         const attackerCard = getCardByElement(attacker);
+        attacker.dataset.actedThisRound = 'true';
         attackCard(attacker, 'down', ENEMY_ACTION_MS);
         const attackValue = getUnitAttack(attacker);
         const ability = attackerCard?.ability || '';
@@ -4302,7 +4377,7 @@
 
         const defender = slots[8 + col].querySelector('.board-card[data-side="player"]');
         if (!defender) {
-          if (attackValue > 0) enemyScore += 1;
+          enemyScore += 1;
           updateCombatDisplay();
           await wait(ENEMY_ACTION_MS);
           if (enemyScore >= WIN_SCORE) {
