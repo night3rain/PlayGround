@@ -314,8 +314,8 @@
       pointer-events: none;
     }
 
-    .board-card .bird-icon { top: 34%; font-size: clamp(17px, 5vw, 23px); }
-    .board-card .attack-direction { top: 66%; }
+    .board-card .bird-icon { top: 25%; font-size: clamp(16px, 4.6vw, 21px); }
+    .board-card .attack-direction { top: 70%; }
     .board-card .card-stat { top: 5px; transform: scale(.82); }
     .board-card .attack-stat { left: 1px; }
     .board-card .life-stat { right: 1px; }
@@ -1743,12 +1743,12 @@
     }
 
     .bestiary-card.board-card .bird-icon {
-      top: 34%;
-      font-size: clamp(22px, 6.5vw, 30px);
+      top: 25%;
+      font-size: clamp(21px, 6.2vw, 28px);
     }
 
     .bestiary-card.board-card .attack-direction {
-      top: 68%;
+      top: 71%;
       font-size: clamp(13px, 3.8vw, 16px);
     }
 
@@ -1944,12 +1944,12 @@
     }
 
     .shop-card.board-card .bird-icon {
-      top: 34%;
-      font-size: clamp(26px, 8vw, 38px);
+      top: 25%;
+      font-size: clamp(25px, 7.6vw, 36px);
     }
 
     .shop-card.board-card .attack-direction {
-      top: 66%;
+      top: 71%;
       font-size: clamp(15px, 4.5vw, 20px);
     }
 
@@ -2313,6 +2313,41 @@
       font: 600 clamp(11px, 3vw, 12.5px)/1.35 Georgia, "Times New Roman", serif;
     }
 
+    .attack-direction.is-special {
+      color: #7a4d12;
+      font-size: 15px;
+      filter: drop-shadow(0 1px 0 rgb(255 255 255 / 55%));
+    }
+
+    .board-card .attack-direction.is-special {
+      font-size: 14px;
+    }
+
+    .effect-icon {
+      position: absolute;
+      z-index: 2;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: grid;
+      place-items: center;
+      width: clamp(12px, 3.6vw, 15px);
+      height: clamp(12px, 3.6vw, 15px);
+      border: 1px solid rgb(82 57 28 / 62%);
+      border-radius: 50%;
+      background: rgb(243 232 204 / 90%);
+      box-shadow: 0 1px 2px rgb(0 0 0 / 38%);
+      font-size: clamp(8px, 2.3vw, 10px);
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    .hand-card .effect-icon {
+      width: clamp(11px, 3.3vw, 14px);
+      height: clamp(11px, 3.3vw, 14px);
+      font-size: clamp(7px, 2.1vw, 9px);
+    }
+
     .card-flash-label {
       position: absolute;
       z-index: 35;
@@ -2500,14 +2535,14 @@
       { animal: '🐦', name: 'Pássaro', plural: 'pássaros', biome: 'Planície', cost: 0, silverCost: 8, attack: 1, hp: 1, effect: '' },
       { animal: '🐿️', name: 'Esquilo', plural: 'esquilos', biome: 'Planície', cost: 1, silverCost: 10, attack: 1, hp: 2, effect: '' },
       { animal: '🐇', name: 'Coelho', plural: 'coelhos', biome: 'Planície', cost: 1, silverCost: 12, attack: 1, hp: 3, effect: '' },
-      { animal: '🕊️', name: 'Pomba', plural: 'pombas', biome: 'Planície', cost: 0, silverCost: 20, attack: 0, hp: 1, ability: 'healOnDeath', effect: 'Ao morrer, cura o aliado com menos vida em +2.' },
+      { animal: '🕊️', name: 'Pomba', plural: 'pombas', biome: 'Planície', cost: 0, silverCost: 20, attack: 0, hp: 1, ability: 'healOnDeath', specialAttack: true, effectIcon: '💚', effect: 'Ao morrer, cura o aliado com menos vida em +2.' },
       { animal: '🦆', name: 'Pato', plural: 'patos', biome: 'Planície', cost: 1, silverCost: 17, attack: 1, hp: 4, effect: '' },
       { animal: '🪿', name: 'Ganso', plural: 'gansos', biome: 'Planície', cost: 1, silverCost: 21, attack: 2, hp: 4, effect: '' },
-      { animal: '🦎', name: 'Lagarto', plural: 'lagartos', biome: 'Planície', cost: 0, silverCost: 25, attack: 1, hp: 2, ability: 'revive', effect: 'Revive uma vez, move-se 1 espaço lateralmente e ganha 💀.' },
-      { animal: '🕷️', name: 'Aranha', plural: 'aranhas', biome: 'Planície', cost: 0, silverCost: 21, attack: 1, hp: 2, ability: 'slow', effect: 'Aplica lentidão 🕸️ por 2 turnos: sem movimento lateral e −1 de ataque.' },
-      { animal: '🐝', name: 'Abelha', plural: 'abelhas', biome: 'Planície', cost: 0, silverCost: 16, attack: 1, attackType: 'bee', hp: 1, effect: 'Ataque igual ao número de abelhas aliadas no tabuleiro.' },
+      { animal: '🦎', name: 'Lagarto', plural: 'lagartos', biome: 'Planície', cost: 0, silverCost: 25, attack: 1, hp: 2, ability: 'revive', effectIcon: '💀', effect: 'Revive uma vez, move-se 1 espaço lateralmente e ganha 💀.' },
+      { animal: '🕷️', name: 'Aranha', plural: 'aranhas', biome: 'Planície', cost: 0, silverCost: 21, attack: 1, hp: 2, ability: 'slow', specialAttack: true, effectIcon: '🕸️', effect: 'Aplica lentidão 🕸️ por 2 turnos: sem movimento lateral e −1 de ataque.' },
+      { animal: '🐝', name: 'Abelha', plural: 'abelhas', biome: 'Planície', cost: 0, silverCost: 16, attack: 1, attackType: 'bee', specialAttack: true, hp: 1, effectIcon: '🐝', effect: 'Ataque igual ao número de abelhas aliadas no tabuleiro.' },
       { animal: '🐢', name: 'Tartaruga', plural: 'tartarugas', biome: 'Planície', cost: 1, silverCost: 19, attack: 1, hp: 7, effect: '' },
-      { animal: '🦜', name: 'Papagaio', plural: 'papagaios', biome: 'Planície', cost: 0, silverCost: 18, attack: 1, attackType: 'parrot', hp: 2, effect: 'Copia o ataque do inimigo à sua frente.' },
+      { animal: '🦜', name: 'Papagaio', plural: 'papagaios', biome: 'Planície', cost: 0, silverCost: 18, attack: 1, attackType: 'parrot', specialAttack: true, hp: 2, effectIcon: '🔁', effect: 'Copia o ataque do inimigo à sua frente.' },
       { animal: '🦊', name: 'Raposa', plural: 'raposas', biome: 'Planície', cost: 1, silverCost: 22, attack: 3, hp: 2, effect: '' }
     ];
     const currentBiome = {
@@ -2638,17 +2673,33 @@
         return food ? `${food.icon} ${food.name} (${food.effect})` : id;
       }).join('; ')}`;
     };
-    const createCardFace = (card, hp = card.hp, attack = card.attack ?? 1) => `
+    const getCardAttackIcon = (card) => {
+      if (card?.attackIcon) return card.attackIcon;
+      const special = Boolean(card?.specialAttack || card?.name === 'Galo');
+      return special ? '✦' : '↑';
+    };
+    const getCardEffectIcon = (card) => {
+      if (card?.effectIcon) return card.effectIcon;
+      if (card?.name === 'Galo') return '🐔';
+      return '';
+    };
+    const createCardFace = (card, hp = card.hp, attack = card.attack ?? 1) => {
+      const attackIcon = getCardAttackIcon(card);
+      const effectIcon = getCardEffectIcon(card);
+      const specialAttack = attackIcon !== '↑';
+      return `
       <span class="card-stat attack-stat"><span class="card-stat-symbol" aria-hidden="true">⚔︎</span><span class="card-stat-value">${attack}</span></span>
       <span class="bird-icon" aria-hidden="true">${card.animal}</span>
       <span class="faith-cost" aria-label="Custo em fé: ${card.cost}">${card.cost}</span>
-      <span class="attack-direction" aria-hidden="true">↑</span>
+      <span class="attack-direction${specialAttack ? ' is-special' : ''}" aria-hidden="true">${attackIcon}</span>
+      ${effectIcon ? `<span class="effect-icon" aria-hidden="true" title="Efeito: ${card.effect || card.name}">${effectIcon}</span>` : ''}
       <span class="card-stat life-stat"><span class="card-stat-symbol" aria-hidden="true">♥</span><span class="card-stat-value">${hp}</span></span>
       <span class="food-badges" aria-hidden="true">${(card.foods || []).map((id) => {
         const food = foodById.get(id);
         return food ? `<span class="food-badge" title="${food.name}">${food.icon}</span>` : '';
       }).join('')}</span>
       <span class="status-badges" aria-hidden="true"></span>`;
+    };
 
     const renderBiome = () => {
       biomeNameEl.textContent = currentBiome.name;
@@ -4384,25 +4435,56 @@
     const rowLanes = Array.from({ length: MAP_ROWS }, (_, row) => (
       branchRows.has(row) ? ['left', 'right'] : [null]
     ));
-    const shopCandidates = [];
+    // Events (Briarn and food shops) never sit on split/merge rows and are
+    // always separated by at least 2 regular phases (3 rows apart or more).
+    const eventRowOptions = [];
     for (let row = 1; row < MAP_ROWS - 1; row++) {
-      rowLanes[row].forEach((lane) => shopCandidates.push({ row, lane }));
+      if (!forkBoundaryRows.has(row)) eventRowOptions.push(row);
     }
-    shuffle(shopCandidates);
-    const shopCount = Math.min(2 + Math.floor(Math.random() * 2), shopCandidates.length);
+    const chooseEventRows = (count) => {
+      if (count <= 0) return [];
+      const picked = [];
+      const build = (previous) => {
+        if (picked.length === count) return true;
+        const candidates = eventRowOptions.filter((row) => previous === null || row - previous >= 3);
+        shuffle(candidates);
+        for (const row of candidates) {
+          picked.push(row);
+          if (build(row)) return true;
+          picked.pop();
+        }
+        return false;
+      };
+      return build(null) ? picked : null;
+    };
+    let shopCount = Math.min(2 + Math.floor(Math.random() * 2), eventRowOptions.length);
+    let foodShopCount = Math.min(1 + Math.floor(Math.random() * 2), Math.max(0, eventRowOptions.length - shopCount));
+    let chosenEventRows = null;
+    while (!chosenEventRows && shopCount + foodShopCount >= 3) {
+      chosenEventRows = chooseEventRows(shopCount + foodShopCount);
+      if (!chosenEventRows) {
+        if (foodShopCount > 1) foodShopCount -= 1;
+        else if (shopCount > 2) shopCount -= 1;
+        else break;
+      }
+    }
+    if (!chosenEventRows) {
+      chosenEventRows = chooseEventRows(Math.min(3, eventRowOptions.length)) || eventRowOptions.slice(0, 3);
+      shopCount = Math.min(shopCount, Math.max(0, chosenEventRows.length - 1));
+      foodShopCount = Math.min(foodShopCount, chosenEventRows.length - shopCount);
+    }
+    const eventPositions = chosenEventRows.map((row) => {
+      const lanes = rowLanes[row];
+      return { row, lane: lanes[Math.floor(Math.random() * lanes.length)] };
+    });
+    shuffle(eventPositions);
     const shopPositions = new Set();
-    for (let index = 0; index < shopCount; index++) {
-      const candidate = shopCandidates[index];
-      shopPositions.add(nodeKey(candidate.row, candidate.lane));
-    }
-    const foodShopCandidates = shopCandidates.filter((candidate) => !shopPositions.has(nodeKey(candidate.row, candidate.lane)));
-    shuffle(foodShopCandidates);
-    const foodShopCount = Math.min(1 + Math.floor(Math.random() * 2), foodShopCandidates.length);
     const foodShopPositions = new Set();
-    for (let index = 0; index < foodShopCount; index++) {
-      const candidate = foodShopCandidates[index];
-      foodShopPositions.add(nodeKey(candidate.row, candidate.lane));
-    }
+    eventPositions.forEach((position, index) => {
+      const key = nodeKey(position.row, position.lane);
+      if (index < shopCount) shopPositions.add(key);
+      else if (index < shopCount + foodShopCount) foodShopPositions.add(key);
+    });
 
     const mapRows = [];
     const mapNodes = [];
