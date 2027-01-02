@@ -2585,7 +2585,7 @@
       { id: 'apple', icon: '🍎', name: 'Maçã', effect: '+1 de ataque' },
       { id: 'tomato', icon: '🍅', name: 'Tomate', effect: '25% de chance de desviar quando estiver com 50% ou menos de vida' },
       { id: 'peach', icon: '🍑', name: 'Pêssego', effect: 'Com 40% ou menos de vida, causa o dobro de dano' },
-      { id: 'orange', icon: '🍊', name: 'Laranja', effect: 'Ao morrer, se torna um esquilo' },
+      { id: 'orange', icon: '🍊', name: 'Laranja', effect: 'Ao morrer, a carta volta para a mochila e um esquilo aparece no tabuleiro' },
       { id: 'carrot', icon: '🥕', name: 'Cenoura', effect: '1 movimento lateral por turno (clique na carta e num espaço adjacente vazio). Se for um coelho, também ganha +1 de ataque' },
       { id: 'mango', icon: '🥭', name: 'Manga', effect: '50% de chance de causar o dobro de dano em uma criatura ainda não ferida' },
       { id: 'pineapple', icon: '🍍', name: 'Abacaxi', effect: '50% de chance de causar 1 de dano na criatura que o atacou' },
@@ -3931,6 +3931,21 @@
       return true;
     };
 
+    const spawnOrangeSquirrel = (slot) => {
+      if (!slot || !slot.isConnected || slot.querySelector('.board-card')) return null;
+      const squirrelType = animalTypes.find((type) => type.name === 'Esquilo');
+      if (!squirrelType) return null;
+      const token = makeCard(squirrelType);
+      token.isSummon = true;
+      cardsById.set(String(token.id), token);
+      const element = createBoardCard(token, 'player');
+      element.dataset.summoned = 'true';
+      slot.appendChild(element);
+      refreshBoardCardStats();
+      flashElement(element, 'is-entering', 350);
+      return element;
+    };
+
     const defeatBoardUnit = (element) => {
       const card = getCardByElement(element);
       if (!card) {
@@ -3942,23 +3957,26 @@
         return { died: false, revived: true };
       }
       const side = element.dataset.side;
-      const turnsIntoSquirrel = side === 'player' && hasFood(card, 'orange');
+      const slot = element.parentElement;
+      const isSummon = !!card.isSummon;
+      const turnsIntoSquirrel = side === 'player' && !isSummon && hasFood(card, 'orange');
       const cardAbility = card.ability;
       element.remove();
       if (cardAbility === 'healOnDeath') healWeakestAlly(side, element);
       if (side === 'player') {
-        if (turnsIntoSquirrel) {
-          const squirrelType = animalTypes.find((type) => type.name === 'Esquilo');
-          if (squirrelType) {
-            const cardId = card.id;
-            Object.keys(card).forEach((key) => delete card[key]);
-            Object.assign(card, { ...squirrelType, id: cardId, foods: [] });
-          }
+        if (isSummon) {
+          cardsById.delete(String(card.id));
+        } else {
+          returnToInventory(card);
+          if (turnsIntoSquirrel) spawnOrangeSquirrel(slot);
         }
-        returnToInventory(card);
       } else {
-        returnEnemyToInventory(card);
-        silverCoins += 1;
+        if (isSummon) {
+          enemyCardsById.delete(String(card.id));
+        } else {
+          returnEnemyToInventory(card);
+          silverCoins += 1;
+        }
       }
       return { died: true, revived: false, transformed: turnsIntoSquirrel };
     };
@@ -4070,7 +4088,7 @@
       if (side === 'player') {
         element.setAttribute('role', 'button');
         element.tabIndex = 0;
-        element.setAttribute('aria-label', `${card.name} em campo; toque para sacrificar e devolver à mochila${describeCardFoods(card)}`);
+        element.setAttribute('aria-label', `${card.name} em campo; toque para sacrificar${card.isSummon ? '' : ' e devolver à mochila'}${describeCardFoods(card)}`);
         const requestPlayerSacrifice = async () => {
           if (turnPhase !== 'player' || !sacrificeMode || sacrificeBusy || element.dataset.leaving === 'true') return;
           sacrificeBusy = true;
@@ -4094,7 +4112,8 @@
             refreshBoardCardStats();
           } else {
             element.remove();
-            returnToInventory(card);
+            if (card.isSummon) cardsById.delete(String(card.id));
+            else returnToInventory(card);
           }
           sacrificeMode = false;
           sacrificeBusy = false;
